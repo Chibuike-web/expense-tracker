@@ -1,0 +1,7 @@
+import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
+import type { RouterContext } from "../router-context";
+
+export const Route = createRootRouteWithContext<RouterContext>()({
+	component: Outlet,
+	notFoundComponent: () => <main>Page not found.</main>,
+});

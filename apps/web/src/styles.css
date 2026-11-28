@@ -1,0 +1,146 @@
+/* Plain reset. Variables come from the `globals` group in tokens.stylex.ts. */
+
+/*
+ * Wrapped in a cascade layer so StyleX rules (which live in their own
+ * layers) win over these defaults. Unlayered CSS would beat every layer,
+ * which silently overrode StyleX colors on links and buttons.
+ */
+@layer reset {
+	:root {
+		font-family: var(--font-family);
+		font-synthesis: none;
+		scrollbar-color: var(--scrollbar-thumb) transparent;
+		text-rendering: optimizeLegibility;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		/* Per element: an inherited em value would freeze to the root's pixel size. */
+		letter-spacing: var(--tracking);
+	}
+	html {
+		min-width: 320px;
+		background: var(--page-background);
+	}
+	body {
+		font-size: var(--font-size);
+		margin: 0;
+		min-width: 320px;
+		min-height: 100vh;
+		position: relative;
+	}
+	button,
+	input,
+	textarea,
+	select {
+		font: inherit;
+	}
+	button,
+	a {
+		-webkit-tap-highlight-color: transparent;
+	}
+	.lucide {
+		flex-shrink: 0;
+	}
+	h1,
+	h2,
+	h3,
+	h4,
+	p,
+	figure,
+	dl,
+	dd {
+		margin: 0;
+	}
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-weight: inherit;
+	}
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+	button {
+		border: 0;
+	}
+	#root {
+		min-height: 100vh;
+		isolation: isolate;
+	}
+
+	::selection {
+		background: var(--selection);
+	}
+	:focus-visible {
+		outline: 2px solid var(--focus-outline);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			scroll-behavior: auto !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}
+
+@layer sidebar-state {
+	a[aria-current="page"] [data-sidebar-icon] {
+		color: var(--sidebar-accent);
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-head] {
+		justify-content: center;
+		padding-inline: 12px;
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-brand] {
+		display: none;
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-search] {
+		padding-inline: 8px;
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-search] > :not(:first-child) {
+		display: none;
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-item] {
+		padding-inline: 8px;
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-category-label] {
+		justify-content: flex-end;
+		padding-inline: 4px;
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-user] {
+		padding-inline: 4px;
+		width: 32px;
+	}
+
+	html[data-sidebar="collapsed"] [data-sidebar-content] {
+		display: none;
+	}
+
+	html:not([data-sidebar="collapsed"]) [data-sidebar-unread-dot] {
+		display: none;
+	}
+
+	html[data-sidebar="collapsed"] [data-collapsed] {
+		display: none;
+	}
+	html:not([data-sidebar="collapsed"]) [data-expanded] {
+		display: none;
+	}
+}
