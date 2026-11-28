@@ -1,0 +1,18 @@
+{
+	"name": "@expensetracker/bun",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "bun --watch src/index.ts",
+		"build": "bun build ./src/index.ts --target bun --outdir ./dist",
+		"lint": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@expensetracker/db": "*",
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.3.13",
+		"typescript": "^6.0.2"
+	}
+}
