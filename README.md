@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Expense Tracker
 
-## Getting Started
+A Bun and Turborepo monorepo containing a Vite React frontend, a Bun API, and a shared UI package.
 
-First, run the development server:
+## Stack
+
+- Vite + React with React Compiler
+- TanStack Router with file-based routes
+- TanStack Query for server state
+- StyleX for styling
+- Base UI for unstyled, accessible primitives
+- Bun API server
+
+## Development
+
+Install dependencies and start all apps:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The web app runs at `http://localhost:3000` and proxies `/api` requests to the Bun API at `http://localhost:7000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Compare plain Bun routing with Hono
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The API exists as two separate apps that share one database package:
 
-## Learn More
+```text
+apps/hono/              -> Hono routes and middleware, port 7000 (used by the web app)
+  src/index.ts          -> Bun.serve({ fetch: app.fetch })
+  src/app.ts            -> Hono routes and middleware
 
-To learn more about Next.js, take a look at the following resources:
+apps/bun/               -> plain Bun routing, port 7001
+  src/index.ts          -> Bun.serve({ routes, fetch })
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+packages/db/            -> SQLite client, raw .sql queries, Zod schemas
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`bun dev` starts everything. To run one server on its own:
 
-## Deploy on Vercel
+```bash
+bun run --cwd apps/hono dev
+bun run --cwd apps/bun dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+They use different ports, so you can also run both at once. Both read and write the same SQLite file in `packages/db/data/`, so the comparison stays focused on HTTP routing and middleware.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Compare the same endpoint on each server:
+
+```text
+Hono:      http://localhost:7000/api/health
+Plain Bun: http://localhost:7001/api/health
+```
+
+## Verification
+
+```bash
+bun run lint
+bun run build
+```
