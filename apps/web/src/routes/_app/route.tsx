@@ -60,8 +60,8 @@ const styles = stylex.create({
 	},
 	brandMark: {
 		alignItems: "center",
-		backgroundImage: `linear-gradient(140deg, ${color.accent}, ${color.accentLight})`,
-		borderRadius: radius.md,
+		backgroundColor: color.sidebarLogo,
+		borderRadius: radius.sm,
 		color: color.onAccent,
 		display: "inline-flex",
 		flexShrink: 0,
@@ -93,7 +93,7 @@ function AppLayout() {
 				<header {...stylex.props(styles.mobileTopbar)}>
 					<Link {...stylex.props(styles.mobileBrand)} to="/dashboard">
 						<span {...stylex.props(styles.brandMark)}>
-							<Wallet size={16} strokeWidth={2.2} />
+							<Wallet size={16} />
 						</span>
 						Ledgerly
 					</Link>
