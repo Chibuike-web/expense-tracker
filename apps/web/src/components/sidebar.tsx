@@ -168,7 +168,8 @@ const styles = stylex.create({
 		height: 20,
 		lineHeight: font.lineXs,
 		paddingBlock: space.xxxs,
-		paddingInline: space.insetXs,
+		paddingInlineEnd: 5,
+		paddingInlineStart: space.insetXs,
 	},
 	nav: { display: "flex", flexDirection: "column", gap: space.xxxs, paddingBlockStart: 2 },
 	navLabel: {
