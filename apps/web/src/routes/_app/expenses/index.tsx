@@ -10,24 +10,19 @@ import { color, font, motion, radius, size, space } from "../../../tokens.stylex
 const styles = stylex.create({
 	header: {
 		display: "flex",
-		alignItems: "flex-end",
+		alignItems: "center",
 		columnGap: space.xl,
 		flexWrap: "wrap",
 		rowGap: space.md,
 		justifyContent: "space-between",
 		marginBottom: space.lg,
+		minHeight: size.controlLg,
 	},
 	title: {
 		color: color.ink,
-		fontSize: font.sizeXl,
+		fontSize: font.sizeHeading,
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
-	},
-	subtitle: {
-		color: color.inkSoft,
-		fontSize: font.sizeBase,
-		lineHeight: font.leadingNormal,
-		marginTop: space.xxs,
 	},
 	actions: {
 		alignItems: "center",
@@ -315,12 +310,7 @@ function Expenses() {
 	return (
 		<div {...stylex.props(page.root)}>
 			<header {...stylex.props(styles.header)}>
-				<div>
-					<h1 {...stylex.props(styles.title)}>Expenses</h1>
-					<p {...stylex.props(styles.subtitle)}>
-						Review, categorize, and understand every outflow.
-					</p>
-				</div>
+				<h1 {...stylex.props(styles.title)}>Expenses</h1>
 				<div {...stylex.props(styles.actions)}>
 					<Button variant="secondary" size="sm" type="button">
 						<Download size={15} /> Export

@@ -46,10 +46,10 @@ const styles = stylex.create({
 		alignItems: "center",
 		display: "flex",
 		gap: space.xs,
-		height: size.controlXl,
+		height: 52,
 		justifyContent: "space-between",
 		paddingInline: space.md,
-		paddingBlockStart: space.xs,
+		paddingBlockStart: space.md,
 		transition: `padding ${motionTokens.slow}`,
 	},
 	brand: {

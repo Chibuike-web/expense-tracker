@@ -11,25 +11,20 @@ import { color, font, motion, radius, size, space } from "../../../tokens.stylex
 
 const styles = stylex.create({
 	header: {
-		alignItems: "flex-end",
+		alignItems: "center",
 		columnGap: space.xl,
 		display: "flex",
 		flexWrap: "wrap",
 		justifyContent: "space-between",
 		marginBottom: space.lg,
+		minHeight: size.controlLg,
 		rowGap: space.xs,
 	},
 	title: {
 		color: color.ink,
-		fontSize: font.sizeXl,
+		fontSize: font.sizeHeading,
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
-	},
-	subtitle: {
-		color: color.inkSoft,
-		fontSize: font.sizeBase,
-		lineHeight: font.leadingNormal,
-		marginTop: space.xxs,
 	},
 	actions: {
 		alignItems: { default: "center", "@container (max-width: 560px)": "stretch" },
@@ -373,10 +368,7 @@ function Dashboard() {
 	return (
 		<div {...stylex.props(page.root)}>
 			<header {...stylex.props(styles.header)}>
-				<div>
-					<h1 {...stylex.props(styles.title)}>Overview</h1>
-					<p {...stylex.props(styles.subtitle)}>Your spending position for August 2026.</p>
-				</div>
+				<h1 {...stylex.props(styles.title)}>Overview</h1>
 				<div {...stylex.props(styles.actions)}>
 					<PeriodPicker
 						value={selection.period}

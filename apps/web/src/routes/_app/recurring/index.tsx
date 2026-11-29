@@ -7,12 +7,13 @@ import { color, font, radius, size, space } from "../../../tokens.stylex";
 const styles = stylex.create({
 	header: {
 		display: "flex",
-		alignItems: "flex-end",
+		alignItems: "center",
 		columnGap: space.xl,
 		flexWrap: "wrap",
 		rowGap: space.md,
 		justifyContent: "space-between",
 		marginBottom: space.lg,
+		minHeight: size.controlLg,
 	},
 	crumb: {
 		alignItems: "center",
@@ -24,15 +25,9 @@ const styles = stylex.create({
 	},
 	title: {
 		color: color.ink,
-		fontSize: font.sizeXl,
+		fontSize: font.sizeHeading,
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
-	},
-	subtitle: {
-		color: color.inkSoft,
-		fontSize: font.sizeBase,
-		lineHeight: font.leadingNormal,
-		marginTop: space.xxs,
 	},
 	empty: {
 		alignItems: "center",
@@ -69,7 +64,6 @@ function RecurringPage() {
 				<div>
 					<p {...stylex.props(styles.crumb)}>Ledger</p>
 					<h1 {...stylex.props(styles.title)}>Recurring</h1>
-					<p {...stylex.props(styles.subtitle)}>Subscriptions, rent, and bills that repeat on a schedule.</p>
 				</div>
 			</header>
 

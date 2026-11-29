@@ -3,17 +3,18 @@ import * as stylex from "@stylexjs/stylex";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, CircleCheck, CreditCard, Fuel, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { avatar, btn, page, panel, tag } from "../../../ui-styles";
-import { color, font, radius, space } from "../../../tokens.stylex";
+import { color, font, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
 		display: "flex",
-		alignItems: "flex-end",
+		alignItems: "center",
 		columnGap: space.xl,
 		flexWrap: "wrap",
 		rowGap: space.md,
 		justifyContent: "space-between",
 		marginBottom: space.lg,
+		minHeight: size.controlLg,
 	},
 	crumb: {
 		alignItems: "center",
@@ -26,15 +27,9 @@ const styles = stylex.create({
 	crumbLink: { color: color.inkFaint, ":hover": { color: color.accent } },
 	title: {
 		color: color.ink,
-		fontSize: font.sizeXl,
+		fontSize: font.sizeHeading,
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
-	},
-	subtitle: {
-		color: color.inkSoft,
-		fontSize: font.sizeBase,
-		lineHeight: font.leadingNormal,
-		marginTop: space.xxs,
 	},
 	layout: {
 		alignItems: "start",
@@ -143,7 +138,6 @@ function ExpenseDetails() {
 						<span>Entry {expenseId}</span>
 					</p>
 					<h1 {...stylex.props(styles.title)}>Northside Fuel</h1>
-					<p {...stylex.props(styles.subtitle)}>A closer look at this expense.</p>
 				</div>
 				<Link {...stylex.props(btn.quietLink)} search={{ page: 1 }} to="/expenses">
 					<ArrowLeft size={15} /> Back to expenses

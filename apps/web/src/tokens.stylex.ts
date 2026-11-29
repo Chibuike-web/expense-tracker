@@ -92,6 +92,7 @@ export const font = stylex.defineVars({
 	sizeSm: "12px",
 	sizeBase: baseFontSize,
 	sizeLg: "16px",
+	sizeHeading: "18px",
 	sizeXl: "20px",
 	sizeDisplay: "28px",
 	sizeDisplayLg: "36px",

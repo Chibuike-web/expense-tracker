@@ -85,11 +85,11 @@
 				flex: 0 0 268px;
 				flex-direction: column;
 				gap: 2px;
-				padding: 12px 8px 0;
+				padding: 22px 8px 0;
 			}
 			.boot-sidebar .boot-head {
 				height: 24px;
-				margin-bottom: 18px;
+				margin-bottom: 20px;
 				padding-inline: 8px 12px;
 			}
 			.boot-sidebar .boot-head .boot-icon {
@@ -145,25 +145,21 @@
 			.boot-main {
 				margin-inline: auto;
 				max-width: 1200px;
-				padding: 24px clamp(24px, 3.5vw, 48px);
+				padding: 16px clamp(24px, 3.5vw, 48px) 24px;
 			}
 			.boot-header {
-				align-items: flex-end;
+				align-items: center;
 				column-gap: 24px;
 				display: flex;
 				flex-wrap: wrap;
 				justify-content: space-between;
 				margin-bottom: 20px;
+				min-height: 36px;
 				row-gap: 8px;
 			}
 			.boot .boot-title {
-				height: 22px;
-				width: 112px;
-			}
-			.boot .boot-subtitle {
-				height: 13px;
-				margin-top: 14px;
-				width: 256px;
+				height: 18px;
+				width: 88px;
 			}
 			.boot-actions {
 				display: flex;
@@ -328,7 +324,7 @@
 					</div>
 					<div class="boot-main">
 						<div class="boot-header">
-							<div><i class="boot-title"></i><i class="boot-subtitle"></i></div>
+							<i class="boot-title"></i>
 							<div class="boot-actions"><i class="boot-button boot-picker"></i><i class="boot-button"></i></div>
 						</div>
 						<div class="boot-stats">

@@ -27,6 +27,7 @@ const styles = stylex.create({
 		flex: 1,
 		marginInline: "auto",
 		paddingBlock: { default: space.xl, "@media (max-width: 720px)": space.lg },
+		paddingBlockStart: { default: space.md, "@media (max-width: 720px)": null },
 		paddingBlockEnd: {
 			default: null,
 			"@media (max-width: 720px)": `calc(${size.controlXxl} + ${space.xxxl} + env(safe-area-inset-bottom))`,
