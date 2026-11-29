@@ -44,15 +44,6 @@ export const color = stylex.defineVars({
 	focusOutline: "rgb(11 107 255 / 55%)",
 	overlay: "rgb(16 17 20 / 24%)",
 
-	bannerFrom: "#c9dcff",
-	bannerVia: "#eaf1ff",
-	bannerTo: "#bcd4ff",
-	heroFrom: "#a7d4ff",
-	heroTo: "#cce6ff",
-	heroInkSoft: "#5f768b",
-	glass: "rgb(255 255 255 / 78%)",
-	glassBorder: "rgb(255 255 255 / 90%)",
-
 	positive: "#118a52",
 	positiveSoft: "#e8f8f0",
 	positiveBorder: "#b3e3cb",

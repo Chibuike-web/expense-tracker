@@ -1,10 +1,9 @@
 import { Button } from "@expensetracker/ui";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, CircleCheck, CreditCard, Fuel, Gauge, House, PiggyBank, Plus, Receipt, ShoppingBasket, TrendingDown, TrendingUp, Zap } from "lucide-react";
+import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, CircleCheck, CreditCard, Fuel, Gauge, House, PiggyBank, Plus, Receipt, ShoppingBasket, TrendingDown, Zap } from "lucide-react";
 import { useState } from "react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
-import { Banner } from "../../../components/banner";
 import { PeriodPicker } from "../../../components/period-picker";
 import { type DateRange, type Period, periodRange } from "../../../utils/date-ranges";
 import { avatar, btn, page, panel, tag } from "../../../ui-styles";
@@ -392,30 +391,6 @@ function Dashboard() {
 					<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
 				</div>
 			</header>
-
-			<Banner
-				label="Spent this month"
-				amount="₦428,500"
-				description="₦221,500 left of your ₦650,000 budget with 16 days to go."
-				pillRows={[
-					[
-						{
-							icon: <ShoppingBasket size={16} />,
-							tone: "green",
-							label: "Groceries logged 12 minutes ago",
-						},
-						{ icon: <House size={16} />, tone: "purple", label: "Rent cleared for August" },
-					],
-					[
-						{
-							icon: <TrendingUp size={16} />,
-							tone: "green",
-							label: "You spent ₦96,950 across 14 entries",
-						},
-						{ icon: <CircleCheck size={16} />, tone: "blue", label: "Spending 8.4% below July" },
-					],
-				]}
-			/>
 
 			<section {...stylex.props(panel.base, styles.statGrid)} aria-label="Key figures">
 				<div {...stylex.props(styles.stat)}>
