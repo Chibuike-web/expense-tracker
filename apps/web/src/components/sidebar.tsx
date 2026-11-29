@@ -350,11 +350,20 @@ export function Sidebar() {
 	const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 	const [newCategoryOpen, setNewCategoryOpen] = useState(false);
 	const [searchOpen, setSearchOpen] = useState(false);
-	const [collapsed, setCollapsed] = useState(
-		() => document.documentElement.dataset.sidebar === "collapsed",
+	const [desktopCollapsed, setDesktopCollapsed] = useState(
+		() => localStorage.getItem("sidebar") === "collapsed",
 	);
+	const [tabletCollapsed, setTabletCollapsed] = useState(true);
 	const footerRef = useRef<HTMLDivElement>(null);
 	const isMobile = useMediaQuery("(max-width: 720px)");
+	const isTablet = useMediaQuery("(max-width: 1024px)");
+	const [wasTablet, setWasTablet] = useState(isTablet);
+	const collapsed = isTablet ? tabletCollapsed : desktopCollapsed;
+
+	if (isTablet !== wasTablet) {
+		setWasTablet(isTablet);
+		setTabletCollapsed(true);
+	}
 
 	// Popups are portaled outside the sidebar, so CSS hiding the sidebar does not close them.
 	if (isMobile && (profileMenuOpen || newCategoryOpen || searchOpen)) {
@@ -375,11 +384,17 @@ export function Sidebar() {
 		return () => window.removeEventListener("keydown", toggleSearch);
 	}, [isMobile]);
 
+	useEffect(() => {
+		document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "expanded";
+	}, [collapsed]);
+
 	function toggleSidebar() {
-		const html = document.documentElement;
-		html.dataset.sidebar = html.dataset.sidebar === "collapsed" ? "expanded" : "collapsed";
-		localStorage.setItem("sidebar", html.dataset.sidebar);
-		setCollapsed(html.dataset.sidebar === "collapsed");
+		if (isTablet) {
+			setTabletCollapsed(!collapsed);
+			return;
+		}
+		setDesktopCollapsed(!collapsed);
+		localStorage.setItem("sidebar", collapsed ? "expanded" : "collapsed");
 	}
 
 	return (

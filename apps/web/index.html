@@ -15,8 +15,11 @@
 				priority7, priority8, priority9, priority10, sidebar-state;
 		</style>
 		<script>
+			const isTablet = matchMedia("(max-width: 1024px)").matches;
 			const savedSidebar = localStorage.getItem("sidebar");
-			if (savedSidebar === "collapsed" || savedSidebar === "expanded") {
+			if (isTablet) {
+				document.documentElement.dataset.sidebar = "collapsed";
+			} else if (savedSidebar === "collapsed" || savedSidebar === "expanded") {
 				document.documentElement.dataset.sidebar = savedSidebar;
 			}
 		</script>
