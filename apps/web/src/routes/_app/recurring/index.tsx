@@ -15,14 +15,6 @@ const styles = stylex.create({
 		marginBottom: space.lg,
 		minHeight: size.controlLg,
 	},
-	crumb: {
-		alignItems: "center",
-		color: color.inkFaint,
-		display: "flex",
-		fontSize: font.sizeSm,
-		gap: space.xxs,
-		marginBottom: space.xs,
-	},
 	title: {
 		color: color.ink,
 		fontSize: font.sizeHeading,
@@ -61,10 +53,7 @@ function RecurringPage() {
 	return (
 		<div {...stylex.props(page.root)}>
 			<header {...stylex.props(styles.header)}>
-				<div>
-					<p {...stylex.props(styles.crumb)}>Ledger</p>
-					<h1 {...stylex.props(styles.title)}>Recurring</h1>
-				</div>
+				<h1 {...stylex.props(styles.title)}>Recurring</h1>
 			</header>
 
 			<section {...stylex.props(panel.base, styles.empty)}>

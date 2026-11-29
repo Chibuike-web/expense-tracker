@@ -16,15 +16,6 @@ const styles = stylex.create({
 		marginBottom: space.lg,
 		minHeight: size.controlLg,
 	},
-	crumb: {
-		alignItems: "center",
-		color: color.inkFaint,
-		display: "flex",
-		fontSize: font.sizeSm,
-		gap: space.xxs,
-		marginBottom: space.xs,
-	},
-	crumbLink: { color: color.inkFaint, ":hover": { color: color.accent } },
 	title: {
 		color: color.ink,
 		fontSize: font.sizeHeading,
@@ -129,16 +120,7 @@ function ExpenseDetails() {
 	return (
 		<div {...stylex.props(page.root)}>
 			<header {...stylex.props(styles.header)}>
-				<div>
-					<p {...stylex.props(styles.crumb)}>
-						<Link {...stylex.props(styles.crumbLink)} search={{ page: 1 }} to="/expenses">
-							Expenses
-						</Link>
-						<span aria-hidden="true">/</span>
-						<span>Entry {expenseId}</span>
-					</p>
-					<h1 {...stylex.props(styles.title)}>Northside Fuel</h1>
-				</div>
+				<h1 {...stylex.props(styles.title)}>Northside Fuel</h1>
 				<Link {...stylex.props(btn.quietLink)} search={{ page: 1 }} to="/expenses">
 					<ArrowLeft size={15} /> Back to expenses
 				</Link>
