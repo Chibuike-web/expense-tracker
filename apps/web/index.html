@@ -23,10 +23,238 @@
 				document.documentElement.dataset.sidebar = savedSidebar;
 			}
 		</script>
+		<style>
+			body {
+				margin: 0;
+			}
+			.boot,
+			.boot * {
+				box-sizing: border-box;
+			}
+			.boot {
+				background: #fff;
+				display: flex;
+				height: 100vh;
+				overflow: hidden;
+			}
+			.boot i {
+				animation: boot-pulse 1.6s ease-in-out infinite;
+				background: #f0f1f3;
+				border-radius: 999px;
+				display: block;
+				flex-shrink: 0;
+				height: 10px;
+				width: var(--w, 100%);
+			}
+			.boot .boot-mark {
+				animation: none;
+				background: #2c7eee;
+				border-radius: 6px;
+				height: 24px;
+				width: 24px;
+			}
+			.boot .boot-icon {
+				height: 16px;
+				width: 16px;
+			}
+			.boot-row {
+				align-items: center;
+				display: flex;
+				gap: 8px;
+				height: 32px;
+				padding-inline: 14px;
+			}
+			.boot-sidebar {
+				border-right: 1px solid #e5e5e5;
+				display: flex;
+				flex: 0 0 268px;
+				flex-direction: column;
+				gap: 2px;
+				padding: 12px 8px 8px;
+			}
+			.boot-sidebar .boot-brand {
+				height: 24px;
+				margin-bottom: 20px;
+				padding-inline: 8px;
+			}
+			.boot-sidebar .boot-group {
+				margin-top: 30px;
+			}
+			.boot-sidebar .boot-user {
+				height: 40px;
+				margin-top: auto;
+				padding-inline: 8px;
+			}
+			.boot .boot-avatar {
+				height: 24px;
+				width: 24px;
+			}
+			html[data-sidebar="collapsed"] .boot-sidebar {
+				flex-basis: 48px;
+				padding-inline: 0;
+			}
+			html[data-sidebar="collapsed"] .boot-sidebar .boot-row {
+				justify-content: center;
+				padding-inline: 0;
+			}
+			html[data-sidebar="collapsed"] .boot-sidebar .boot-label {
+				display: none;
+			}
+			.boot-content {
+				flex: 1;
+				min-width: 0;
+			}
+			.boot-topbar,
+			.boot-bottomnav {
+				display: none;
+			}
+			.boot-main {
+				margin-inline: auto;
+				max-width: 1200px;
+				padding: 24px clamp(24px, 3.5vw, 48px);
+			}
+			.boot .boot-title {
+				height: 22px;
+				width: 120px;
+			}
+			.boot .boot-subtitle {
+				margin-top: 10px;
+				width: 240px;
+			}
+			.boot-stats {
+				border: 1px solid #ececee;
+				border-radius: 12px;
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				margin-block: 24px 16px;
+			}
+			.boot-stats > div,
+			.boot-panel {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				padding: 16px 20px;
+			}
+			.boot .boot-value {
+				height: 20px;
+				width: 110px;
+			}
+			.boot-columns {
+				display: grid;
+				gap: 16px;
+				grid-template-columns: minmax(0, 1.7fr) minmax(268px, 0.7fr);
+			}
+			.boot-panel {
+				border: 1px solid #ececee;
+				border-radius: 12px;
+				height: 300px;
+			}
+			@media (max-width: 1020px) {
+				.boot-main {
+					padding-inline: 24px;
+				}
+				.boot-columns {
+					grid-template-columns: 1fr;
+				}
+			}
+			@media (max-width: 920px) {
+				.boot-stats {
+					grid-template-columns: repeat(2, 1fr);
+				}
+			}
+			@media (max-width: 720px) {
+				.boot-sidebar {
+					display: none;
+				}
+				.boot-topbar {
+					align-items: center;
+					display: flex;
+					height: 52px;
+					justify-content: space-between;
+					padding-inline: 16px;
+				}
+				.boot-topbar .boot-row {
+					padding-inline: 0;
+				}
+				.boot-main {
+					padding: 20px 16px;
+				}
+				.boot-bottomnav {
+					background: #fff;
+					border: 1px solid #ececee;
+					border-radius: 999px;
+					bottom: 20px;
+					display: flex;
+					gap: 4px;
+					left: 50%;
+					padding: 4px;
+					position: fixed;
+					transform: translateX(-50%);
+				}
+				.boot-bottomnav i {
+					height: 36px;
+					width: 44px;
+				}
+			}
+			@media (max-width: 560px) {
+				.boot-stats {
+					grid-template-columns: 1fr;
+				}
+			}
+			@keyframes boot-pulse {
+				50% {
+					opacity: 0.5;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.boot i {
+					animation: none;
+				}
+			}
+		</style>
 		<title>Expense Tracker</title>
 	</head>
 	<body>
-		<div id="root"></div>
+		<div id="root">
+			<div class="boot" role="status" aria-label="Loading">
+				<div class="boot-sidebar">
+					<span class="boot-row boot-brand"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 72px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 48px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 64px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 60px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 68px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 56px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 58px"></i></span>
+					<span class="boot-row boot-group"><i class="boot-icon"></i><i class="boot-label" style="--w: 60px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 44px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 70px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 54px"></i></span>
+					<span class="boot-row boot-user"><i class="boot-avatar"></i><i class="boot-label" style="--w: 120px"></i></span>
+				</div>
+				<div class="boot-content">
+					<div class="boot-topbar">
+						<span class="boot-row"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i></span>
+						<span class="boot-row"><i class="boot-icon"></i><i class="boot-icon"></i></span>
+					</div>
+					<div class="boot-main">
+						<i class="boot-title"></i>
+						<i class="boot-subtitle"></i>
+						<div class="boot-stats">
+							<div><i style="--w: 48px"></i><i class="boot-value"></i><i style="--w: 80px"></i></div>
+							<div><i style="--w: 64px"></i><i class="boot-value"></i><i style="--w: 72px"></i></div>
+							<div><i style="--w: 80px"></i><i class="boot-value"></i><i style="--w: 88px"></i></div>
+							<div><i style="--w: 80px"></i><i class="boot-value"></i><i style="--w: 64px"></i></div>
+						</div>
+						<div class="boot-columns">
+							<div class="boot-panel"><i style="--w: 88px"></i><i style="--w: 120px"></i></div>
+							<div class="boot-panel"><i style="--w: 72px"></i><i style="--w: 128px"></i></div>
+						</div>
+					</div>
+				</div>
+				<div class="boot-bottomnav"><i style="width: 112px"></i><i></i><i></i><i></i><i></i></div>
+			</div>
+		</div>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>
