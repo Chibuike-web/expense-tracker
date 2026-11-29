@@ -65,7 +65,6 @@
 			.boot .boot-count {
 				height: 12px;
 				margin-left: auto;
-				width: 8px;
 			}
 			.boot .boot-kbd {
 				height: 20px;
@@ -266,9 +265,18 @@
 					position: fixed;
 					transform: translateX(-50%);
 				}
-				.boot-bottomnav i {
+				.boot-tab {
+					align-items: center;
+					border-radius: 999px;
+					display: flex;
+					gap: 8px;
 					height: 36px;
-					width: 44px;
+					justify-content: center;
+					min-width: 44px;
+					padding-inline: 12px;
+				}
+				.boot-tab-active {
+					background: #f5f6f7;
 				}
 			}
 			@media (max-width: 560px) {
@@ -302,18 +310,18 @@
 				<div class="boot-sidebar">
 					<span class="boot-row boot-head"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i><i class="boot-icon boot-trailing"></i></span>
 					<span class="boot-row boot-search"><i class="boot-icon"></i><i class="boot-label" style="--w: 56px"></i><i class="boot-kbd boot-trailing"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 36px"></i><i class="boot-count boot-trailing"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 36px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
 					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 60px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i><i class="boot-count boot-trailing" style="width: 15px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i><i class="boot-count boot-trailing" style="--w: 15px"></i></span>
 					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span>
 					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 50px"></i></span>
 					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 52px"></i></span>
 					<span class="boot-row boot-heading"><i class="boot-label" style="--w: 60px"></i><i class="boot-icon"></i></span>
-					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 52px"></i><i class="boot-count boot-trailing"></i></span>
-					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 32px"></i><i class="boot-count boot-trailing"></i></span>
-					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 62px"></i><i class="boot-count boot-trailing"></i></span>
-					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 46px"></i><i class="boot-count boot-trailing"></i></span>
-					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 54px"></i><i class="boot-count boot-trailing"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 52px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 32px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 62px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 46px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 54px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
 					<span class="boot-row boot-user"><i class="boot-avatar"></i><i class="boot-label" style="--w: 120px"></i><i class="boot-icon boot-trailing"></i></span>
 				</div>
 				<div class="boot-content">
@@ -344,7 +352,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="boot-bottomnav"><i style="width: 112px"></i><i></i><i></i><i></i><i></i></div>
+				<div class="boot-bottomnav"><span class="boot-tab boot-tab-active"><i class="boot-icon"></i><i style="--w: 63px"></i></span><span class="boot-tab"><i class="boot-icon"></i></span><span class="boot-tab"><i class="boot-icon"></i></span><span class="boot-tab"><i class="boot-icon"></i></span><span class="boot-tab"><i class="boot-icon"></i></span></div>
 			</div>
 		</div>
 		<script type="module" src="/src/main.tsx"></script>
