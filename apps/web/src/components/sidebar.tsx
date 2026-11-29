@@ -121,6 +121,7 @@ const styles = stylex.create({
 		overflowX: "hidden",
 		overflowY: "auto",
 	},
+	sectionCollapsed: { scrollbarWidth: "none" },
 	primarySection: {
 		display: "flex",
 		flexDirection: "column",
@@ -453,7 +454,7 @@ export function Sidebar() {
 					</Button>
 				</div>
 
-				<div {...stylex.props(styles.section)}>
+				<div {...stylex.props(styles.section, collapsed && styles.sectionCollapsed)}>
 					<div {...stylex.props(styles.primarySection)}>
 						<Tooltip disabled={!collapsed}>
 							<SearchPopover
