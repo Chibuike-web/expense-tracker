@@ -20,6 +20,7 @@ import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, Plus, Search, X } from 
 import { type ReactElement, type RefObject, useRef, useState } from "react";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { color, font, layer, radius, shadow, size, space } from "../tokens.stylex";
+import { sheet } from "../ui-styles";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
 const groups = [
@@ -271,7 +272,7 @@ function SearchPanel({ inputRef, morph, onClose }: SearchPanelProps) {
 			keepHighlight
 			onValueChange={setQuery}
 		>
-			<div {...stylex.props(styles.inputRow)}>
+			<div {...stylex.props(styles.inputRow, !morph && sheet.drawerHeader)}>
 				<motion.span
 					{...stylex.props(styles.searchIcon)}
 					layoutId={morph ? "search-icon" : undefined}
