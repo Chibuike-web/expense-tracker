@@ -341,7 +341,6 @@ const styles = stylex.create({
 		borderTopStyle: "solid",
 		borderTopWidth: 1,
 		paddingInline: space.xs,
-		marginBlockEnd: space.xs,
 		marginBlockStart: "auto",
 	},
 });
