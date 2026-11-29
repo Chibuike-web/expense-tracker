@@ -54,6 +54,7 @@ const styles = stylex.create({
 	},
 	brand: {
 		alignItems: "center",
+		borderRadius: radius.md,
 		display: "flex",
 		flex: "1 1 auto",
 		gap: space.insetXs,

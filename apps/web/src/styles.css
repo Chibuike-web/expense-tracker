@@ -77,6 +77,7 @@
 		background: var(--selection);
 	}
 	:focus-visible {
+		border-radius: 6px;
 		outline: 2px solid var(--focus-outline);
 		outline-offset: 2px;
 	}

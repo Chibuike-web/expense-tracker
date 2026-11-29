@@ -129,7 +129,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
 		borderColor: color.line,
-		borderRadius: radius.sm,
+		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,
 		color: color.inkSoft,

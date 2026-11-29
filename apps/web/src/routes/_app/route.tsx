@@ -52,6 +52,7 @@ const styles = stylex.create({
 	},
 	mobileBrand: {
 		alignItems: "center",
+		borderRadius: radius.md,
 		display: "flex",
 		fontSize: font.sizeLg,
 		fontWeight: font.weightSemibold,
@@ -75,7 +76,6 @@ const styles = stylex.create({
 		color: color.inkSoft,
 		cursor: "pointer",
 		display: "inline-flex",
-		borderRadius: 0,
 		justifyContent: "center",
 		transition: "none",
 	},

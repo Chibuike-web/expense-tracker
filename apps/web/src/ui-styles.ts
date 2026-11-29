@@ -206,7 +206,6 @@ export const table = stylex.create({
 	sortButton: {
 		alignItems: "center",
 		backgroundColor: "transparent",
-		borderRadius: 0,
 		minHeight: 0,
 		color: { default: color.inkSoft, ":hover": color.ink },
 		cursor: "pointer",
@@ -361,6 +360,10 @@ export const field = stylex.create({
 		gap: space.xxs,
 		justifyContent: { default: null, "@media (max-width: 720px)": "space-between" },
 		minHeight: size.controlMd,
+		outlineColor: color.focusOutline,
+		outlineOffset: 2,
+		outlineStyle: { default: "none", ":has(:focus-visible)": "solid" },
+		outlineWidth: 2,
 		paddingInline: space.sm,
 		transition: `background-color ${motion.fast}, border-color ${motion.fast}`,
 		whiteSpace: "nowrap",
