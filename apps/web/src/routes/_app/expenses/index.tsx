@@ -10,9 +10,10 @@ import { color, font, motion, radius, size, space } from "../../../tokens.stylex
 const styles = stylex.create({
 	header: {
 		display: "flex",
-		alignItems: { default: "flex-end", "@container (max-width: 800px)": "flex-start" },
-		flexDirection: { default: "row", "@container (max-width: 800px)": "column" },
-		gap: { default: space.xl, "@container (max-width: 800px)": space.md },
+		alignItems: "flex-end",
+		columnGap: space.xl,
+		flexWrap: "wrap",
+		rowGap: space.md,
 		justifyContent: "space-between",
 		marginBottom: space.lg,
 	},
