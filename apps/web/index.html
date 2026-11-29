@@ -57,12 +57,28 @@
 				height: 16px;
 				width: 16px;
 			}
+			.boot .boot-dot {
+				height: 6px;
+				margin-inline: 5px;
+				width: 6px;
+			}
+			.boot .boot-count {
+				height: 12px;
+				margin-left: auto;
+				width: 8px;
+			}
+			.boot .boot-kbd {
+				height: 20px;
+				margin-left: auto;
+				width: 45px;
+			}
 			.boot-row {
 				align-items: center;
 				display: flex;
+				flex-shrink: 0;
 				gap: 8px;
 				height: 32px;
-				padding-inline: 14px;
+				padding-inline: 14px 13px;
 			}
 			.boot-sidebar {
 				border-right: 1px solid #e5e5e5;
@@ -70,20 +86,36 @@
 				flex: 0 0 268px;
 				flex-direction: column;
 				gap: 2px;
-				padding: 12px 8px 8px;
+				padding: 12px 8px 0;
 			}
-			.boot-sidebar .boot-brand {
+			.boot-sidebar .boot-head {
 				height: 24px;
-				margin-bottom: 20px;
-				padding-inline: 8px;
+				margin-bottom: 18px;
+				padding-inline: 8px 12px;
 			}
-			.boot-sidebar .boot-group {
+			.boot-sidebar .boot-head .boot-icon {
+				margin-left: auto;
+			}
+			.boot-sidebar .boot-search {
+				padding-right: 6px;
+			}
+			.boot-sidebar .boot-heading {
+				height: 24px;
 				margin-top: 30px;
+				margin-bottom: 6px;
+			}
+			.boot-sidebar .boot-heading .boot-icon {
+				margin-left: auto;
 			}
 			.boot-sidebar .boot-user {
-				height: 40px;
+				border-top: 1px solid #e5e5e5;
+				height: 48px;
+				margin-inline: -8px;
 				margin-top: auto;
-				padding-inline: 8px;
+				padding-inline: 16px 22px;
+			}
+			.boot-sidebar .boot-user .boot-icon {
+				margin-left: auto;
 			}
 			.boot .boot-avatar {
 				height: 24px;
@@ -91,14 +123,17 @@
 			}
 			html[data-sidebar="collapsed"] .boot-sidebar {
 				flex-basis: 48px;
-				padding-inline: 0;
 			}
 			html[data-sidebar="collapsed"] .boot-sidebar .boot-row {
 				justify-content: center;
 				padding-inline: 0;
 			}
-			html[data-sidebar="collapsed"] .boot-sidebar .boot-label {
+			html[data-sidebar="collapsed"] .boot-sidebar .boot-label,
+			html[data-sidebar="collapsed"] .boot-sidebar .boot-trailing {
 				display: none;
+			}
+			html[data-sidebar="collapsed"] .boot-sidebar .boot-heading .boot-icon {
+				margin-left: 0;
 			}
 			.boot-content {
 				flex: 1;
@@ -113,27 +148,50 @@
 				max-width: 1200px;
 				padding: 24px clamp(24px, 3.5vw, 48px);
 			}
+			.boot-header {
+				align-items: flex-end;
+				column-gap: 24px;
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				margin-bottom: 20px;
+				row-gap: 8px;
+			}
 			.boot .boot-title {
 				height: 22px;
-				width: 120px;
+				width: 112px;
 			}
 			.boot .boot-subtitle {
-				margin-top: 10px;
-				width: 240px;
+				height: 13px;
+				margin-top: 14px;
+				width: 256px;
+			}
+			.boot-actions {
+				display: flex;
+				gap: 8px;
+			}
+			.boot .boot-button {
+				height: 36px;
+				width: 132px;
+			}
+			.boot .boot-picker {
+				background: #fff;
+				border: 1px solid #ececee;
+				width: 280px;
 			}
 			.boot-stats {
 				border: 1px solid #ececee;
 				border-radius: 12px;
 				display: grid;
 				grid-template-columns: repeat(4, 1fr);
-				margin-block: 24px 16px;
+				margin-bottom: 16px;
 			}
 			.boot-stats > div,
 			.boot-panel {
 				display: flex;
 				flex-direction: column;
 				gap: 12px;
-				padding: 16px 20px;
+				padding: 18px 20px;
 			}
 			.boot .boot-value {
 				height: 20px;
@@ -144,10 +202,15 @@
 				gap: 16px;
 				grid-template-columns: minmax(0, 1.7fr) minmax(268px, 0.7fr);
 			}
+			.boot-column {
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
 			.boot-panel {
 				border: 1px solid #ececee;
 				border-radius: 12px;
-				height: 300px;
+				height: var(--h);
 			}
 			@media (max-width: 1020px) {
 				.boot-main {
@@ -176,6 +239,18 @@
 				.boot-topbar .boot-row {
 					padding-inline: 0;
 				}
+				.boot-topbar-actions {
+					display: flex;
+					gap: 22px;
+					padding-right: 9px;
+				}
+				.boot-topbar .boot-mark {
+					border-radius: 8px;
+				}
+				.boot-topbar .boot-icon {
+					height: 18px;
+					width: 18px;
+				}
 				.boot-main {
 					padding: 20px 16px;
 				}
@@ -200,6 +275,13 @@
 				.boot-stats {
 					grid-template-columns: 1fr;
 				}
+				.boot-actions {
+					flex-direction: column;
+					width: 100%;
+				}
+				.boot .boot-button {
+					width: 100%;
+				}
 			}
 			@keyframes boot-pulse {
 				50% {
@@ -218,28 +300,32 @@
 		<div id="root">
 			<div class="boot" role="status" aria-label="Loading">
 				<div class="boot-sidebar">
-					<span class="boot-row boot-brand"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 72px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 48px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 64px"></i></span>
+					<span class="boot-row boot-head"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i><i class="boot-icon boot-trailing"></i></span>
+					<span class="boot-row boot-search"><i class="boot-icon"></i><i class="boot-label" style="--w: 56px"></i><i class="boot-kbd boot-trailing"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 36px"></i><i class="boot-count boot-trailing"></i></span>
 					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 60px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 68px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 56px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 58px"></i></span>
-					<span class="boot-row boot-group"><i class="boot-icon"></i><i class="boot-label" style="--w: 60px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 44px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 70px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 54px"></i></span>
-					<span class="boot-row boot-user"><i class="boot-avatar"></i><i class="boot-label" style="--w: 120px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i><i class="boot-count boot-trailing" style="width: 15px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 50px"></i></span>
+					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 52px"></i></span>
+					<span class="boot-row boot-heading"><i class="boot-label" style="--w: 60px"></i><i class="boot-icon"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 52px"></i><i class="boot-count boot-trailing"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 32px"></i><i class="boot-count boot-trailing"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 62px"></i><i class="boot-count boot-trailing"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 46px"></i><i class="boot-count boot-trailing"></i></span>
+					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 54px"></i><i class="boot-count boot-trailing"></i></span>
+					<span class="boot-row boot-user"><i class="boot-avatar"></i><i class="boot-label" style="--w: 120px"></i><i class="boot-icon boot-trailing"></i></span>
 				</div>
 				<div class="boot-content">
 					<div class="boot-topbar">
 						<span class="boot-row"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i></span>
-						<span class="boot-row"><i class="boot-icon"></i><i class="boot-icon"></i></span>
+						<span class="boot-topbar-actions"><i class="boot-icon"></i><i class="boot-icon"></i></span>
 					</div>
 					<div class="boot-main">
-						<i class="boot-title"></i>
-						<i class="boot-subtitle"></i>
+						<div class="boot-header">
+							<div><i class="boot-title"></i><i class="boot-subtitle"></i></div>
+							<div class="boot-actions"><i class="boot-button boot-picker"></i><i class="boot-button"></i></div>
+						</div>
 						<div class="boot-stats">
 							<div><i style="--w: 48px"></i><i class="boot-value"></i><i style="--w: 80px"></i></div>
 							<div><i style="--w: 64px"></i><i class="boot-value"></i><i style="--w: 72px"></i></div>
@@ -247,8 +333,14 @@
 							<div><i style="--w: 80px"></i><i class="boot-value"></i><i style="--w: 64px"></i></div>
 						</div>
 						<div class="boot-columns">
-							<div class="boot-panel"><i style="--w: 88px"></i><i style="--w: 120px"></i></div>
-							<div class="boot-panel"><i style="--w: 72px"></i><i style="--w: 128px"></i></div>
+							<div class="boot-column">
+								<div class="boot-panel" style="--h: 324px"><i style="--w: 88px"></i><i style="--w: 120px"></i></div>
+								<div class="boot-panel" style="--h: 379px"><i style="--w: 56px"></i><i style="--w: 160px"></i></div>
+							</div>
+							<div class="boot-column">
+								<div class="boot-panel" style="--h: 305px"><i style="--w: 72px"></i><i style="--w: 128px"></i></div>
+								<div class="boot-panel" style="--h: 91px"><i style="--w: 96px"></i><i style="--w: 180px"></i></div>
+							</div>
 						</div>
 					</div>
 				</div>
