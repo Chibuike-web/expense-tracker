@@ -49,3 +49,9 @@ next-env.d.ts
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# local notes and agent settings
+.claude/
+docs/
+BUGS.md
+LEARNING_PLAN.md
