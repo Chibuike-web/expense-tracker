@@ -137,7 +137,7 @@ export const radius = stylex.defineVars({
 	lg: "12px",
 	xl: "16px",
 	xxl: "20px",
-	xxxl: "32px",
+	xxxl: "24px",
 	full: "999px",
 });
 
