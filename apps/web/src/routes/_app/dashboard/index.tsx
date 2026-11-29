@@ -11,12 +11,13 @@ import { color, font, motion, radius, size, space } from "../../../tokens.stylex
 
 const styles = stylex.create({
 	header: {
-		alignItems: { default: "flex-end", "@container (max-width: 800px)": "flex-start" },
+		alignItems: "flex-end",
+		columnGap: space.xl,
 		display: "flex",
-		flexDirection: { default: "row", "@container (max-width: 800px)": "column" },
-		gap: { default: space.xl, "@container (max-width: 800px)": space.xs },
+		flexWrap: "wrap",
 		justifyContent: "space-between",
 		marginBottom: space.lg,
+		rowGap: space.xs,
 	},
 	title: {
 		color: color.ink,
@@ -35,7 +36,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: { default: "row", "@container (max-width: 560px)": "column" },
 		gap: space.xs,
-		justifyContent: { default: "flex-end", "@container (max-width: 800px)": "flex-start" },
 		maxWidth: "100%",
 		width: { default: "max-content", "@container (max-width: 560px)": "100%" },
 	},
