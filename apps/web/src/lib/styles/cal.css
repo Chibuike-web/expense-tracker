@@ -1,0 +1,100 @@
+.cal-root {
+	align-self: flex-start;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-lg);
+	padding-block: var(--space-sm);
+}
+.cal-header {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+}
+.cal-nav {
+	color: var(--color-ink);
+	height: var(--size-control-md);
+	width: var(--size-control-md);
+}
+.cal-pickers {
+	align-items: center;
+	display: flex;
+}
+.cal-picker {
+	background-color: transparent;
+	border-width: 0;
+	color: var(--color-ink);
+	font-weight: var(--font-weight-regular);
+	gap: 2px;
+	height: var(--size-control-md);
+	padding-inline: var(--space-xs);
+}
+.cal-picker:hover {
+	background-color: var(--color-surface-muted);
+}
+.cal-pickerFilled {
+	background-color: var(--color-surface-muted);
+}
+.cal-pickerFilled:hover {
+	background-color: var(--color-icon-chip-hover);
+}
+.cal-monthMenu {
+	width: var(--size-month-menu-width);
+	padding-inline-end: 0;
+}
+.cal-yearMenu {
+	width: var(--size-year-menu-width);
+}
+.cal-grid {
+	display: grid;
+	grid-template-columns: repeat(7, var(--size-control-lg));
+}
+@media (max-width: 720px) {
+	.cal-grid {
+		grid-template-columns: repeat(7, 1fr);
+	}
+}
+.cal-weekday {
+	align-items: center;
+	color: var(--color-ink);
+	display: flex;
+	font-size: var(--font-size-base);
+	height: var(--size-control-lg);
+	justify-content: center;
+}
+.cal-cell {
+	display: flex;
+	justify-content: center;
+}
+.cal-band {
+	background-color: var(--color-accent-soft);
+}
+.cal-roundStart {
+	border-end-start-radius: var(--radius-full);
+	border-start-start-radius: var(--radius-full);
+}
+.cal-roundEnd {
+	border-end-end-radius: var(--radius-full);
+	border-start-end-radius: var(--radius-full);
+}
+.cal-day {
+	aspect-ratio: 1;
+	color: var(--color-ink);
+	height: var(--size-control-lg);
+	width: var(--size-control-lg);
+}
+@media (max-width: 720px) {
+	.cal-day {
+		height: auto;
+		width: 100%;
+	}
+}
+.cal-outside {
+	opacity: 0.5;
+}
+.cal-selected {
+	background-color: var(--color-accent);
+	color: var(--color-on-accent);
+}
+.cal-selected:hover {
+	background-color: var(--color-accent-hover);
+}

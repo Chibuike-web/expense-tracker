@@ -1,16 +1,6 @@
 {
-	"extends": "../../tsconfig.json",
-	"compilerOptions": {
-		"target": "ES2022",
-		"useDefineForClassFields": true,
-		"lib": ["ES2022", "DOM", "DOM.Iterable"],
-		"allowJs": false,
-		"jsx": "react-jsx",
-		"types": ["vite/client"],
-		"paths": {
-			"@/*": ["./src/*"],
-			"@expensetracker/ui": ["../../packages/ui/src/index"]
-		}
-	},
-	"include": ["src", "vite.config.ts"]
+	"extends": "$app/tsconfig",
+	"include": ["src", "test", "*"],
+	"exclude": ["src/service-worker"],
+	"compilerOptions": { "strict": true, "skipLibCheck": true }
 }

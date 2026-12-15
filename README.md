@@ -1,26 +1,28 @@
 # Expense Tracker
 
-A Bun and Turborepo monorepo containing a Vite React frontend, a Bun API, and a shared UI package.
+A Bun and Turborepo monorepo with a SvelteKit frontend, two API servers, and a shared UI package.
 
 ## Stack
 
-- Vite + React with React Compiler
-- TanStack Router with file-based routes
-- TanStack Query for server state
-- StyleX for styling
-- Base UI for unstyled, accessible primitives
-- Bun API server
+- Svelte 5 and SvelteKit 3 with Vite and file-based routing
+- TanStack Svelte Query for server state
+- CSS custom properties and component styles
+- UI SDK for dialogs, menus, popovers, drawers, and selects
+- Svelte Motion for measured bottom navigation transitions
+- Hono on Bun and SQLite
+
+The frontend still uses sample transactions. Expense and category forms do not save data. The API servers can be exercised independently.
 
 ## Development
 
-Install dependencies and start all apps:
+Use Node.js 22.17+ and Bun. Install dependencies and start all apps.
 
 ```bash
 bun install
 bun dev
 ```
 
-The web app runs at `http://localhost:3000` and proxies `/api` requests to the Bun API at `http://localhost:7000`.
+The web app runs at `http://localhost:3000` and proxies `/api` requests to the Hono API at `http://localhost:7000`.
 
 ### Compare plain Bun routing with Hono
 

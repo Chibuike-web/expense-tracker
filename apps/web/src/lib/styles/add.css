@@ -1,0 +1,99 @@
+.add-content {
+	width: var(--size-expense-dialog-width);
+}
+.add-form {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+.add-chip {
+	background-color: var(--color-icon-chip);
+	color: var(--color-ink-soft);
+}
+@media (hover: hover) {
+	.add-chip:hover {
+		background-color: var(--color-icon-chip-hover);
+		color: var(--color-ink);
+	}
+}
+.add-chip:active {
+	background-color: var(--color-icon-chip-hover);
+	color: var(--color-ink);
+}
+.add-body {
+	gap: 0;
+	padding-block-start: var(--space-xl);
+	padding-block-end: var(--space-md);
+	padding-inline: var(--space-md);
+}
+.add-bare {
+	background-color: transparent;
+	border-width: 0;
+	color: var(--color-ink);
+	font-family: inherit;
+	line-height: var(--font-leading-normal);
+	outline-style: none;
+	padding: 0;
+}
+.add-bare::placeholder {
+	color: var(--color-ink-faint);
+}
+.add-amount {
+	font-size: var(--font-size-lg);
+	font-variant-numeric: tabular-nums;
+}
+.add-description {
+	field-sizing: content;
+	font-size: var(--font-size-base);
+	margin-block-start: var(--space-md);
+	min-height: 4lh;
+	resize: none;
+}
+.add-quickAmounts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	margin-block-start: var(--space-sm);
+}
+.add-quickAmount {
+	color: var(--color-ink-faint);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--font-weight-regular);
+	min-height: var(--size-control-sm);
+	padding-inline-start: var(--space-xs);
+	padding-inline-end: var(--space-inset-sm);
+}
+@media (hover: hover) {
+	.add-quickAmount:hover {
+		color: var(--color-ink-soft);
+	}
+}
+.add-quickAmount:active {
+	color: var(--color-ink-soft);
+}
+.add-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	margin-block-start: var(--space-xxl);
+}
+.add-pill {
+	border-width: 0;
+	font-weight: var(--font-weight-regular);
+	gap: var(--space-xs);
+	height: var(--size-control-md);
+	min-height: var(--size-control-md);
+	padding-inline-start: var(--space-inset-sm);
+	padding-inline-end: var(--space-sm);
+}
+.add-pillValue {
+	color: inherit;
+}
+.add-categoryMenu {
+	width: var(--size-category-menu-width);
+}
+.add-footer {
+	gap: var(--space-xs);
+	padding-block-start: 0;
+}

@@ -1,0 +1,32 @@
+.period-trigger {
+	min-width: 0;
+}
+.period-triggerValue {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.period-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-block-end: var(--space-sm);
+	padding-block-start: var(--space-xxs);
+	padding-inline: var(--space-sm);
+}
+.period-row {
+	gap: var(--space-xs);
+	justify-content: flex-start;
+	padding-inline: var(--space-inset-md);
+	padding-inline-start: var(--space-sm);
+	width: 100%;
+}
+.period-trailing {
+	color: var(--color-ink-soft);
+	display: inline-flex;
+	margin-left: auto;
+}
+
+.reporting-options {
+	width: max(round(var(--anchor-width), 1px), var(--size-menu-min));
+}

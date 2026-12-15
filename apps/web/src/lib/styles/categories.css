@@ -1,0 +1,15 @@
+.categoryDot-purple {
+	background-color: var(--color-tag-purple);
+}
+.categoryDot-green {
+	background-color: var(--color-tag-green);
+}
+.categoryDot-amber {
+	background-color: var(--color-tag-amber);
+}
+.categoryDot-blue {
+	background-color: var(--color-tag-blue);
+}
+.categoryDot-pink {
+	background-color: var(--color-tag-pink);
+}

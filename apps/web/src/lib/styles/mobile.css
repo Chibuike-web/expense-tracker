@@ -1,0 +1,116 @@
+.mobile-body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-block-end: var(--space-sm);
+	padding-block-start: var(--space-xxs);
+	padding-inline: var(--space-sm);
+}
+.mobile-row {
+	gap: var(--space-xs);
+	justify-content: flex-start;
+	padding-inline: var(--space-inset-md);
+	width: 100%;
+}
+.mobile-rowDanger {
+	background-color: transparent;
+	color: var(--color-negative);
+}
+@media (hover: hover) {
+	.mobile-rowDanger:hover {
+		background-color: var(--color-negative-soft);
+	}
+}
+.mobile-rowDanger:active {
+	background-color: var(--color-negative-soft);
+}
+.mobile-icon {
+	align-items: center;
+	display: inline-flex;
+	flex: 0 0 var(--size-icon-sm);
+	height: var(--size-icon-sm);
+	justify-content: center;
+}
+.mobile-dot {
+	border-radius: var(--radius-full);
+	height: 8px;
+	width: 8px;
+}
+.mobile-trailing {
+	align-items: center;
+	color: var(--color-sidebar-muted);
+	display: inline-flex;
+	font-size: var(--font-size-sm);
+	font-variant-numeric: tabular-nums;
+	margin-left: auto;
+}
+.mobile-divider {
+	background-color: var(--color-line);
+	height: 1px;
+	margin-block: var(--space-xs);
+	margin-inline: var(--space-inset-md);
+}
+.mobile-identity {
+	align-items: center;
+	display: flex;
+	gap: var(--space-xs);
+	margin-block-start: var(--space-md);
+	padding-block: var(--space-xs);
+	padding-inline: var(--space-inset-sm);
+}
+.mobile-avatar {
+	align-items: center;
+	background-color: var(--color-accent-soft);
+	border-radius: var(--radius-full);
+	color: var(--color-sidebar-logo);
+	display: inline-flex;
+	flex: 0 0 var(--size-control-xs);
+	font-size: var(--font-size-xs);
+	font-weight: var(--font-weight-semibold);
+	height: var(--size-control-xs);
+	justify-content: center;
+}
+.mobile-identityText {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxxs);
+	min-width: 0;
+}
+.mobile-name {
+	color: var(--color-ink);
+	font-size: var(--font-size-base);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--font-line-md);
+}
+.mobile-email {
+	color: var(--color-ink-soft);
+	font-size: var(--font-size-sm);
+	line-height: var(--font-line-sm);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.mobile-addButton {
+	background-color: var(--color-surface-muted);
+	gap: var(--space-xs);
+	margin-block-start: var(--space-xs);
+	width: 100%;
+}
+@media (hover: hover) {
+	.mobile-addButton:hover {
+		background-color: var(--color-icon-chip-hover);
+	}
+}
+.mobile-addButton:active {
+	background-color: var(--color-icon-chip-hover);
+}
+.mobile-enter {
+	animation-name: blurIn;
+	animation-duration: 250ms;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+	.mobile-enter {
+		animation-name: fadeIn;
+	}
+}

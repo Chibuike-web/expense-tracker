@@ -1,10 +1,152 @@
-/* Plain reset. Variables come from the `globals` group in tokens.stylex.ts. */
+@layer reset,base,buttons,primitives,shared;
+:root {
+	--color-surface: #ffffff;
+	--color-surface-muted: #f5f6f7;
+	--color-surface-hover: #fafafb;
+	--color-surface-sunken: #f8f9fa;
+	--color-icon-chip: #f5f6f7;
+	--color-icon-chip-hover: #ececee;
+	--color-sidebar: #ffffff;
+	--color-sidebar-muted: #737373;
+	--color-sidebar-line: #e5e5e5;
+	--color-sidebar-hover: #f5f6f7;
+	--color-sidebar-active: #eceef0;
+	--color-sidebar-logo: #2c7eee;
+	--color-ink: #171717;
+	--color-ink-soft: #5b5f66;
+	--color-ink-faint: #8b9096;
+	--color-line: #ececee;
+	--color-line-soft: #f2f2f4;
+	--color-line-strong: #dcdde0;
+	--color-line-input: #e5e5e5;
+	--color-accent: #0b6bff;
+	--color-accent-hover: #0757d6;
+	--color-accent-light: #4f9bff;
+	--color-accent-soft: #eef4ff;
+	--color-accent-border: #a8c8ff;
+	--color-accent-ring: rgb(11 107 255 / 14%);
+	--color-accent-ink: #0b5fd6;
+	--color-on-accent: #ffffff;
+	--color-focus-outline: rgb(11 107 255 / 55%);
+	--color-overlay: rgb(16 17 20 / 24%);
+	--color-positive: #118a52;
+	--color-positive-soft: #e8f8f0;
+	--color-positive-border: #b3e3cb;
+	--color-warning: #a3610a;
+	--color-warning-soft: #fff6e6;
+	--color-warning-border: #f2d8a6;
+	--color-negative: #c33b36;
+	--color-negative-hover: color-mix(in oklch, #c33b36, black 12%);
+	--color-negative-soft: #fef1f0;
+	--color-negative-border: #f3c7c4;
+	--color-tag-blue: #1f6feb;
+	--color-tag-blue-soft: #f2f7ff;
+	--color-tag-blue-border: #b9d5fb;
+	--color-tag-purple: #7a4ddb;
+	--color-tag-purple-soft: #f7f3ff;
+	--color-tag-purple-border: #d9c8fa;
+	--color-tag-amber: #a86a12;
+	--color-tag-amber-soft: #fff8ec;
+	--color-tag-amber-border: #f0d6a8;
+	--color-tag-green: #12805a;
+	--color-tag-green-soft: #f0faf5;
+	--color-tag-green-border: #b6e2ce;
+	--color-tag-pink: #c2418b;
+	--color-tag-pink-soft: #fff3f9;
+	--color-tag-pink-border: #f5c6df;
+	--color-tag-slate: #5b6472;
+	--color-tag-slate-soft: #f6f7f9;
+	--color-tag-slate-border: #dcdfe4;
+	--shadow-card: 0 1px 2px rgb(16 17 20 / 4%);
+	--shadow-button: inset 0 1px 0 rgb(255 255 255 / 18%), 0 1px 2px rgb(11 107 255 / 24%);
+	--shadow-chip: 0 2px 10px rgb(20 40 90 / 8%);
+	--shadow-raised: 0 1px 2px rgb(16 17 20 / 5%), 0 8px 24px rgb(16 17 20 / 8%);
+	--shadow-menu: 0 12px 28px rgb(20 24 32 / 14%);
+	--shadow-focus-ring: 0 0 0 3px rgb(11 107 255 / 14%);
+	--shadow-window: 0 1px 1px rgb(16 17 20 / 4%), 0 12px 40px rgb(16 17 20 / 8%);
 
-/*
- * Wrapped in a cascade layer so StyleX rules (which live in their own
- * layers) win over these defaults. Unlayered CSS would beat every layer,
- * which silently overrode StyleX colors on links and buttons.
- */
+	--font-size-xs: 10px;
+	--font-size-sm: 12px;
+	--font-size-base: 14px;
+	--font-size-lg: 16px;
+	--font-size-heading: 18px;
+	--font-size-xl: 20px;
+	--font-size-display: 28px;
+	--font-size-display-lg: 36px;
+	--font-size-display-xl: 40px;
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
+	--font-leading-none: 1;
+	--font-leading-tight: 1.2;
+	--font-leading-normal: 1.5;
+	--font-line-xs: 12px;
+	--font-line-sm: 16px;
+	--font-line-md: 18px;
+	--font-line-lg: 20px;
+	--font-tracking-tight: -0.01em;
+	--font-tracking-tighter: -0.02em;
+	--font-tracking-wide: 0.05em;
+	--space-xxxs: 2px;
+	--space-xxs: 4px;
+	--space-xs: 8px;
+	--space-sm: 12px;
+	--space-md: 16px;
+	--space-lg: 20px;
+	--space-xl: 24px;
+	--space-xxl: 32px;
+	--space-xxxl: 48px;
+	--space-inset-xs: 4px;
+	--space-inset-sm: 10px;
+	--space-inset-md: 14px;
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 16px;
+	--radius-xxl: 20px;
+	--radius-xxxl: 24px;
+	--radius-full: 999px;
+	--size-icon-sm: 16px;
+	--size-control-xs: 24px;
+	--size-control-sm: 28px;
+	--size-control-md: 32px;
+	--size-control-lg: 36px;
+	--size-control-xl: 40px;
+	--size-control-xxl: 44px;
+	--size-sidebar: 268px;
+	--size-sidebar-collapsed: 48px;
+	--size-menu-min: 252px;
+	--size-range-dialog-width: 570px;
+	--size-category-popover-width: 300px;
+	--size-expense-dialog-width: 800px;
+	--size-category-menu-width: 160px;
+	--size-month-menu-width: 165px;
+	--size-year-menu-width: 123px;
+	--size-profile-menu-width: 272px;
+	--size-search-dialog-width: 508px;
+	--motion-fast: 140ms ease;
+	--motion-slow: 220ms ease;
+	--motion-press: 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+	--motion-reveal: 200ms cubic-bezier(0.23, 1, 0.32, 1);
+	--motion-drawer-duration: 400ms;
+	--motion-drawer-ease: cubic-bezier(0.32, 0.72, 0, 1);
+	--layer-bar: 10;
+	--layer-backdrop: 40;
+	--layer-modal: 50;
+	--layer-popup: 60;
+	--layer-tooltip: 70;
+	--font-family:
+		"Inter Variable", Inter, "Segoe UI", ui-sans-serif, system-ui, -apple-system,
+		BlinkMacSystemFont, sans-serif;
+	--font-size: 14px;
+	--tracking: -0.02em;
+	--page-background: #ffffff;
+	--selection: rgb(11 107 255 / 16%);
+	--scrollbar-thumb: rgb(16 17 20 / 20%);
+	--focus-outline: rgb(11 107 255 / 55%);
+	--sidebar-accent: #2c7eee;
+}
 @layer reset {
 	:root {
 		font-family: var(--font-family);
@@ -93,55 +235,63 @@
 		}
 	}
 }
+a[aria-current="page"] [data-sidebar-icon] {
+	color: var(--sidebar-accent);
+}
 
-@layer sidebar-state {
-	a[aria-current="page"] [data-sidebar-icon] {
-		color: var(--sidebar-accent);
-	}
+html[data-sidebar="collapsed"] [data-sidebar-head] {
+	justify-content: center;
+	padding-inline: 12px;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-head] {
-		justify-content: center;
-		padding-inline: 12px;
-	}
+html[data-sidebar="collapsed"] [data-sidebar-brand] {
+	display: none;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-brand] {
-		display: none;
-	}
+html[data-sidebar="collapsed"] [data-sidebar-search] {
+	padding-inline: 8px;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-search] {
-		padding-inline: 8px;
-	}
+html[data-sidebar="collapsed"] [data-sidebar-search] > :not(:first-child) {
+	display: none;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-search] > :not(:first-child) {
-		display: none;
-	}
+html[data-sidebar="collapsed"] [data-sidebar-item] {
+	padding-inline: 8px;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-item] {
-		padding-inline: 8px;
-	}
+html[data-sidebar="collapsed"] [data-sidebar-category-label] {
+	justify-content: flex-end;
+	padding-inline: 4px;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-category-label] {
-		justify-content: flex-end;
-		padding-inline: 4px;
-	}
+html[data-sidebar="collapsed"] [data-sidebar-user] {
+	padding-inline: 4px;
+	width: 32px;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-user] {
-		padding-inline: 4px;
-		width: 32px;
-	}
+html[data-sidebar="collapsed"] [data-sidebar-content] {
+	display: none;
+}
 
-	html[data-sidebar="collapsed"] [data-sidebar-content] {
-		display: none;
-	}
+html:not([data-sidebar="collapsed"]) [data-sidebar-unread-dot] {
+	display: none;
+}
 
-	html:not([data-sidebar="collapsed"]) [data-sidebar-unread-dot] {
-		display: none;
-	}
-
-	html[data-sidebar="collapsed"] [data-collapsed] {
-		display: none;
-	}
-	html:not([data-sidebar="collapsed"]) [data-expanded] {
-		display: none;
-	}
+html[data-sidebar="collapsed"] [data-collapsed] {
+	display: none;
+}
+html:not([data-sidebar="collapsed"]) [data-expanded] {
+	display: none;
+}
+::view-transition-group(search-surface),
+::view-transition-group(search-icon),
+::view-transition-group(search-label) {
+	animation-duration: 250ms;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.category-menu {
+	font-weight: 400;
+	line-height: normal;
+	width: var(--size-category-popover-width);
 }

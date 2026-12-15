@@ -1,0 +1,61 @@
+.range-content {
+	width: var(--size-range-dialog-width);
+}
+.range-form {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+.range-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+}
+.range-footer {
+	display: flex;
+	gap: var(--space-sm);
+	justify-content: flex-end;
+	padding: var(--space-md);
+}
+.range-fields {
+	display: grid;
+	gap: var(--space-sm);
+	grid-template-columns: 1fr 1fr;
+	padding: var(--space-md);
+}
+@media (max-width: 560px) {
+	.range-fields {
+		grid-template-columns: 1fr;
+	}
+}
+.range-calendars {
+	display: grid;
+	gap: var(--space-sm);
+	grid-template-columns: 1fr 1fr;
+	justify-items: center;
+	padding-inline: var(--space-md);
+}
+@media (max-width: 720px) {
+	.range-calendars {
+		grid-template-columns: 1fr;
+		justify-items: stretch;
+	}
+}
+.range-group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+.range-input {
+	border-radius: var(--radius-full);
+	min-height: var(--size-control-lg);
+	padding-inline: var(--space-md);
+}
+.range-error {
+	color: var(--color-negative);
+	font-size: var(--font-size-sm);
+	margin: 0;
+}

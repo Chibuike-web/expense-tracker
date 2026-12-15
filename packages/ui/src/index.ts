@@ -1,10 +1,12 @@
-export * from "./components/ui/autocomplete";
-export * from "./components/ui/button";
-export * from "./components/ui/dialog";
-export * from "./components/ui/drawer";
-export * from "./components/ui/dropdown-menu";
-export * from "./components/ui/input";
-export * from "./components/ui/label";
-export * from "./components/ui/popover";
-export * from "./components/ui/select";
-export * from "./components/ui/tooltip";
+export { Dialog, DialogContent, DialogBackdrop } from "@ui-sdk/svelte/dialog";
+export { Menu, MenuTrigger, MenuContent, MenuItem } from "@ui-sdk/svelte/menu";
+export { Select, SelectTrigger, SelectContent, SelectItem } from "@ui-sdk/svelte/select";
+export { Popover, PopoverTrigger, PopoverContent } from "@ui-sdk/svelte/popover";
+export {
+	Drawer,
+	DrawerTitle,
+	DrawerContent,
+	DrawerBackdrop,
+	DrawerClose,
+} from "@ui-sdk/svelte/drawer";
+export { default as Modal } from "./Modal.svelte";

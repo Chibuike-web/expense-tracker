@@ -1,0 +1,45 @@
+@import "./button.css" layer(buttons);
+@import "./modal.css" layer(primitives);
+@import "./popover.css" layer(primitives);
+@import "./dropdown.css" layer(primitives);
+@import "./select.css" layer(primitives);
+@import "./input.css" layer(primitives);
+@import "./label.css" layer(primitives);
+@layer base, buttons, primitives;
+@layer base {
+	button {
+		background: transparent;
+		padding: 1px 0;
+		color: inherit;
+		cursor: pointer;
+	}
+}
+.popover-content,
+.dropdown-content,
+.select-content {
+	z-index: var(--layer-popup);
+}
+.select-item:is(:hover, :focus-visible),
+.select-content:not(.add-categoryMenu) .select-item[data-highlighted],
+.select-content:not(:has([data-highlighted], :hover)) .select-item[aria-selected="true"],
+.add-categoryMenu:has([aria-selected="true"]) .select-item[data-highlighted] {
+	background: var(--color-surface-muted);
+	color: var(--color-ink);
+}
+.select-trigger[aria-expanded="true"] {
+	border-color: var(--color-line-strong);
+}
+.select-trigger[aria-expanded="true"] .select-chevron {
+	transform: rotate(180deg);
+}
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes blurIn {
+	from {
+		opacity: 0;
+		filter: blur(4px);
+	}
+}

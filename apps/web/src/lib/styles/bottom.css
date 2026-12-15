@@ -1,0 +1,94 @@
+.bottom-nav {
+	align-items: center;
+	background-color: var(--color-surface);
+	border-color: var(--color-line);
+	border-radius: var(--radius-full);
+	border-style: solid;
+	border-width: 1px;
+	bottom: calc(var(--space-lg) + env(safe-area-inset-bottom));
+	box-shadow: var(--shadow-raised);
+	display: none;
+	gap: var(--space-xxs);
+	left: 50%;
+	overflow: hidden;
+	padding: var(--space-xxs);
+	position: fixed;
+	transform: translateX(-50%);
+	z-index: var(--layer-bar);
+}
+@media (max-width: 720px) {
+	.bottom-nav {
+		display: flex;
+	}
+}
+.bottom-item {
+	align-items: center;
+	background-color: transparent;
+	border-radius: var(--radius-full);
+	color: var(--color-ink-soft);
+	display: inline-flex;
+	font-size: var(--font-size-base);
+	font-weight: var(--font-weight-medium);
+	height: var(--size-control-lg);
+	justify-content: center;
+	min-width: var(--size-control-xxl);
+	padding-inline: var(--space-sm);
+	position: relative;
+	text-decoration: none;
+	transition: color var(--motion-fast);
+	white-space: nowrap;
+}
+.bottom-item:hover {
+	color: var(--color-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+	.bottom-item {
+		transition: none;
+	}
+}
+.bottom-item:focus-visible {
+	outline-color: var(--color-focus-outline);
+	outline-offset: 2px;
+	outline-style: solid;
+	outline-width: 2px;
+}
+.bottom-itemActive {
+	color: var(--color-ink);
+}
+.bottom-pill {
+	background-color: var(--color-surface-muted);
+	border-radius: var(--radius-full);
+	inset: 0;
+	position: absolute;
+}
+.bottom-content {
+	align-items: center;
+	display: inline-flex;
+	gap: var(--space-xs);
+	position: relative;
+}
+.bottom-icon {
+	display: inline-flex;
+}
+.bottom-iconActive {
+	color: var(--color-accent);
+}
+.bottom-label {
+	opacity: 0;
+	pointer-events: none;
+	position: absolute;
+	transform: translateX(12px);
+}
+@media (prefers-reduced-motion: reduce) {
+	.bottom-label {
+		transform: none;
+	}
+}
+.bottom-labelActive {
+	opacity: 1;
+	position: static;
+	transform: translateX(0);
+	transition:
+		opacity var(--motion-reveal),
+		transform var(--motion-reveal);
+}

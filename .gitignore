@@ -24,6 +24,7 @@ dist/
 # build caches
 .turbo/
 .tanstack/
+.svelte-kit/
 
 # misc
 .DS_Store

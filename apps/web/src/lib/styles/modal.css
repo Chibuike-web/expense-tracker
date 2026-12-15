@@ -1,0 +1,97 @@
+.modal-backdrop {
+	background-color: var(--color-overlay);
+	inset: 0;
+	position: fixed;
+	transition: opacity var(--motion-slow);
+	z-index: var(--layer-backdrop);
+}
+.modal-backdrop:is([data-starting-style], [data-ending-style]) {
+	opacity: 0;
+}
+.modal-content {
+	background-color: var(--color-surface);
+	border-color: var(--color-line);
+	border-radius: var(--radius-xxxl);
+	border-style: solid;
+	border-width: 1px;
+	box-shadow: var(--shadow-menu);
+	color: var(--color-ink);
+	display: flex;
+	flex-direction: column;
+	left: 50%;
+	max-height: calc(100dvh - var(--space-xxl));
+	max-width: calc(100vw - var(--space-xxl));
+	overflow: hidden;
+	position: fixed;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	transition:
+		opacity var(--motion-slow),
+		transform var(--motion-slow);
+	z-index: var(--layer-modal);
+}
+@media (prefers-reduced-motion: reduce) {
+	.modal-content {
+		transition: opacity var(--motion-slow);
+	}
+}
+.modal-content:focus {
+	outline-style: none;
+}
+.modal-content:is([data-starting-style], [data-ending-style]) {
+	opacity: 0;
+	transform: translate(-50%, -50%) scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+	.modal-content:is([data-starting-style], [data-ending-style]) {
+		transform: translate(-50%, -50%);
+	}
+}
+.modal-header {
+	align-items: center;
+	border-bottom-color: var(--color-line);
+	border-bottom-style: solid;
+	border-bottom-width: 1px;
+	display: flex;
+	flex-shrink: 0;
+	gap: var(--space-sm);
+	justify-content: space-between;
+	padding-inline-start: var(--space-md);
+	padding-inline-end: var(--space-sm);
+	height: 56px;
+}
+.modal-title {
+	font-size: var(--font-size-base);
+	font-weight: var(--font-weight-semibold);
+	line-height: var(--font-leading-tight);
+}
+.modal-description {
+	color: var(--color-ink-soft);
+	font-size: var(--font-size-base);
+	margin: 0;
+}
+.modal-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--space-lg);
+	min-height: 0;
+	overflow-y: auto;
+}
+.modal-footer {
+	display: flex;
+	gap: var(--space-sm);
+	justify-content: flex-end;
+	padding: var(--space-md);
+}
+.modal-close {
+	background-color: var(--color-icon-chip);
+	border-radius: var(--radius-full);
+	color: var(--color-ink-soft);
+	height: var(--size-control-xs);
+	width: var(--size-control-xs);
+}
+.modal-close:hover {
+	background-color: var(--color-icon-chip-hover);
+	color: var(--color-ink);
+}

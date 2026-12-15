@@ -1,0 +1,99 @@
+.shell-window {
+	background-color: var(--color-surface);
+	display: flex;
+	height: 100vh;
+	overflow: hidden;
+}
+@media (max-width: 720px) {
+	.shell-window {
+		display: block;
+		height: auto;
+		overflow: visible;
+	}
+}
+.shell-mainColumn {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	overflow-y: auto;
+}
+@media (max-width: 720px) {
+	.shell-mainColumn {
+		overflow-y: visible;
+	}
+}
+.shell-main {
+	container-type: inline-size;
+	flex: 1;
+	margin-inline: auto;
+	padding-block: var(--space-xl);
+	padding-block-start: var(--space-md);
+	padding-inline: clamp(var(--space-xl), 3.5vw, var(--space-xxxl));
+	max-width: 1200px;
+	width: 100%;
+}
+@media (max-width: 720px) {
+	.shell-main {
+		padding-block: var(--space-lg);
+		padding-block-start: var(--space-md);
+		padding-block-end: calc(
+			var(--size-control-xxl) + var(--space-xxxl) + env(safe-area-inset-bottom)
+		);
+		padding-inline: var(--space-md);
+	}
+}
+@media (min-width: 720px) and (max-width: 1020px) {
+	.shell-main {
+		padding-inline: var(--space-xl);
+	}
+}
+.shell-mobileTopbar {
+	align-items: center;
+	background-color: var(--color-surface);
+	display: none;
+	justify-content: space-between;
+	min-height: 52px;
+	padding-inline: var(--space-md);
+	position: sticky;
+	top: 0;
+	z-index: var(--layer-bar);
+}
+@media (max-width: 720px) {
+	.shell-mobileTopbar {
+		display: flex;
+	}
+}
+.shell-mobileBrand {
+	align-items: center;
+	border-radius: var(--radius-md);
+	display: flex;
+	font-size: var(--font-size-lg);
+	font-weight: var(--font-weight-semibold);
+	gap: var(--space-xs);
+}
+.shell-brandMark {
+	align-items: center;
+	background-color: var(--color-sidebar-logo);
+	border-radius: var(--radius-sm);
+	color: var(--color-on-accent);
+	display: inline-flex;
+	flex-shrink: 0;
+	height: var(--size-control-xs);
+	justify-content: center;
+	width: var(--size-control-xs);
+}
+.shell-mobileActions {
+	align-items: center;
+	display: flex;
+	gap: var(--space-xxs);
+}
+.shell-mobileMenu {
+	align-items: center;
+	background-color: transparent;
+	color: var(--color-ink-soft);
+	cursor: pointer;
+	display: inline-flex;
+	justify-content: center;
+	transition: none;
+}

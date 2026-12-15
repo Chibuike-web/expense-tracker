@@ -1,0 +1,10 @@
+.label-base {
+	align-items: center;
+	color: var(--color-ink-soft);
+	display: flex;
+	font-size: var(--font-size-base);
+	font-weight: var(--font-weight-medium);
+	gap: var(--space-xs);
+	line-height: var(--font-leading-none);
+	user-select: none;
+}
