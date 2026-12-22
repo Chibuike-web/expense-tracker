@@ -1,19 +1,51 @@
+import {
+	Button,
+	Dialog,
+	DialogBody,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Repeat } from "lucide-react";
-import { page, panel } from "../../../ui-styles";
-import { color, font, radius, size, space } from "../../../tokens.stylex";
+import {
+	CalendarClock,
+	Calendar,
+	ChartPie,
+	CircleCheck,
+	CirclePause,
+	CirclePlay,
+	CircleStop,
+	MoreHorizontal,
+	Plus,
+	Repeat,
+	Search,
+	X,
+} from "lucide-react";
+import { useDeferredValue, useState, useTransition } from "react";
+import { AddExpenseDialog } from "../../../components/add-expense-dialog";
+import { categoryDot } from "../../../categories";
+import { page, tag } from "../../../ui-styles";
+import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
-		display: "flex",
 		alignItems: "center",
 		columnGap: space.xl,
+		display: "flex",
 		flexWrap: "wrap",
-		rowGap: space.md,
 		justifyContent: "space-between",
 		marginBottom: space.lg,
 		minHeight: size.controlLg,
+		rowGap: space.md,
 	},
 	title: {
 		color: color.ink,
@@ -21,13 +53,188 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
 	},
+	strip: {
+		borderColor: color.line,
+		borderRadius: radius.lg,
+		borderStyle: "solid",
+		borderWidth: 1,
+		display: "grid",
+		gridTemplateColumns: {
+			default: "repeat(4, 1fr)",
+			"@media (max-width: 920px)": "repeat(2, 1fr)",
+			"@media (max-width: 560px)": "1fr",
+		},
+		overflow: "hidden",
+	},
+	tile: {
+		borderLeftColor: color.line,
+		borderLeftStyle: "solid",
+		borderLeftWidth: { default: 1, ":first-child": 0 },
+		display: "flex",
+		flexDirection: "column",
+		paddingBlock: space.md,
+		paddingInline: space.lg,
+	},
+	tileLabel: {
+		color: color.inkFaint,
+		fontSize: font.sizeSm,
+		lineHeight: font.leadingTight,
+		marginBottom: space.xs,
+	},
+	tileValue: {
+		color: color.ink,
+		fontSize: font.sizeXl,
+		fontVariantNumeric: "tabular-nums",
+		fontWeight: font.weightSemibold,
+		lineHeight: font.leadingTight,
+	},
+	tileFoot: {
+		alignItems: "center",
+		color: color.inkFaint,
+		display: "flex",
+		fontSize: font.sizeSm,
+		gap: space.sm,
+		justifyContent: "space-between",
+		marginTop: space.xs,
+	},
+	controls: {
+		alignItems: "center",
+		display: "flex",
+		flexWrap: "wrap",
+		gap: space.md,
+		justifyContent: "space-between",
+		marginTop: space.xl,
+	},
+	tabs: {
+		backgroundColor: color.surfaceMuted,
+		borderRadius: radius.md,
+		display: "flex",
+		gap: space.xxxs,
+		padding: space.xxxs,
+	},
+	tab: {
+		alignItems: "center",
+		backgroundColor: "transparent",
+		borderRadius: radius.sm,
+		borderWidth: 0,
+		color: color.inkFaint,
+		cursor: "pointer",
+		display: "inline-flex",
+		fontFamily: "inherit",
+		fontSize: font.sizeSm,
+		fontWeight: font.weightMedium,
+		gap: 6,
+		height: size.controlSm,
+		paddingInline: space.sm,
+	},
+	tabActive: {
+		backgroundColor: color.surface,
+		boxShadow: "0 1px 2px rgb(16 17 20 / 8%)",
+		color: color.ink,
+	},
+	tabCount: { color: color.inkFaint, fontVariantNumeric: "tabular-nums" },
+	search: {
+		alignItems: "center",
+		backgroundColor: color.surfaceSunken,
+		borderColor: { default: color.line, ":focus-within": color.accentBorder },
+		borderRadius: radius.full,
+		borderStyle: "solid",
+		borderWidth: 1,
+		boxShadow: { default: "none", ":focus-within": "0 0 0 3px rgb(11 107 255 / 14%)" },
+		color: color.inkFaint,
+		display: "inline-flex",
+		gap: space.xs,
+		height: size.controlMd,
+		maxWidth: "100%",
+		paddingInline: space.sm,
+		width: 240,
+	},
+	searchInput: {
+		backgroundColor: "transparent",
+		borderWidth: 0,
+		color: color.ink,
+		flex: 1,
+		fontFamily: "inherit",
+		fontSize: font.sizeBase,
+		minWidth: 0,
+		outlineStyle: "none",
+		"::placeholder": { color: color.inkFaint },
+	},
+	ledger: {
+		borderColor: color.line,
+		borderRadius: radius.lg,
+		borderStyle: "solid",
+		borderWidth: 1,
+		fontVariantNumeric: "tabular-nums",
+		marginTop: space.sm,
+		overflowX: "auto",
+		scrollbarWidth: "none",
+	},
+	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
+	ledgerInner: { minWidth: 960 },
+	row: {
+		alignItems: "center",
+		columnGap: space.md,
+		display: "grid",
+		gridTemplateColumns:
+			"minmax(0, 1fr) minmax(0, 1fr) 120px 100px 120px 100px 112px 28px",
+		paddingInline: space.lg,
+	},
+	head: {
+		backgroundColor: color.surfaceSunken,
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: 1,
+		color: color.inkSoft,
+		fontSize: font.sizeSm,
+		fontWeight: font.weightMedium,
+		minHeight: 40,
+	},
+	line: {
+		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: { default: 1, ":last-child": 0 },
+		minHeight: 56,
+	},
+	name: {
+		color: color.ink,
+		fontWeight: font.weightMedium,
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
+	},
+	description: {
+		color: color.inkSoft,
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
+	},
+	soft: { color: color.inkSoft, whiteSpace: "nowrap" },
+	category: {
+		alignItems: "center",
+		color: color.inkSoft,
+		display: "inline-flex",
+		gap: space.xs,
+	},
+	dot: { borderRadius: radius.full, flex: "0 0 8px", height: 8, width: 8 },
+	amount: {
+		color: color.ink,
+		fontWeight: font.weightSemibold,
+		textAlign: "right",
+		whiteSpace: "nowrap",
+	},
+	note: {
+		color: color.inkFaint,
+		fontSize: font.sizeSm,
+		marginTop: space.xs,
+	},
 	empty: {
 		alignItems: "center",
 		display: "flex",
 		flexDirection: "column",
 		gap: space.xs,
 		paddingBlock: space.xxl,
-		paddingInline: space.lg,
 		textAlign: "center",
 	},
 	emptyIcon: {
@@ -41,28 +248,296 @@ const styles = stylex.create({
 		marginBottom: space.xs,
 		width: size.controlLg,
 	},
-	emptyTitle: { color: color.ink, fontSize: font.sizeBase, fontWeight: font.weightSemibold },
-	emptyCopy: { color: color.inkFaint, fontSize: font.sizeBase, maxWidth: 420 },
+	emptyTitle: { color: color.ink, fontWeight: font.weightSemibold },
+	emptyCopy: { color: color.inkFaint, maxWidth: 420 },
+	dialog: { width: 420 },
+	dialogBody: { padding: space.md },
+	dialogText: { color: color.inkSoft, lineHeight: font.leadingNormal },
+	menuIcon: { color: color.inkSoft, display: "inline-flex" },
 });
+
+type Recurring = {
+	id: number;
+	name: string;
+	description: string;
+	category: string;
+	dot: stylex.StyleXStyles;
+	frequency: string;
+	next: string | null;
+	nextDate: string;
+	amount: number;
+	paused: boolean;
+};
+
+const initial: Recurring[] = [
+	{ id: 1, name: "StreamBox", description: "Streaming plan", category: "Lifestyle", dot: categoryDot.pink, frequency: "Monthly", next: "Aug 28", nextDate: "Aug 28", amount: 4500, paused: false },
+	{ id: 2, name: "Urban Apartments", description: "Rent", category: "Housing", dot: categoryDot.purple, frequency: "Monthly", next: "Sep 1", nextDate: "Sep 1", amount: 180000, paused: false },
+	{ id: 3, name: "Fibrelink Internet", description: "Home broadband", category: "Utilities", dot: categoryDot.blue, frequency: "Monthly", next: "Sep 3", nextDate: "Sep 3", amount: 22000, paused: false },
+	{ id: 4, name: "Pulse Gym", description: "Membership", category: "Lifestyle", dot: categoryDot.pink, frequency: "Monthly", next: "Sep 6", nextDate: "Sep 6", amount: 25000, paused: false },
+	{ id: 5, name: "CityRide Plus", description: "Ride pass", category: "Transport", dot: categoryDot.amber, frequency: "Monthly", next: null, nextDate: "Sep 10", amount: 3500, paused: true },
+];
+
+const naira = new Intl.NumberFormat("en-NG", {
+	style: "currency",
+	currency: "NGN",
+	maximumFractionDigits: 0,
+});
+
+type Filter = "all" | "active" | "paused";
+type Confirm = { kind: "pause" | "stop"; item: Recurring } | null;
 
 export const Route = createFileRoute("/_app/recurring/")({
 	component: RecurringPage,
 });
 
 function RecurringPage() {
+	const [items, setItems] = useState(initial);
+	const [filter, setFilter] = useState<Filter>("all");
+	const [query, setQuery] = useState("");
+	const [confirm, setConfirm] = useState<Confirm>(null);
+	const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+	const [isPending, startFilter] = useTransition();
+	const deferredQuery = useDeferredValue(query);
+
+	const active = items.filter((item) => !item.paused);
+	const paused = items.filter((item) => item.paused);
+	const monthlyTotal = active.reduce((sum, item) => sum + item.amount, 0);
+	const nextPayment = active[0];
+	const dueNext = active.filter((item) => item.nextDate.startsWith("Sep"));
+
+	const visible = items
+		.filter((item) => filter === "all" || (filter === "paused") === item.paused)
+		.filter((item) =>
+			`${item.name} ${item.description}`.toLowerCase().includes(deferredQuery.trim().toLowerCase()),
+		);
+
+	const tabs: { id: Filter; label: string; count: number }[] = [
+		{ id: "all", label: "All", count: items.length },
+		{ id: "active", label: "Active", count: active.length },
+		{ id: "paused", label: "Paused", count: paused.length },
+	];
+
+	function setPaused(id: number, value: boolean) {
+		setItems((previous) =>
+			previous.map((item) =>
+				item.id === id ? { ...item, paused: value, next: value ? null : item.nextDate } : item,
+			),
+		);
+	}
+
+	function applyConfirm() {
+		if (!confirm) return;
+		if (confirm.kind === "pause") setPaused(confirm.item.id, true);
+		else setItems((previous) => previous.filter((item) => item.id !== confirm.item.id));
+		setConfirm(null);
+	}
+
 	return (
 		<div {...stylex.props(page.root)}>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Recurring</h1>
+				<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
+					<Plus size={16} /> Add expense
+				</Button>
+				<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
 			</header>
 
-			<section {...stylex.props(panel.base, styles.empty)}>
-				<span {...stylex.props(styles.emptyIcon)}>
-					<Repeat size={18} />
-				</span>
-				<strong {...stylex.props(styles.emptyTitle)}>No recurring expenses yet</strong>
-				<p {...stylex.props(styles.emptyCopy)}>Recurring expenses will appear here once you mark an expense as repeating.</p>
-			</section>
+			{items.length === 0 ? (
+				<section {...stylex.props(styles.empty)}>
+					<span {...stylex.props(styles.emptyIcon)}>
+						<Repeat size={18} />
+					</span>
+					<strong {...stylex.props(styles.emptyTitle)}>No recurring expenses yet</strong>
+					<p {...stylex.props(styles.emptyCopy)}>
+						Recurring expenses will appear here once you mark an expense as repeating.
+					</p>
+				</section>
+			) : (
+				<>
+					<section {...stylex.props(styles.strip)} aria-label="Recurring summary">
+						<div {...stylex.props(styles.tile)}>
+							<span {...stylex.props(styles.tileLabel)}>Monthly total</span>
+							<strong {...stylex.props(styles.tileValue)}>{naira.format(monthlyTotal)}</strong>
+							<span {...stylex.props(styles.tileFoot)}>
+								{active.length} active · {paused.length} paused
+								<Repeat size={15} />
+							</span>
+						</div>
+						<div {...stylex.props(styles.tile)}>
+							<span {...stylex.props(styles.tileLabel)}>Next payment</span>
+							<strong {...stylex.props(styles.tileValue)}>
+								{nextPayment ? naira.format(nextPayment.amount) : "—"}
+							</strong>
+							<span {...stylex.props(styles.tileFoot)}>
+								{nextPayment ? `${nextPayment.name} · ${nextPayment.nextDate}` : "Nothing scheduled"}
+								<CalendarClock size={15} />
+							</span>
+						</div>
+						<div {...stylex.props(styles.tile)}>
+							<span {...stylex.props(styles.tileLabel)}>Due in September</span>
+							<strong {...stylex.props(styles.tileValue)}>
+								{naira.format(dueNext.reduce((sum, item) => sum + item.amount, 0))}
+							</strong>
+							<span {...stylex.props(styles.tileFoot)}>
+								{dueNext.length} payments
+								<Calendar size={15} />
+							</span>
+						</div>
+						<div {...stylex.props(styles.tile)}>
+							<span {...stylex.props(styles.tileLabel)}>Share of spending</span>
+							<strong {...stylex.props(styles.tileValue)}>
+								{Math.round((monthlyTotal / 428500) * 100)}%
+							</strong>
+							<span {...stylex.props(styles.tileFoot)}>
+								Of August's ₦428,500
+								<ChartPie size={15} />
+							</span>
+						</div>
+					</section>
+
+					<div {...stylex.props(styles.controls)}>
+						<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Recurring filter">
+							{tabs.map((tab) => (
+								<button
+									{...stylex.props(styles.tab, filter === tab.id && styles.tabActive)}
+									aria-selected={filter === tab.id}
+									key={tab.id}
+									role="tab"
+									type="button"
+									onClick={() => startFilter(() => setFilter(tab.id))}
+								>
+									{tab.label} <span {...stylex.props(styles.tabCount)}>{tab.count}</span>
+								</button>
+							))}
+						</div>
+						<label {...stylex.props(styles.search)}>
+							<Search size={15} />
+							<input
+								{...stylex.props(styles.searchInput)}
+								aria-label="Search recurring"
+								placeholder="Search recurring"
+								value={query}
+								onChange={(event) => setQuery(event.target.value)}
+							/>
+						</label>
+					</div>
+
+					<div {...stylex.props(styles.ledger)} role="table" aria-label="Recurring expenses">
+						<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
+							<div {...stylex.props(styles.row, styles.head)} role="row">
+								<span>Expense</span>
+								<span>Description</span>
+								<span>Category</span>
+								<span>Frequency</span>
+								<span>Next payment</span>
+								<span>Status</span>
+								<span {...stylex.props(styles.amount)}>Amount</span>
+								<span />
+							</div>
+
+							{visible.length === 0 && (
+								<div {...stylex.props(styles.empty)}>
+									<strong {...stylex.props(styles.emptyTitle)}>No recurring expenses found</strong>
+									<span {...stylex.props(styles.emptyCopy)}>Try a different search or filter.</span>
+								</div>
+							)}
+
+							{visible.map((item) => (
+								<div {...stylex.props(styles.row, styles.line)} key={item.id} role="row">
+									<strong {...stylex.props(styles.name)}>{item.name}</strong>
+									<span {...stylex.props(styles.description)}>{item.description}</span>
+									<span {...stylex.props(styles.category)}>
+										<span {...stylex.props(styles.dot, item.dot)} />
+										{item.category}
+									</span>
+									<span {...stylex.props(styles.soft)}>{item.frequency}</span>
+									<span {...stylex.props(styles.soft)}>{item.next ?? "—"}</span>
+									<span>
+										{item.paused ? (
+											<span {...stylex.props(tag.base, tag.pill, tag.warning)}>
+												<CirclePause size={13} /> Paused
+											</span>
+										) : (
+											<span {...stylex.props(tag.base, tag.pill, tag.positive)}>
+												<CircleCheck size={13} /> Active
+											</span>
+										)}
+									</span>
+									<strong {...stylex.props(styles.amount)}>{naira.format(item.amount)}</strong>
+									<DropdownMenu>
+										<DropdownMenuTrigger
+											render={<Button variant="ghost" size="iconSm" type="button" />}
+											aria-label={`Actions for ${item.name}`}
+										>
+											<MoreHorizontal size={16} />
+										</DropdownMenuTrigger>
+										<DropdownMenuContent align="end" sideOffset={4}>
+											{item.paused ? (
+												<DropdownMenuItem onClick={() => setPaused(item.id, false)}>
+													<span {...stylex.props(styles.menuIcon)}>
+														<CirclePlay size={16} />
+													</span>
+													Resume
+												</DropdownMenuItem>
+											) : (
+												<DropdownMenuItem onClick={() => setConfirm({ kind: "pause", item })}>
+													<span {...stylex.props(styles.menuIcon)}>
+														<CirclePause size={16} />
+													</span>
+													Pause
+												</DropdownMenuItem>
+											)}
+											<DropdownMenuSeparator />
+											<DropdownMenuItem
+												variant="destructive"
+												onClick={() => setConfirm({ kind: "stop", item })}
+											>
+												<CircleStop size={16} />
+												Stop
+											</DropdownMenuItem>
+										</DropdownMenuContent>
+									</DropdownMenu>
+								</div>
+							))}
+						</div>
+					</div>
+					<p {...stylex.props(styles.note)}>
+						Recurring expenses are added on their next payment date. Paused ones are skipped until
+						you resume them.
+					</p>
+				</>
+			)}
+
+			<Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
+				<DialogContent sx={styles.dialog}>
+					<DialogHeader>
+						<DialogTitle>
+							{confirm?.kind === "stop" ? "Stop" : "Pause"} {confirm?.item.name}?
+						</DialogTitle>
+						<DialogClose render={<Button variant="ghost" size="iconSm" aria-label="Close" />}>
+							<X size={14} />
+						</DialogClose>
+					</DialogHeader>
+					<DialogBody sx={styles.dialogBody}>
+						<DialogDescription sx={styles.dialogText}>
+							{confirm?.kind === "stop"
+								? `${confirm.item.name} will stop repeating and be removed from this list. Expenses already added are kept.`
+								: `${confirm?.item.name} won't be added on ${confirm?.item.nextDate} or after until you resume it. Nothing is deleted.`}
+						</DialogDescription>
+					</DialogBody>
+					<DialogFooter>
+						<DialogClose render={<Button variant="ghost" size="sm" type="button" />}>Cancel</DialogClose>
+						<Button
+							size="sm"
+							type="button"
+							variant={confirm?.kind === "stop" ? "danger" : "primary"}
+							onClick={applyConfirm}
+						>
+							{confirm?.kind === "stop" ? "Stop" : "Pause"}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
