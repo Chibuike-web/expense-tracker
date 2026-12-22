@@ -739,7 +739,7 @@ export function Sidebar() {
 								</span>
 								Profile
 							</DropdownMenuItem>
-							<DropdownMenuItem>
+							<DropdownMenuItem render={<Link to="/settings" />}>
 								<span {...stylex.props(styles.icon)}>
 									<Settings size={16} />
 								</span>

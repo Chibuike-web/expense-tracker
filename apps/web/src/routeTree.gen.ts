@@ -11,12 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppSettingsRouteRouteImport } from './routes/_app/settings/route'
 import { Route as AppReportsRouteRouteImport } from './routes/_app/reports/route'
 import { Route as AppRecurringRouteRouteImport } from './routes/_app/recurring/route'
 import { Route as AppInboxRouteRouteImport } from './routes/_app/inbox/route'
 import { Route as AppExpensesRouteRouteImport } from './routes/_app/expenses/route'
 import { Route as AppDashboardRouteRouteImport } from './routes/_app/dashboard/route'
 import { Route as AppBudgetsRouteRouteImport } from './routes/_app/budgets/route'
+import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppReportsIndexRouteImport } from './routes/_app/reports/index'
 import { Route as AppRecurringIndexRouteImport } from './routes/_app/recurring/index'
 import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox/index'
@@ -32,6 +34,11 @@ const AppRouteRoute = AppRouteRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSettingsRouteRoute = AppSettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppReportsRouteRoute = AppReportsRouteRouteImport.update({
@@ -63,6 +70,11 @@ const AppBudgetsRouteRoute = AppBudgetsRouteRouteImport.update({
   id: '/budgets',
   path: '/budgets',
   getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSettingsRouteRoute,
 } as any)
 const AppReportsIndexRoute = AppReportsIndexRouteImport.update({
   id: '/',
@@ -108,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/inbox': typeof AppInboxRouteRouteWithChildren
   '/recurring': typeof AppRecurringRouteRouteWithChildren
   '/reports': typeof AppReportsRouteRouteWithChildren
+  '/settings': typeof AppSettingsRouteRouteWithChildren
   '/expenses/$expenseId': typeof AppExpensesExpenseIdRoute
   '/budgets/': typeof AppBudgetsIndexRoute
   '/dashboard/': typeof AppDashboardIndexRoute
@@ -115,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/inbox/': typeof AppInboxIndexRoute
   '/recurring/': typeof AppRecurringIndexRoute
   '/reports/': typeof AppReportsIndexRoute
+  '/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -125,6 +139,7 @@ export interface FileRoutesByTo {
   '/inbox': typeof AppInboxIndexRoute
   '/recurring': typeof AppRecurringIndexRoute
   '/reports': typeof AppReportsIndexRoute
+  '/settings': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -135,6 +150,7 @@ export interface FileRoutesById {
   '/_app/inbox': typeof AppInboxRouteRouteWithChildren
   '/_app/recurring': typeof AppRecurringRouteRouteWithChildren
   '/_app/reports': typeof AppReportsRouteRouteWithChildren
+  '/_app/settings': typeof AppSettingsRouteRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_app/expenses/$expenseId': typeof AppExpensesExpenseIdRoute
   '/_app/budgets/': typeof AppBudgetsIndexRoute
@@ -143,6 +159,7 @@ export interface FileRoutesById {
   '/_app/inbox/': typeof AppInboxIndexRoute
   '/_app/recurring/': typeof AppRecurringIndexRoute
   '/_app/reports/': typeof AppReportsIndexRoute
+  '/_app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -154,6 +171,7 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/recurring'
     | '/reports'
+    | '/settings'
     | '/expenses/$expenseId'
     | '/budgets/'
     | '/dashboard/'
@@ -161,6 +179,7 @@ export interface FileRouteTypes {
     | '/inbox/'
     | '/recurring/'
     | '/reports/'
+    | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -171,6 +190,7 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/recurring'
     | '/reports'
+    | '/settings'
   id:
     | '__root__'
     | '/_app'
@@ -180,6 +200,7 @@ export interface FileRouteTypes {
     | '/_app/inbox'
     | '/_app/recurring'
     | '/_app/reports'
+    | '/_app/settings'
     | '/_app/'
     | '/_app/expenses/$expenseId'
     | '/_app/budgets/'
@@ -188,6 +209,7 @@ export interface FileRouteTypes {
     | '/_app/inbox/'
     | '/_app/recurring/'
     | '/_app/reports/'
+    | '/_app/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -208,6 +230,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/reports': {
@@ -251,6 +280,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/budgets'
       preLoaderRoute: typeof AppBudgetsRouteRouteImport
       parentRoute: typeof AppRouteRoute
+    }
+    '/_app/settings/': {
+      id: '/_app/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppSettingsRouteRoute
     }
     '/_app/reports/': {
       id: '/_app/reports/'
@@ -375,6 +411,17 @@ const AppReportsRouteRouteWithChildren = AppReportsRouteRoute._addFileChildren(
   AppReportsRouteRouteChildren,
 )
 
+interface AppSettingsRouteRouteChildren {
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+}
+
+const AppSettingsRouteRouteChildren: AppSettingsRouteRouteChildren = {
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
+}
+
+const AppSettingsRouteRouteWithChildren =
+  AppSettingsRouteRoute._addFileChildren(AppSettingsRouteRouteChildren)
+
 interface AppRouteRouteChildren {
   AppBudgetsRouteRoute: typeof AppBudgetsRouteRouteWithChildren
   AppDashboardRouteRoute: typeof AppDashboardRouteRouteWithChildren
@@ -382,6 +429,7 @@ interface AppRouteRouteChildren {
   AppInboxRouteRoute: typeof AppInboxRouteRouteWithChildren
   AppRecurringRouteRoute: typeof AppRecurringRouteRouteWithChildren
   AppReportsRouteRoute: typeof AppReportsRouteRouteWithChildren
+  AppSettingsRouteRoute: typeof AppSettingsRouteRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -392,6 +440,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppInboxRouteRoute: AppInboxRouteRouteWithChildren,
   AppRecurringRouteRoute: AppRecurringRouteRouteWithChildren,
   AppReportsRouteRoute: AppReportsRouteRouteWithChildren,
+  AppSettingsRouteRoute: AppSettingsRouteRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
 }
 
