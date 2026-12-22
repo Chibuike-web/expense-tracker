@@ -1,22 +1,47 @@
-import { Button } from "@expensetracker/ui";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+	Button,
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@expensetracker/ui";
+import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
-import { Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, CreditCard, Download, Fuel, House, ListFilter, MoreHorizontal, Plus, Search, ShoppingBasket, TrendingDown, Utensils, Zap } from "lucide-react";
+import { useDeferredValue, useState, useTransition } from "react";
+import {
+	ChevronLeft,
+	ChevronRight,
+	ChevronsUpDown,
+	CreditCard,
+	Download,
+	ListFilter,
+	MoreHorizontal,
+	Pencil,
+	Plus,
+	Receipt,
+	Repeat,
+	Scale,
+	Search,
+	Trash2,
+} from "lucide-react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
-import { avatar, field, page, panel, table, tag } from "../../../ui-styles";
+import { ShareMeter } from "../../../components/share-meter";
+import { EditExpenseRow } from "../../../components/edit-expense-row";
+import { categories } from "../../../categories";
+import { page } from "../../../ui-styles";
 import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
-		display: "flex",
 		alignItems: "center",
 		columnGap: space.xl,
+		display: "flex",
 		flexWrap: "wrap",
-		rowGap: space.md,
 		justifyContent: "space-between",
 		marginBottom: space.lg,
 		minHeight: size.controlLg,
+		rowGap: space.xs,
 	},
 	title: {
 		color: color.ink,
@@ -24,230 +49,285 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
 	},
-	actions: {
-		alignItems: "center",
-		display: "flex",
-		flexWrap: "wrap",
-		gap: space.xs,
-		justifyContent: { default: "flex-end", "@media (max-width: 720px)": "flex-start" },
-		width: { default: null, "@media (max-width: 720px)": "100%" },
-	},
-	summaryGrid: {
+	actions: { alignItems: "center", display: "flex", gap: space.xs },
+	strip: {
+		borderColor: color.line,
+		borderRadius: radius.lg,
+		borderStyle: "solid",
+		borderWidth: 1,
 		display: "grid",
 		gridTemplateColumns: {
-			default: "repeat(3, 1fr)",
-			"@media (max-width: 720px)": "1fr",
+			default: "repeat(4, 1fr)",
+			"@media (max-width: 920px)": "repeat(2, 1fr)",
+			"@media (max-width: 560px)": "1fr",
 		},
-		marginBottom: space.md,
 		overflow: "hidden",
 	},
-	summaryItem: {
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: { default: 0, "@media (max-width: 720px)": { default: 1, ":last-child": 0 } },
-		borderRightColor: color.line,
-		borderRightStyle: "solid",
-		borderRightWidth: { default: 1, ":last-child": 0, "@media (max-width: 720px)": 0 },
+	tile: {
+		borderLeftColor: color.line,
+		borderLeftStyle: "solid",
+		borderLeftWidth: { default: 1, ":first-child": 0 },
+		display: "flex",
+		flexDirection: "column",
 		paddingBlock: space.md,
 		paddingInline: space.lg,
 	},
-	summaryLabel: {
+	tileLabel: {
 		color: color.inkFaint,
-		display: "block",
 		fontSize: font.sizeSm,
+		lineHeight: font.leadingTight,
 		marginBottom: space.xs,
 	},
-	summaryValue: {
+	tileValue: {
 		color: color.ink,
-		display: "block",
 		fontSize: font.sizeXl,
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightSemibold,
+		lineHeight: font.leadingTight,
 	},
-	summaryFoot: {
+	tileFoot: {
 		alignItems: "center",
 		color: color.inkFaint,
-		display: "inline-flex",
+		display: "flex",
 		fontSize: font.sizeSm,
-		gap: space.xxs,
+		gap: space.sm,
+		justifyContent: "space-between",
 		marginTop: space.xs,
 	},
-	positive: { color: color.positive },
-	toolbar: {
-		alignItems: { default: "center", "@media (max-width: 920px)": "stretch" },
+	tileNotePositive: { color: color.positive },
+	controls: {
+		alignItems: "center",
 		display: "flex",
-		flexDirection: { default: "row", "@media (max-width: 920px)": "column" },
-		gap: { default: space.md, "@media (max-width: 920px)": space.sm },
+		flexWrap: "wrap",
+		gap: space.md,
 		justifyContent: "space-between",
-		paddingBlock: space.sm,
-		paddingInline: { default: space.lg, "@media (max-width: 720px)": space.md },
+		marginTop: space.xl,
 	},
-	tabs: { alignItems: "center", display: "flex", gap: space.xxs, overflowX: "auto" },
+	tabs: {
+		backgroundColor: color.surfaceMuted,
+		borderRadius: radius.md,
+		display: "flex",
+		gap: space.xxxs,
+		padding: space.xxxs,
+	},
 	tab: {
-		backgroundColor: { default: "transparent", ":hover": color.surfaceMuted },
-		borderColor: { default: "transparent", ":hover": color.line },
-		borderRadius: radius.full,
-		borderStyle: "solid",
-		borderWidth: 1,
-		color: { default: color.inkFaint, ":hover": color.ink },
+		alignItems: "center",
+		backgroundColor: "transparent",
+		borderRadius: radius.sm,
+		borderWidth: 0,
+		color: color.inkFaint,
 		cursor: "pointer",
-		fontSize: font.sizeBase,
+		display: "inline-flex",
+		fontFamily: "inherit",
+		fontSize: font.sizeSm,
 		fontWeight: font.weightMedium,
-		minHeight: 30,
+		gap: 6,
+		height: size.controlSm,
 		paddingInline: space.sm,
-		transition: `background-color ${motion.fast}, border-color ${motion.fast}, color ${motion.fast}`,
-		whiteSpace: "nowrap",
 	},
 	tabActive: {
-		backgroundColor: color.accentSoft,
-		borderColor: color.accentBorder,
-		color: color.accentInk,
+		backgroundColor: color.surface,
+		boxShadow: "0 1px 2px rgb(16 17 20 / 8%)",
+		color: color.ink,
 	},
-	filters: {
-		alignItems: { default: "center", "@media (max-width: 720px)": "stretch" },
+	tabCount: { color: color.inkFaint, fontVariantNumeric: "tabular-nums" },
+	finders: {
+		alignItems: "center",
 		display: "flex",
-		flexDirection: { default: "row", "@media (max-width: 720px)": "column" },
 		gap: space.xs,
+		width: { default: "auto", "@media (max-width: 720px)": "100%" },
 	},
-	tableIdentitySub: { minWidth: 0 },
-	methodCell: {
+	search: {
 		alignItems: "center",
-		color: color.inkSoft,
-		display: "inline-flex",
-		gap: space.xs,
-		whiteSpace: "nowrap",
-	},
-	personCell: { alignItems: "center", color: color.inkSoft, display: "flex", gap: space.xs },
-	personAvatar: { flex: "0 0 26px", height: 26, width: 26 },
-	pagination: { alignItems: "center", display: "flex", gap: space.xxs },
-	pageButton: {
-		alignItems: "center",
-		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
-		borderColor: color.line,
+		backgroundColor: color.surfaceSunken,
+		borderColor: { default: color.line, ":focus-within": color.accentBorder },
 		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,
+		boxShadow: { default: "none", ":focus-within": "0 0 0 3px rgb(11 107 255 / 14%)" },
+		color: color.inkFaint,
+		display: "inline-flex",
+		flexGrow: { default: 0, "@media (max-width: 720px)": 1 },
+		flexShrink: 1,
+		gap: space.xs,
+		height: size.controlMd,
+		maxWidth: "100%",
+		minWidth: 0,
+		paddingInline: space.sm,
+		width: 320,
+	},
+	searchInput: {
+		backgroundColor: "transparent",
+		borderWidth: 0,
+		color: color.ink,
+		flex: 1,
+		fontFamily: "inherit",
+		fontSize: font.sizeBase,
+		minWidth: 0,
+		outlineStyle: "none",
+		"::placeholder": { color: color.inkFaint },
+	},
+	ledger: {
+		borderColor: color.line,
+		borderRadius: radius.lg,
+		borderStyle: "solid",
+		borderWidth: 1,
+		fontVariantNumeric: "tabular-nums",
+		marginTop: space.sm,
+		overflow: "hidden",
+	},
+	scroller: { overflowX: "auto", scrollbarWidth: "none" },
+	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
+	ledgerInner: { minWidth: 900 },
+	row: {
+		alignItems: "center",
+		columnGap: space.md,
+		display: "grid",
+		gridTemplateColumns: "20px minmax(0, 1fr) minmax(0, 1.2fr) 80px 120px 152px 112px 28px",
+		paddingInline: space.lg,
+	},
+	head: {
+		backgroundColor: color.surfaceSunken,
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: 1,
 		color: color.inkSoft,
+		fontSize: font.sizeSm,
+		fontWeight: font.weightMedium,
+		minHeight: 40,
+	},
+	line: {
+		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: 1,
+		minHeight: 52,
+	},
+	lineGrey: { backgroundColor: color.surfaceMuted },
+	sortButton: {
+		alignItems: "center",
+		backgroundColor: "transparent",
+		borderWidth: 0,
+		color: { default: "inherit", ":hover": color.ink },
 		cursor: "pointer",
 		display: "inline-flex",
-		fontSize: font.sizeSm,
-		fontWeight: font.weightRegular,
-		fontVariantNumeric: "tabular-nums",
-		justifyContent: "center",
-		transition: `background-color ${motion.fast}, border-color ${motion.fast}, color ${motion.fast}`,
+		font: "inherit",
+		gap: space.xxs,
+		padding: 0,
+		whiteSpace: "nowrap",
 	},
-	pageNumber: {
-		minHeight: size.controlSm,
-		minWidth: size.controlSm,
-		paddingInline: space.insetXs,
+	sortGlyph: { color: color.inkFaint },
+	checkbox: { accentColor: color.accent, cursor: "pointer", height: 16, margin: 0, width: 16 },
+	name: {
+		color: color.ink,
+		fontWeight: font.weightMedium,
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
 	},
-	pageButtonDisabled: {
-		backgroundColor: color.surface,
-		color: color.lineStrong,
-		cursor: "not-allowed",
-		":disabled": { opacity: 1 },
+	description: {
+		color: color.inkSoft,
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
 	},
-	pageButtonCurrent: {
-		backgroundColor: color.accent,
-		borderColor: color.accent,
-		color: color.onAccent,
+	date: { color: color.inkSoft, whiteSpace: "nowrap" },
+	category: {
+		alignItems: "center",
+		color: color.inkSoft,
+		display: "inline-flex",
+		gap: space.xs,
 	},
+	dot: { borderRadius: radius.full, flex: "0 0 8px", height: 8, width: 8 },
+	amount: {
+		color: color.ink,
+		fontWeight: font.weightSemibold,
+		textAlign: "right",
+		whiteSpace: "nowrap",
+	},
+	menuIcon: { color: color.inkSoft, display: "inline-flex" },
 	empty: {
 		alignItems: "center",
-		borderTopColor: color.line,
-		borderTopStyle: "solid",
-		borderTopWidth: 1,
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: 1,
 		display: "flex",
 		flexDirection: "column",
 		gap: space.xs,
 		paddingBlock: space.xxl,
 		textAlign: "center",
 	},
-	emptyTitle: { color: color.ink, fontSize: font.sizeBase, fontWeight: font.weightSemibold },
-	emptyCopy: { color: color.inkFaint, fontSize: font.sizeBase },
+	emptyTitle: { color: color.ink, fontWeight: font.weightSemibold },
+	emptyCopy: { color: color.inkFaint },
+	pager: {
+		alignItems: "center",
+		backgroundColor: color.surfaceSunken,
+		color: color.inkSoft,
+		display: "flex",
+		fontSize: font.sizeSm,
+		height: 56,
+		justifyContent: "space-between",
+		paddingInline: space.lg,
+	},
+	pagerNav: {
+		alignItems: "center",
+		backgroundColor: color.surface,
+		borderColor: color.line,
+		borderRadius: radius.full,
+		borderStyle: "solid",
+		borderWidth: 1,
+		display: "flex",
+		gap: space.xxxs,
+		padding: 3,
+	},
+	pagerButton: {
+		alignItems: "center",
+		backgroundColor: { default: "transparent", ":hover": color.surfaceMuted },
+		borderRadius: radius.full,
+		borderWidth: 0,
+		color: color.ink,
+		cursor: "pointer",
+		display: "inline-flex",
+		fontSize: font.sizeSm,
+		fontVariantNumeric: "tabular-nums",
+		height: size.controlSm,
+		justifyContent: "center",
+		minWidth: size.controlSm,
+		transition: `background-color ${motion.fast}`,
+	},
+	pagerCurrent: { backgroundColor: color.accentSoft, color: color.accentInk },
+	pagerDisabled: { cursor: "not-allowed", opacity: 0.35 },
 });
 
 type Expense = {
 	id: number;
-	merchant: string;
+	day: number;
+	name: string;
 	description: string;
-	category: "Food" | "Transport" | "Housing" | "Utilities";
-	method: string;
-	spentAt: string;
-	relative: string;
+	category: string;
 	amount: number;
-	icon: React.ReactNode;
-	mark: stylex.StyleXStyles;
+	share: number;
 };
 
-const categoryTone = {
-	Food: tag.green,
-	Transport: tag.amber,
-	Housing: tag.purple,
-	Utilities: tag.blue,
-} as const;
-
 const expenses: Expense[] = [
-	{
-		id: 1,
-		merchant: "Green Basket Market",
-		description: "Weekly groceries",
-		category: "Food",
-		method: "Personal card",
-		spentAt: "Aug 15, 2026",
-		relative: "Just now",
-		amount: 38500,
-		icon: <ShoppingBasket size={15} />,
-		mark: avatar.green,
-	},
-	{
-		id: 2,
-		merchant: "Northside Fuel",
-		description: "Fuel top-up",
-		category: "Transport",
-		method: "Personal card",
-		spentAt: "Aug 14, 2026",
-		relative: "1d ago",
-		amount: 24000,
-		icon: <Fuel size={15} />,
-		mark: avatar.amber,
-	},
-	{
-		id: 3,
-		merchant: "Urban Apartments",
-		description: "August rent",
-		category: "Housing",
-		method: "Bank transfer",
-		spentAt: "Aug 12, 2026",
-		relative: "3d ago",
-		amount: 180000,
-		icon: <House size={15} />,
-		mark: avatar.purple,
-	},
-	{
-		id: 4,
-		merchant: "Lagos Power Co.",
-		description: "Prepaid electricity",
-		category: "Utilities",
-		method: "Bank transfer",
-		spentAt: "Aug 10, 2026",
-		relative: "5d ago",
-		amount: 47500,
-		icon: <Zap size={15} />,
-		mark: avatar.blue,
-	},
+	{ id: 1, day: 12, name: "Urban Apartments", description: "August rent", category: "Housing", amount: 180000, share: 42 },
+	{ id: 2, day: 10, name: "Lagos Power Co.", description: "Prepaid electricity", category: "Utilities", amount: 47500, share: 11.1 },
+	{ id: 3, day: 15, name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 38500, share: 9 },
+	{ id: 4, day: 6, name: "Pulse Gym", description: "Monthly membership", category: "Lifestyle", amount: 25000, share: 5.8 },
 	{
 		id: 5,
-		merchant: "The Daily Grind",
-		description: "Coffee and breakfast",
-		category: "Food",
-		method: "Personal card",
-		spentAt: "Aug 09, 2026",
-		relative: "6d ago",
-		amount: 8500,
-		icon: <Utensils size={15} />,
-		mark: avatar.pink,
+		day: 14,
+		name: "Northside Fuel",
+		description: "Fuel top-up at Northside on the way to Ibadan for Tobi's wedding, paid cash",
+		category: "Transport",
+		amount: 24000,
+		share: 5.6,
 	},
+	{ id: 6, day: 5, name: "Northside Fuel", description: "Fuel top-up", category: "Transport", amount: 20000, share: 4.7 },
+	{ id: 7, day: 11, name: "Mama Put Kitchen", description: "Team lunch", category: "Food", amount: 12000, share: 2.8 },
+	{ id: 8, day: 7, name: "Lekki Cinema", description: "Movie night", category: "Lifestyle", amount: 9000, share: 2.1 },
+	{ id: 9, day: 9, name: "The Daily Grind", description: "Coffee and breakfast", category: "Food", amount: 8500, share: 2 },
+	{ id: 10, day: 13, name: "CityRide", description: "Trip to Victoria Island", category: "Transport", amount: 6200, share: 1.4 },
 ];
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -256,7 +336,9 @@ const naira = new Intl.NumberFormat("en-NG", {
 	maximumFractionDigits: 0,
 });
 
-type SortKey = "merchant" | "category" | "spentAt" | "amount";
+const dotFor = (label: string) => categories.find((category) => category.label === label)?.dot;
+
+type SortKey = "day" | "amount";
 
 export const Route = createFileRoute("/_app/expenses/")({
 	validateSearch: (search): { category?: string; page: number } => {
@@ -271,39 +353,50 @@ export const Route = createFileRoute("/_app/expenses/")({
 });
 
 function Expenses() {
-	const { category, page: currentPage } = Route.useSearch();
+	const { category } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const [sort, setSort] = useState<{ key: SortKey; direction: "asc" | "desc" }>({
-		key: "spentAt",
+		key: "amount",
 		direction: "desc",
 	});
+	const [query, setQuery] = useState("");
 	const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+	const [rows, setRows] = useState(expenses);
+	const [editingId, setEditingId] = useState<number | null>(null);
+	const [selected, setSelected] = useState<number[]>([]);
+	const [isPending, startFilter] = useTransition();
+	const deferredQuery = useDeferredValue(query);
 
-	const filtered = category
-		? expenses.filter((expense) => expense.category.toLowerCase() === category.toLowerCase())
-		: expenses;
+	const visible = rows
+		.filter((row) => !category || row.category.toLowerCase() === category.toLowerCase())
+		.filter((row) => `${row.name} ${row.description}`.toLowerCase().includes(deferredQuery.trim().toLowerCase()))
+		.sort((left, right) => {
+			const factor = sort.direction === "asc" ? 1 : -1;
+			return (left[sort.key] - right[sort.key]) * factor;
+		});
 
-	const visible = [...filtered].sort((left, right) => {
-		const factor = sort.direction === "asc" ? 1 : -1;
-
-		if (sort.key === "amount") return (left.amount - right.amount) * factor;
-		// Lower ids are more recent, so descending order means id ascending.
-		if (sort.key === "spentAt") return (left.id - right.id) * -factor;
-
-		return left[sort.key].localeCompare(right[sort.key]) * factor;
-	});
+	const allSelected = visible.length > 0 && visible.every((row) => selected.includes(row.id));
+	const someSelected = !allSelected && visible.some((row) => selected.includes(row.id));
 
 	function toggleSort(key: SortKey) {
-		setSort((previous) =>
-			previous.key === key
-				? { key, direction: previous.direction === "asc" ? "desc" : "asc" }
-				: { key, direction: "asc" },
+		startFilter(() =>
+			setSort((previous) =>
+				previous.key === key
+					? { key, direction: previous.direction === "asc" ? "desc" : "asc" }
+					: { key, direction: "desc" },
+			),
+		);
+	}
+
+	function toggleRow(id: number) {
+		setSelected((previous) =>
+			previous.includes(id) ? previous.filter((value) => value !== id) : [...previous, id],
 		);
 	}
 
 	function changeCategory(value: string) {
-		navigate({
-			search: (previous) => ({ ...previous, category: value || undefined, page: 1 }),
+		startFilter(() => {
+			navigate({ search: (previous) => ({ ...previous, category: value || undefined, page: 1 }) });
 		});
 	}
 
@@ -313,232 +406,230 @@ function Expenses() {
 				<h1 {...stylex.props(styles.title)}>Expenses</h1>
 				<div {...stylex.props(styles.actions)}>
 					<Button variant="secondary" size="sm" type="button">
-						<Download size={15} /> Export
+						<Download size={16} /> Export
 					</Button>
 					<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
-						<Plus size={15} /> Add expense
+						<Plus size={16} /> Add expense
 					</Button>
 					<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
 				</div>
 			</header>
 
-			<section {...stylex.props(panel.base, styles.summaryGrid)} aria-label="Expense summary">
-				<div {...stylex.props(styles.summaryItem)}>
-					<span {...stylex.props(styles.summaryLabel)}>August spend</span>
-					<strong {...stylex.props(styles.summaryValue)}>₦298,500</strong>
-					<span {...stylex.props(styles.summaryFoot, styles.positive)}>
-						<TrendingDown size={13} /> 8.4% from July
+			<section {...stylex.props(styles.strip)} aria-label="Expense summary">
+				<div {...stylex.props(styles.tile)}>
+					<span {...stylex.props(styles.tileLabel)}>August spend</span>
+					<strong {...stylex.props(styles.tileValue)}>₦428,500</strong>
+					<span {...stylex.props(styles.tileFoot)}>
+						<span {...stylex.props(styles.tileNotePositive)}>↘ 8.4% vs. July</span>
+						<Receipt size={15} />
 					</span>
 				</div>
-				<div {...stylex.props(styles.summaryItem)}>
-					<span {...stylex.props(styles.summaryLabel)}>Transactions</span>
-					<strong {...stylex.props(styles.summaryValue)}>24</strong>
-					<span {...stylex.props(styles.summaryFoot)}>{visible.length} shown on this page</span>
+				<div {...stylex.props(styles.tile)}>
+					<span {...stylex.props(styles.tileLabel)}>Transactions</span>
+					<strong {...stylex.props(styles.tileValue)}>24</strong>
+					<span {...stylex.props(styles.tileFoot)}>
+						6 this week
+						<CreditCard size={15} />
+					</span>
 				</div>
-				<div {...stylex.props(styles.summaryItem)}>
-					<span {...stylex.props(styles.summaryLabel)}>Largest category</span>
-					<strong {...stylex.props(styles.summaryValue)}>Housing</strong>
-					<span {...stylex.props(styles.summaryFoot)}>42% of monthly spend</span>
+				<div {...stylex.props(styles.tile)}>
+					<span {...stylex.props(styles.tileLabel)}>Average expense</span>
+					<strong {...stylex.props(styles.tileValue)}>₦17,854</strong>
+					<span {...stylex.props(styles.tileFoot)}>
+						Median ₦12,000
+						<Scale size={15} />
+					</span>
+				</div>
+				<div {...stylex.props(styles.tile)}>
+					<span {...stylex.props(styles.tileLabel)}>Recurring</span>
+					<strong {...stylex.props(styles.tileValue)}>₦231,500</strong>
+					<span {...stylex.props(styles.tileFoot)}>
+						4 active this month
+						<Repeat size={15} />
+					</span>
 				</div>
 			</section>
 
-			<section {...stylex.props(panel.base, panel.flush)}>
-				<div {...stylex.props(panel.heading, panel.headingInset)}>
-					<div>
-						<h2 {...stylex.props(panel.title)}>All transactions</h2>
-						<p {...stylex.props(panel.copy)}>A complete record of your expense activity.</p>
-					</div>
-					<span {...stylex.props(tag.count)}>{visible.length} records</span>
+			<div {...stylex.props(styles.controls)}>
+				<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Expense views">
+					<button {...stylex.props(styles.tab, styles.tabActive)} role="tab" aria-selected type="button">
+						All <span {...stylex.props(styles.tabCount)}>24</span>
+					</button>
+					<button {...stylex.props(styles.tab)} role="tab" aria-selected={false} type="button">
+						Recurring <span {...stylex.props(styles.tabCount)}>4</span>
+					</button>
+					<button {...stylex.props(styles.tab)} role="tab" aria-selected={false} type="button">
+						Needs review <span {...stylex.props(styles.tabCount)}>2</span>
+					</button>
 				</div>
+				<div {...stylex.props(styles.finders)}>
+					<label {...stylex.props(styles.search)}>
+						<Search size={15} />
+						<input
+							{...stylex.props(styles.searchInput)}
+							aria-label="Search expenses"
+							placeholder="Search by name or note"
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
+						/>
+					</label>
+					<DropdownMenu>
+						<DropdownMenuTrigger render={<Button variant="secondary" size="sm" type="button" />}>
+							<ListFilter size={16} /> Filter
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" sideOffset={4}>
+							<DropdownMenuItem onClick={() => changeCategory("")}>All categories</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							{categories.map((option) => (
+								<DropdownMenuItem
+									key={option.label}
+									onClick={() => changeCategory(option.label.toLowerCase())}
+								>
+									<span {...stylex.props(styles.dot, option.dot)} />
+									{option.label}
+								</DropdownMenuItem>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</div>
+			</div>
 
-				<div {...stylex.props(styles.toolbar)}>
-					<div {...stylex.props(styles.tabs)} aria-label="Expense views">
-						<Button variant="ghost" size="sm" sx={[styles.tab, styles.tabActive]} type="button">
-							All
-						</Button>
-						<Button variant="ghost" size="sm" sx={styles.tab} type="button">
-							Recurring
-						</Button>
-						<Button variant="ghost" size="sm" sx={styles.tab} type="button">
-							Needs review
-						</Button>
+			<div {...stylex.props(styles.ledger)} role="table" aria-label="Expenses">
+				<div {...stylex.props(styles.scroller)}>
+				<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
+					<div {...stylex.props(styles.row, styles.head)} role="row">
+						<input
+							{...stylex.props(styles.checkbox)}
+							aria-label="Select all expenses"
+							checked={allSelected}
+							ref={(node) => {
+								if (node) node.indeterminate = someSelected;
+							}}
+							type="checkbox"
+							onChange={() => setSelected(allSelected ? [] : visible.map((row) => row.id))}
+						/>
+						<span role="columnheader">Expense</span>
+						<span role="columnheader">Description</span>
+						<span role="columnheader">
+							<button {...stylex.props(styles.sortButton)} type="button" onClick={() => toggleSort("day")}>
+								Date <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />
+							</button>
+						</span>
+						<span role="columnheader">Category</span>
+						<span role="columnheader" title="Share of August spending">
+							Share of total
+						</span>
+						<span {...stylex.props(styles.amount)} role="columnheader">
+							<button {...stylex.props(styles.sortButton)} type="button" onClick={() => toggleSort("amount")}>
+								Amount <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />
+							</button>
+						</span>
+						<span />
 					</div>
-					<div {...stylex.props(styles.filters)}>
-						<label {...stylex.props(field.search)}>
-										<Search size={15} />
-							<input
-								{...stylex.props(field.searchInput)}
-								aria-label="Search expenses"
-								placeholder="Search by name, category, etc…"
-							/>
-						</label>
-						<label {...stylex.props(field.pillSelect)}>
-										<ListFilter size={14} />
-							<select
-								{...stylex.props(field.bareSelect)}
-								aria-label="Filter by category"
-								value={category ?? ""}
-								onChange={(event) => changeCategory(event.target.value)}
+
+					{visible.length === 0 && (
+						<div {...stylex.props(styles.empty)}>
+							<strong {...stylex.props(styles.emptyTitle)}>No expenses found</strong>
+							<span {...stylex.props(styles.emptyCopy)}>Try a different search or filter.</span>
+						</div>
+					)}
+
+					{visible.map((expense) => (
+						<div key={expense.id} role="rowgroup">
+							<div
+								{...stylex.props(
+									styles.row,
+									styles.line,
+									(selected.includes(expense.id) || editingId === expense.id) && styles.lineGrey,
+								)}
+								role="row"
 							>
-								<option value="">All categories</option>
-								<option value="food">Food</option>
-								<option value="transport">Transport</option>
-								<option value="housing">Housing</option>
-								<option value="utilities">Utilities</option>
-							</select>
-										<ChevronDown size={13} />
-						</label>
-						<Button variant="ghost" size="sm" sx={field.pillSelect} type="button">
-										<Calendar size={14} /> Aug 01 — Aug 31 <ChevronDown size={13} />
-						</Button>
-					</div>
+								<input
+									{...stylex.props(styles.checkbox)}
+									aria-label={`Select ${expense.name}`}
+									checked={selected.includes(expense.id)}
+									type="checkbox"
+									onChange={() => toggleRow(expense.id)}
+								/>
+								<span {...stylex.props(styles.name)}>{expense.name}</span>
+								<span {...stylex.props(styles.description)} title={expense.description}>
+									{expense.description}
+								</span>
+								<span {...stylex.props(styles.date)}>Aug {expense.day}</span>
+								<span {...stylex.props(styles.category)}>
+									<span {...stylex.props(styles.dot, dotFor(expense.category))} />
+									{expense.category}
+								</span>
+								<ShareMeter share={expense.share} />
+								<strong {...stylex.props(styles.amount)}>{naira.format(expense.amount)}</strong>
+								<DropdownMenu>
+									<DropdownMenuTrigger
+										render={<Button variant="ghost" size="iconSm" type="button" />}
+										aria-label={`Actions for ${expense.name}`}
+									>
+										<MoreHorizontal size={16} />
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end" sideOffset={4}>
+										<DropdownMenuItem onClick={() => setEditingId(expense.id)}>
+											<span {...stylex.props(styles.menuIcon)}>
+												<Pencil size={16} />
+											</span>
+											Edit
+										</DropdownMenuItem>
+										<DropdownMenuSeparator />
+										<DropdownMenuItem
+											variant="destructive"
+											onClick={() => setRows((previous) => previous.filter((row) => row.id !== expense.id))}
+										>
+											<Trash2 size={16} />
+											Delete
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							</div>
+							{editingId === expense.id && (
+								<EditExpenseRow
+									expense={expense}
+									date={`Aug ${expense.day}`}
+									onCancel={() => setEditingId(null)}
+									onSave={(draft) => {
+										setRows((previous) =>
+											previous.map((row) => (row.id === expense.id ? { ...row, ...draft } : row)),
+										);
+										setEditingId(null);
+									}}
+								/>
+							)}
+						</div>
+					))}
 				</div>
-
-				{visible.length === 0 ? (
-					<div {...stylex.props(styles.empty)}>
-						<strong {...stylex.props(styles.emptyTitle)}>No expenses in this category</strong>
-						<p {...stylex.props(styles.emptyCopy)}>
-							Try a different category, or add the first expense.
-						</p>
-						<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
-							<Plus size={15} /> Add expense
-						</Button>
-					</div>
-				) : (
-					<div {...stylex.props(table.scroll)}>
-						<table {...stylex.props(table.root)}>
-							<thead>
-								<tr>
-									<th {...stylex.props(table.head)} scope="col">
-										<Button
-											variant="ghost" size="sm" sx={table.sortButton}
-											type="button"
-											onClick={() => toggleSort("merchant")}
-										>
-										Expense <ChevronsUpDown {...stylex.props(table.sortGlyph)} size={14} />
-										</Button>
-									</th>
-									<th {...stylex.props(table.head)} scope="col">
-										<Button
-											variant="ghost" size="sm" sx={table.sortButton}
-											type="button"
-											onClick={() => toggleSort("category")}
-										>
-										Category <ChevronsUpDown {...stylex.props(table.sortGlyph)} size={14} />
-										</Button>
-									</th>
-									<th {...stylex.props(table.head)} scope="col">
-										Method
-									</th>
-									<th {...stylex.props(table.head)} scope="col">
-										Added by
-									</th>
-									<th {...stylex.props(table.head)} scope="col">
-										<Button
-											variant="ghost" size="sm" sx={table.sortButton}
-											type="button"
-											onClick={() => toggleSort("spentAt")}
-										>
-										Date <ChevronsUpDown {...stylex.props(table.sortGlyph)} size={14} />
-										</Button>
-									</th>
-									<th {...stylex.props(table.head, table.headRight)} scope="col">
-										<Button
-											variant="ghost" size="sm" sx={table.sortButton}
-											type="button"
-											onClick={() => toggleSort("amount")}
-										>
-										Amount <ChevronsUpDown {...stylex.props(table.sortGlyph)} size={14} />
-										</Button>
-									</th>
-									<th {...stylex.props(table.head)} aria-label="Row actions" scope="col" />
-								</tr>
-							</thead>
-							<tbody>
-								{visible.map((expense) => (
-									<tr {...stylex.props(table.row)} key={expense.id}>
-										<td {...stylex.props(table.cell)}>
-											<span {...stylex.props(table.identity)}>
-												<span {...stylex.props(avatar.base, expense.mark)}>{expense.icon}</span>
-												<span {...stylex.props(styles.tableIdentitySub)}>
-													<Link
-														{...stylex.props(table.nameLink)}
-														params={{ expenseId: String(expense.id) }}
-														to="/expenses/$expenseId"
-													>
-														{expense.merchant}
-													</Link>
-													<small {...stylex.props(table.nameSub)}>{expense.description}</small>
-												</span>
-											</span>
-										</td>
-										<td {...stylex.props(table.cell)}>
-											<span {...stylex.props(tag.base, categoryTone[expense.category])}>
-												{expense.category}
-											</span>
-										</td>
-										<td {...stylex.props(table.cell)}>
-											<span {...stylex.props(styles.methodCell)}>
-									<CreditCard size={15} /> {expense.method}
-											</span>
-										</td>
-										<td {...stylex.props(table.cell)}>
-											<span {...stylex.props(styles.personCell)}>
-												<span {...stylex.props(avatar.base, avatar.slate, styles.personAvatar)}>
-													CM
-												</span>
-												Chibuike
-											</span>
-										</td>
-										<td {...stylex.props(table.cell, table.muted)}>{expense.relative}</td>
-										<td {...stylex.props(table.cell, table.amount)}>
-											−{naira.format(expense.amount)}
-										</td>
-										<td {...stylex.props(table.cell)}>
-											<Button
-												variant="ghost" size="icon"
-												aria-label={`More options for ${expense.merchant}`}
-												type="button"
-											>
-									<MoreHorizontal size={16} />
-											</Button>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				)}
-
-				<div {...stylex.props(table.footer)}>
-					<span>Page {currentPage} of 1 · 24 total transactions</span>
-					<div {...stylex.props(styles.pagination)}>
-						<Button
-							variant="ghost" size="icon" sx={[styles.pageButton, styles.pageButtonDisabled]}
-							aria-label="Previous page"
-							disabled
-							type="button"
-						>
-							<ChevronLeft size={14} />
-						</Button>
-						<Button
-							variant="ghost" size="sm" sx={[styles.pageButton, styles.pageButtonCurrent, styles.pageNumber]}
-							aria-current="page"
-							type="button"
-						>
-							1
-						</Button>
-						<Button
-							variant="ghost" size="icon" sx={[styles.pageButton, styles.pageButtonDisabled]}
-							aria-label="Next page"
-							disabled
-							type="button"
-						>
-							<ChevronRight size={14} />
-						</Button>
-					</div>
 				</div>
-			</section>
+					<div {...stylex.props(styles.pager)}>
+						<span>Rows per page 10</span>
+						<nav {...stylex.props(styles.pagerNav)} aria-label="Pages">
+							<button
+								{...stylex.props(styles.pagerButton, styles.pagerDisabled)}
+								aria-label="Previous page"
+								disabled
+								type="button"
+							>
+								<ChevronLeft size={16} />
+							</button>
+							<button {...stylex.props(styles.pagerButton, styles.pagerCurrent)} aria-current="page" type="button">
+								1
+							</button>
+							<button {...stylex.props(styles.pagerButton)} type="button">
+								2
+							</button>
+							<button {...stylex.props(styles.pagerButton)} type="button">
+								3
+							</button>
+							<button {...stylex.props(styles.pagerButton)} aria-label="Next page" type="button">
+								<ChevronRight size={16} />
+							</button>
+						</nav>
+					</div>
+			</div>
 		</div>
 	);
 }
