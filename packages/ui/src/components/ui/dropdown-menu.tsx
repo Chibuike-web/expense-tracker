@@ -97,7 +97,7 @@ type TriggerProps = Omit<ComponentPropsWithRef<typeof Menu.Trigger>, "className"
 };
 
 export function DropdownMenuTrigger({ sx, ...props }: TriggerProps) {
-	return <Menu.Trigger {...props} {...stylex.props(styles.trigger, sx)} />;
+	return <Menu.Trigger {...props} {...stylex.props(!props.render && styles.trigger, sx)} />;
 }
 
 type PositionerProps = ComponentPropsWithRef<typeof Menu.Positioner>;
