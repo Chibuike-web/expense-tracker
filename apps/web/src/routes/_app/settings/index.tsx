@@ -8,10 +8,11 @@ import {
 } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Camera, Check, Download } from "lucide-react";
+import { Check, Download } from "lucide-react";
 import { useState, useTransition } from "react";
 import { ChangePasswordDialog } from "../../../components/change-password-dialog";
 import { DeleteAccountDialog } from "../../../components/delete-account-dialog";
+import { PhotoPicker } from "../../../components/photo-picker";
 import { TextField } from "../../../components/text-field";
 import { Toggle } from "../../../components/toggle";
 import { page } from "../../../ui-styles";
@@ -37,10 +38,13 @@ const styles = stylex.create({
 	savedNote: {
 		alignItems: "center",
 		color: color.positive,
-		display: "inline-flex",
+		display: "flex",
+		flexBasis: { default: "auto", "@media (max-width: 560px)": "100%" },
 		fontSize: font.sizeSm,
 		gap: space.xxs,
-		marginRight: space.xs,
+		justifyContent: "flex-end",
+		marginLeft: "auto",
+		order: { default: 0, "@media (max-width: 560px)": 1 },
 	},
 	section: {
 		borderTopColor: color.line,
@@ -64,21 +68,8 @@ const styles = stylex.create({
 		gap: space.md,
 		gridTemplateColumns: { default: "repeat(2, minmax(0, 1fr))", "@media (max-width: 560px)": "1fr" },
 	},
-	profile: { alignItems: "center", display: "flex", gap: space.md },
-	avatar: {
-		alignItems: "center",
-		backgroundColor: color.accentSoft,
-		borderRadius: radius.full,
-		color: color.accentInk,
-		display: "inline-flex",
-		flex: "none",
-		fontSize: font.sizeLg,
-		fontWeight: font.weightSemibold,
-		height: 56,
-		justifyContent: "center",
-		width: 56,
-	},
-	photoNote: { display: "flex", flexDirection: "column", gap: space.xxs },
+	profile: { alignItems: "flex-start", display: "flex", gap: space.md, justifyContent: "space-between" },
+	photoError: { color: color.negative, fontSize: font.sizeSm, marginTop: space.xxs },
 	hint: { color: color.inkFaint, fontSize: font.sizeSm },
 	selectField: { display: "flex", flexDirection: "column", gap: space.xs },
 	label: { color: color.inkSoft, fontSize: font.sizeBase },
@@ -103,6 +94,7 @@ const weekDays = ["Monday", "Sunday", "Saturday"];
 const dateFormats = ["15th Aug 2026", "15/08/2026", "08/15/2026", "2026-08-15"];
 
 const initial = {
+	photo: "",
 	firstName: "Ada",
 	lastName: "Okafor",
 	email: "ada.okafor@example.com",
@@ -128,6 +120,7 @@ function SettingsPage() {
 	const [draft, setDraft] = useState(initial);
 	const [showSaved, setShowSaved] = useState(false);
 	const [emailError, setEmailError] = useState<string>();
+	const [photoError, setPhotoError] = useState<string>();
 	const [passwordOpen, setPasswordOpen] = useState(false);
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [isSaving, startSave] = useTransition();
@@ -138,6 +131,15 @@ function SettingsPage() {
 		setDraft((previous) => ({ ...previous, [key]: value }));
 		setShowSaved(false);
 		if (key === "email") setEmailError(undefined);
+	};
+
+	const pickPhoto = (file: File) => {
+		if (!["image/png", "image/jpeg"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+			setPhotoError("Choose a PNG or JPG up to 2 MB.");
+			return;
+		}
+		setPhotoError(undefined);
+		change("photo", URL.createObjectURL(file));
 	};
 
 	const save = () => {
@@ -189,12 +191,12 @@ function SettingsPage() {
 		<div {...stylex.props(page.root)}>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Settings</h1>
+				{showSaved && (
+					<span {...stylex.props(styles.savedNote)} role="status">
+						<Check size={14} /> Changes saved
+					</span>
+				)}
 				<div {...stylex.props(styles.actions)}>
-					{showSaved && (
-						<span {...stylex.props(styles.savedNote)} role="status">
-							<Check size={14} /> Changes saved
-						</span>
-					)}
 					<Button
 						variant="secondary"
 						size="sm"
@@ -203,6 +205,7 @@ function SettingsPage() {
 						onClick={() => {
 							setDraft(saved);
 							setEmailError(undefined);
+							setPhotoError(undefined);
 						}}
 					>
 						Discard
@@ -214,20 +217,19 @@ function SettingsPage() {
 			</header>
 
 			<section {...stylex.props(styles.section)}>
-				<div>
-					<h2 {...stylex.props(styles.sectionTitle)}>Profile</h2>
-					<p {...stylex.props(styles.sectionCopy)}>Your name and the email Ledgerly sends receipts and summaries to.</p>
+				<div {...stylex.props(styles.profile)}>
+					<div>
+						<h2 {...stylex.props(styles.sectionTitle)}>Profile</h2>
+						<p {...stylex.props(styles.sectionCopy)}>Your name and the email Ledgerly sends receipts and summaries to.</p>
+						{photoError && (
+							<p {...stylex.props(styles.photoError)} role="alert">
+								{photoError}
+							</p>
+						)}
+					</div>
+					<PhotoPicker initials="AO" photo={draft.photo} onPick={pickPhoto} />
 				</div>
 				<div {...stylex.props(styles.fields)}>
-					<div {...stylex.props(styles.profile)}>
-						<span {...stylex.props(styles.avatar)}>AO</span>
-						<div {...stylex.props(styles.photoNote)}>
-							<Button variant="secondary" size="sm" type="button">
-								<Camera size={16} /> Change photo
-							</Button>
-							<span {...stylex.props(styles.hint)}>PNG or JPG, up to 2 MB</span>
-						</div>
-					</div>
 					<div {...stylex.props(styles.pair)}>
 						<TextField label="First name" value={draft.firstName} onChange={(value) => change("firstName", value)} />
 						<TextField label="Last name" value={draft.lastName} onChange={(value) => change("lastName", value)} />
