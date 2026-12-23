@@ -36,16 +36,19 @@ const styles = stylex.create({
 		borderRadius: radius.lg,
 		borderStyle: "solid",
 		borderWidth: 1,
-		display: "flex",
-		gap: space.md,
+		columnGap: space.md,
+		display: "grid",
+		gridTemplateColumns: { default: "auto 1fr auto", "@media (max-width: 560px)": "auto 1fr" },
 		marginBottom: space.md,
 		paddingBlock: space.sm,
 		paddingInline: space.md,
+		rowGap: space.sm,
 	},
 	alertIcon: { color: color.warning, display: "inline-flex" },
-	alertText: { display: "flex", flex: 1, flexDirection: "column", gap: space.xxxs, minWidth: 0 },
+	alertText: { display: "flex", flexDirection: "column", gap: space.xxxs },
 	alertTitle: { color: color.ink, fontWeight: font.weightMedium },
 	alertCopy: { color: color.inkSoft, fontSize: font.sizeSm },
+	alertAction: { gridColumn: { default: "auto", "@media (max-width: 560px)": "2" }, justifySelf: "start" },
 	top: {
 		display: "grid",
 		gap: space.md,
@@ -66,11 +69,12 @@ const styles = stylex.create({
 	cardSubtitle: { color: color.inkFaint, fontSize: font.sizeSm, marginTop: space.xxs },
 	total: {
 		color: color.ink,
+		display: { default: "inline", "@media (max-width: 560px)": "block" },
 		fontSize: font.sizeXl,
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightSemibold,
 	},
-	meter: { marginTop: space.xl, position: "relative" },
+	meter: { marginTop: { default: space.xl, "@media (max-width: 560px)": space.xxxl }, position: "relative" },
 	meterTrack: {
 		backgroundColor: color.surfaceMuted,
 		borderRadius: radius.full,
@@ -113,12 +117,19 @@ const styles = stylex.create({
 		borderTopStyle: "solid",
 		borderTopWidth: 1,
 		display: "grid",
-		gap: space.md,
-		gridTemplateColumns: "repeat(3, 1fr)",
+		gap: { default: space.md, "@media (max-width: 560px)": space.sm },
+		gridTemplateColumns: { default: "repeat(3, 1fr)", "@media (max-width: 560px)": "1fr" },
 		marginTop: space.lg,
 		paddingTop: space.lg,
 	},
-	statLabel: { color: color.inkFaint, display: "block", fontSize: font.sizeSm, marginBottom: space.xs },
+	stat: {
+		alignItems: { default: "flex-start", "@media (max-width: 560px)": "baseline" },
+		display: "flex",
+		flexDirection: { default: "column", "@media (max-width: 560px)": "row" },
+		gap: space.xs,
+		justifyContent: "space-between",
+	},
+	statLabel: { color: color.inkFaint, fontSize: font.sizeSm },
 	statValue: {
 		color: color.ink,
 		fontSize: font.sizeBase,
@@ -325,7 +336,7 @@ function BudgetsPage() {
 									of August still to go.
 								</span>
 							</div>
-							<Button variant="secondary" size="sm" type="button" onClick={() => setEditOpen(true)}>
+							<Button variant="secondary" size="sm" sx={styles.alertAction} type="button" onClick={() => setEditOpen(true)}>
 								Raise limit
 							</Button>
 						</div>
@@ -363,17 +374,17 @@ function BudgetsPage() {
 								<span>{naira.format(budget)}</span>
 							</div>
 							<div {...stylex.props(styles.stats)}>
-								<div>
+								<div {...stylex.props(styles.stat)}>
 									<span {...stylex.props(styles.statLabel)}>Left to spend</span>
 									<strong {...stylex.props(styles.statValue)}>{naira.format(left)}</strong>
 								</div>
-								<div>
+								<div {...stylex.props(styles.stat)}>
 									<span {...stylex.props(styles.statLabel)}>Safe to spend a day</span>
 									<strong {...stylex.props(styles.statValue)}>
 										{naira.format(Math.round(left / daysLeft))} · {daysLeft} days
 									</strong>
 								</div>
-								<div>
+								<div {...stylex.props(styles.stat)}>
 									<span {...stylex.props(styles.statLabel)}>Spent a day so far</span>
 									<strong {...stylex.props(styles.statValue, ahead && styles.statWarning)}>
 										{naira.format(Math.round(spent / monthDay))}
