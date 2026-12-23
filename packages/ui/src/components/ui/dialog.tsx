@@ -1,3 +1,4 @@
+import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef } from "react";
@@ -87,6 +88,7 @@ const styles = stylex.create({
 });
 
 export const Dialog = DialogPrimitive.Root;
+export const AlertDialog = AlertDialogPrimitive.Root;
 export { DialogPrimitive };
 
 type TriggerProps = Omit<
