@@ -10,10 +10,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { useDeferredValue, useState, useTransition } from "react";
 import {
+	ChevronDown,
 	ChevronLeft,
 	ChevronRight,
 	ChevronsUpDown,
-	CreditCard,
+	ChevronUp,
 	Download,
 	ListFilter,
 	MoreHorizontal,
@@ -26,7 +27,6 @@ import {
 	Trash2,
 } from "lucide-react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
-import { ShareMeter } from "../../../components/share-meter";
 import { EditExpenseRow } from "../../../components/edit-expense-row";
 import { categories } from "../../../categories";
 import { page } from "../../../ui-styles";
@@ -51,29 +51,28 @@ const styles = stylex.create({
 	},
 	actions: { alignItems: "center", display: "flex", gap: space.xs },
 	strip: {
+		backgroundColor: color.line,
 		borderColor: color.line,
 		borderRadius: radius.lg,
 		borderStyle: "solid",
 		borderWidth: 1,
 		display: "grid",
+		gap: 1,
 		gridTemplateColumns: {
-			default: "repeat(4, 1fr)",
-			"@media (max-width: 920px)": "repeat(2, 1fr)",
+			default: "repeat(3, 1fr)",
 			"@media (max-width: 560px)": "1fr",
 		},
 		overflow: "hidden",
 	},
 	tile: {
-		borderLeftColor: color.line,
-		borderLeftStyle: "solid",
-		borderLeftWidth: { default: 1, ":first-child": 0 },
+		backgroundColor: color.surface,
 		display: "flex",
 		flexDirection: "column",
 		paddingBlock: space.md,
 		paddingInline: space.lg,
 	},
 	tileLabel: {
-		color: color.inkFaint,
+		color: color.inkSoft,
 		fontSize: font.sizeSm,
 		lineHeight: font.leadingTight,
 		marginBottom: space.xs,
@@ -87,7 +86,7 @@ const styles = stylex.create({
 	},
 	tileFoot: {
 		alignItems: "center",
-		color: color.inkFaint,
+		color: color.inkSoft,
 		display: "flex",
 		fontSize: font.sizeSm,
 		gap: space.sm,
@@ -111,17 +110,14 @@ const styles = stylex.create({
 		padding: space.xxxs,
 	},
 	tab: {
-		alignItems: "center",
 		backgroundColor: "transparent",
 		borderRadius: radius.sm,
 		borderWidth: 0,
-		color: color.inkFaint,
+		color: color.inkSoft,
 		cursor: "pointer",
-		display: "inline-flex",
 		fontFamily: "inherit",
 		fontSize: font.sizeSm,
 		fontWeight: font.weightMedium,
-		gap: 6,
 		height: size.controlSm,
 		paddingInline: space.sm,
 	},
@@ -130,7 +126,6 @@ const styles = stylex.create({
 		boxShadow: "0 1px 2px rgb(16 17 20 / 8%)",
 		color: color.ink,
 	},
-	tabCount: { color: color.inkFaint, fontVariantNumeric: "tabular-nums" },
 	finders: {
 		alignItems: "center",
 		display: "flex",
@@ -150,7 +145,7 @@ const styles = stylex.create({
 		flexGrow: { default: 0, "@media (max-width: 720px)": 1 },
 		flexShrink: 1,
 		gap: space.xs,
-		height: size.controlMd,
+		height: size.controlLg,
 		maxWidth: "100%",
 		minWidth: 0,
 		paddingInline: space.sm,
@@ -178,13 +173,16 @@ const styles = stylex.create({
 	},
 	scroller: { overflowX: "auto", scrollbarWidth: "none" },
 	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
-	ledgerInner: { minWidth: 900 },
+	ledgerInner: { minWidth: { default: 620, "@media (max-width: 720px)": 0 } },
 	row: {
 		alignItems: "center",
-		columnGap: space.md,
+		columnGap: { default: space.md, "@media (max-width: 720px)": space.sm },
 		display: "grid",
-		gridTemplateColumns: "20px minmax(0, 1fr) minmax(0, 1.2fr) 80px 120px 152px 112px 28px",
-		paddingInline: space.lg,
+		gridTemplateColumns: {
+			default: "16px minmax(0, 1fr) 108px 138px 120px 28px",
+			"@media (max-width: 720px)": "16px max-content minmax(0, 1fr) max-content 28px",
+		},
+		paddingInline: { default: space.lg, "@media (max-width: 720px)": space.md },
 	},
 	head: {
 		backgroundColor: color.surfaceSunken,
@@ -196,12 +194,17 @@ const styles = stylex.create({
 		fontWeight: font.weightMedium,
 		minHeight: 40,
 	},
+	headDate: { justifySelf: { default: "start", "@media (max-width: 720px)": "end" } },
+	headCategory: { display: { default: "inline", "@media (max-width: 720px)": "none" } },
+	headAmount: { textAlign: "right" },
 	line: {
 		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
 		borderBottomColor: color.line,
 		borderBottomStyle: "solid",
 		borderBottomWidth: 1,
 		minHeight: 52,
+		paddingBlock: { default: 0, "@media (max-width: 720px)": space.sm },
+		rowGap: space.xxs,
 	},
 	lineGrey: { backgroundColor: color.surfaceMuted },
 	sortButton: {
@@ -216,27 +219,45 @@ const styles = stylex.create({
 		padding: 0,
 		whiteSpace: "nowrap",
 	},
+	sortActive: { color: color.ink },
 	sortGlyph: { color: color.inkFaint },
 	checkbox: { accentColor: color.accent, cursor: "pointer", height: 16, margin: 0, width: 16 },
+	expense: {
+		alignItems: "baseline",
+		display: "flex",
+		gap: space.sm,
+		gridColumn: { default: "auto", "@media (max-width: 720px)": "2 / 4" },
+		minWidth: 0,
+	},
 	name: {
 		color: color.ink,
+		flexShrink: 0,
 		fontWeight: font.weightMedium,
+		maxWidth: "100%",
 		overflow: "hidden",
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
 	},
 	description: {
 		color: color.inkSoft,
+		display: { default: "inline", "@media (max-width: 920px)": "none" },
 		overflow: "hidden",
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
 	},
-	date: { color: color.inkSoft, whiteSpace: "nowrap" },
+	date: {
+		color: color.inkSoft,
+		gridColumn: { default: "auto", "@media (max-width: 720px)": "3" },
+		gridRow: { default: "auto", "@media (max-width: 720px)": "2" },
+		whiteSpace: "nowrap",
+	},
 	category: {
 		alignItems: "center",
 		color: color.inkSoft,
 		display: "inline-flex",
 		gap: space.xs,
+		gridColumn: { default: "auto", "@media (max-width: 720px)": "2" },
+		gridRow: { default: "auto", "@media (max-width: 720px)": "2" },
 	},
 	dot: { borderRadius: radius.full, flex: "0 0 8px", height: 8, width: 8 },
 	amount: {
@@ -306,28 +327,26 @@ type Expense = {
 	description: string;
 	category: string;
 	amount: number;
-	share: number;
 };
 
 const expenses: Expense[] = [
-	{ id: 1, day: 12, name: "Urban Apartments", description: "August rent", category: "Housing", amount: 180000, share: 42 },
-	{ id: 2, day: 10, name: "Lagos Power Co.", description: "Prepaid electricity", category: "Utilities", amount: 47500, share: 11.1 },
-	{ id: 3, day: 15, name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 38500, share: 9 },
-	{ id: 4, day: 6, name: "Pulse Gym", description: "Monthly membership", category: "Lifestyle", amount: 25000, share: 5.8 },
+	{ id: 1, day: 12, name: "Urban Apartments", description: "August rent", category: "Housing", amount: 180000 },
+	{ id: 2, day: 15, name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 38500 },
+	{ id: 3, day: 6, name: "Pulse Gym", description: "Monthly membership", category: "Lifestyle", amount: 25000 },
 	{
-		id: 5,
+		id: 4,
 		day: 14,
 		name: "Northside Fuel",
-		description: "Fuel top-up at Northside on the way to Ibadan for Tobi's wedding, paid cash",
+		description: "Fuel top-up on the way to Ibadan for Tobi's wedding, paid cash at the second station",
 		category: "Transport",
 		amount: 24000,
-		share: 5.6,
 	},
-	{ id: 6, day: 5, name: "Northside Fuel", description: "Fuel top-up", category: "Transport", amount: 20000, share: 4.7 },
-	{ id: 7, day: 11, name: "Mama Put Kitchen", description: "Team lunch", category: "Food", amount: 12000, share: 2.8 },
-	{ id: 8, day: 7, name: "Lekki Cinema", description: "Movie night", category: "Lifestyle", amount: 9000, share: 2.1 },
-	{ id: 9, day: 9, name: "The Daily Grind", description: "Coffee and breakfast", category: "Food", amount: 8500, share: 2 },
-	{ id: 10, day: 13, name: "CityRide", description: "Trip to Victoria Island", category: "Transport", amount: 6200, share: 1.4 },
+	{ id: 5, day: 3, name: "Fibrelink Internet", description: "Home broadband", category: "Utilities", amount: 22000 },
+	{ id: 6, day: 5, name: "Northside Fuel", description: "Fuel top-up", category: "Transport", amount: 20000 },
+	{ id: 7, day: 1, name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 18000 },
+	{ id: 8, day: 10, name: "Lagos Power Co.", description: "Prepaid electricity", category: "Utilities", amount: 15000 },
+	{ id: 9, day: 11, name: "Mama Put Kitchen", description: "Team lunch", category: "Food", amount: 12000 },
+	{ id: 10, day: 7, name: "Lekki Cinema", description: "Movie night", category: "Lifestyle", amount: 9000 },
 ];
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -377,6 +396,8 @@ function Expenses() {
 
 	const allSelected = visible.length > 0 && visible.every((row) => selected.includes(row.id));
 	const someSelected = !allSelected && visible.some((row) => selected.includes(row.id));
+	const ariaSort = sort.direction === "asc" ? "ascending" : "descending";
+	const SortArrow = sort.direction === "asc" ? ChevronUp : ChevronDown;
 
 	function toggleSort(key: SortKey) {
 		startFilter(() =>
@@ -425,22 +446,6 @@ function Expenses() {
 					</span>
 				</div>
 				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Transactions</span>
-					<strong {...stylex.props(styles.tileValue)}>24</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						6 this week
-						<CreditCard size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Average expense</span>
-					<strong {...stylex.props(styles.tileValue)}>₦17,854</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						Median ₦12,000
-						<Scale size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
 					<span {...stylex.props(styles.tileLabel)}>Recurring</span>
 					<strong {...stylex.props(styles.tileValue)}>₦231,500</strong>
 					<span {...stylex.props(styles.tileFoot)}>
@@ -448,18 +453,26 @@ function Expenses() {
 						<Repeat size={15} />
 					</span>
 				</div>
+				<div {...stylex.props(styles.tile)}>
+					<span {...stylex.props(styles.tileLabel)}>Average expense</span>
+					<strong {...stylex.props(styles.tileValue)}>₦17,854</strong>
+					<span {...stylex.props(styles.tileFoot)}>
+						Median ₦7,400
+						<Scale size={15} />
+					</span>
+				</div>
 			</section>
 
 			<div {...stylex.props(styles.controls)}>
 				<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Expense views">
 					<button {...stylex.props(styles.tab, styles.tabActive)} role="tab" aria-selected type="button">
-						All <span {...stylex.props(styles.tabCount)}>24</span>
+						All
 					</button>
 					<button {...stylex.props(styles.tab)} role="tab" aria-selected={false} type="button">
-						Recurring <span {...stylex.props(styles.tabCount)}>4</span>
+						Recurring
 					</button>
 					<button {...stylex.props(styles.tab)} role="tab" aria-selected={false} type="button">
-						Needs review <span {...stylex.props(styles.tabCount)}>2</span>
+						Needs review
 					</button>
 				</div>
 				<div {...stylex.props(styles.finders)}>
@@ -509,19 +522,25 @@ function Expenses() {
 							onChange={() => setSelected(allSelected ? [] : visible.map((row) => row.id))}
 						/>
 						<span role="columnheader">Expense</span>
-						<span role="columnheader">Description</span>
-						<span role="columnheader">
-							<button {...stylex.props(styles.sortButton)} type="button" onClick={() => toggleSort("day")}>
-								Date <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />
+						<span {...stylex.props(styles.headDate)} role="columnheader" aria-sort={sort.key === "day" ? ariaSort : undefined}>
+							<button
+								{...stylex.props(styles.sortButton, sort.key === "day" && styles.sortActive)}
+								type="button"
+								onClick={() => toggleSort("day")}
+							>
+								Date
+								{sort.key === "day" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
 							</button>
 						</span>
-						<span role="columnheader">Category</span>
-						<span role="columnheader" title="Share of August spending">
-							Share of total
-						</span>
-						<span {...stylex.props(styles.amount)} role="columnheader">
-							<button {...stylex.props(styles.sortButton)} type="button" onClick={() => toggleSort("amount")}>
-								Amount <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />
+						<span {...stylex.props(styles.headCategory)} role="columnheader">Category</span>
+						<span {...stylex.props(styles.headAmount)} role="columnheader" aria-sort={sort.key === "amount" ? ariaSort : undefined}>
+							<button
+								{...stylex.props(styles.sortButton, sort.key === "amount" && styles.sortActive)}
+								type="button"
+								onClick={() => toggleSort("amount")}
+							>
+								Amount
+								{sort.key === "amount" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
 							</button>
 						</span>
 						<span />
@@ -551,16 +570,17 @@ function Expenses() {
 									type="checkbox"
 									onChange={() => toggleRow(expense.id)}
 								/>
-								<span {...stylex.props(styles.name)}>{expense.name}</span>
-								<span {...stylex.props(styles.description)} title={expense.description}>
-									{expense.description}
+								<span {...stylex.props(styles.expense)}>
+									<strong {...stylex.props(styles.name)}>{expense.name}</strong>
+									<span {...stylex.props(styles.description)} title={expense.description}>
+										{expense.description}
+									</span>
 								</span>
 								<span {...stylex.props(styles.date)}>Aug {expense.day}</span>
 								<span {...stylex.props(styles.category)}>
 									<span {...stylex.props(styles.dot, dotFor(expense.category))} />
 									{expense.category}
 								</span>
-								<ShareMeter share={expense.share} />
 								<strong {...stylex.props(styles.amount)}>{naira.format(expense.amount)}</strong>
 								<DropdownMenu>
 									<DropdownMenuTrigger
