@@ -28,7 +28,14 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
 	},
-	actions: { alignItems: "center", display: "flex", flexWrap: "wrap", gap: space.xs },
+	actions: {
+		alignItems: { default: "center", "@container (max-width: 560px)": "stretch" },
+		display: "flex",
+		flexDirection: { default: "row", "@container (max-width: 560px)": "column" },
+		gap: space.xs,
+		maxWidth: "100%",
+		width: { default: "max-content", "@container (max-width: 560px)": "100%" },
+	},
 	alert: {
 		alignItems: "center",
 		backgroundColor: color.warningSoft,
