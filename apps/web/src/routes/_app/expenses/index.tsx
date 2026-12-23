@@ -9,7 +9,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { format } from "date-fns";
-import { useDeferredValue, useState, useTransition } from "react";
+import { useDeferredValue, useRef, useState, useTransition } from "react";
 import {
 	ChevronDown,
 	ChevronLeft,
@@ -386,6 +386,7 @@ function Expenses() {
 	const [editingId, setEditingId] = useState<number | null>(null);
 	const [deleting, setDeleting] = useState<Expense | null>(null);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+	const ledgerRef = useRef<HTMLDivElement>(null);
 	const [selected, setSelected] = useState<number[]>([]);
 	const [isPending, startFilter] = useTransition();
 	const deferredQuery = useDeferredValue(query);
@@ -511,7 +512,7 @@ function Expenses() {
 				</div>
 			</div>
 
-			<div {...stylex.props(styles.ledger)} role="table" aria-label="Expenses">
+			<div {...stylex.props(styles.ledger)} ref={ledgerRef} role="table" aria-label="Expenses">
 				<div {...stylex.props(styles.scroller)}>
 				<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
 					<div {...stylex.props(styles.row, styles.head)} role="row">
@@ -668,6 +669,7 @@ function Expenses() {
 						setRows((previous) => previous.filter((row) => row.id !== deleting.id));
 						setDeleteDialogOpen(false);
 					}}
+					finalFocus={() => (rows.includes(deleting) ? true : ledgerRef.current)}
 				/>
 			)}
 		</div>
