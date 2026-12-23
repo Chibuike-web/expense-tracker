@@ -40,7 +40,7 @@ const styles = stylex.create({
 		cursor: "pointer",
 		display: "inline-flex",
 		fontFamily: "inherit",
-		fontSize: font.sizeSm,
+		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
 		gap: 6,
 		height: size.controlSm,

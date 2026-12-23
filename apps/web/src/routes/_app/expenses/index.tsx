@@ -116,7 +116,7 @@ const styles = stylex.create({
 		color: color.inkSoft,
 		cursor: "pointer",
 		fontFamily: "inherit",
-		fontSize: font.sizeSm,
+		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
 		height: size.controlSm,
 		paddingInline: space.sm,
