@@ -579,9 +579,6 @@ export function Sidebar() {
 												<Receipt size={16} />
 											</span>
 											<span data-sidebar-content>Expenses</span>
-											<span {...stylex.props(styles.count)} data-sidebar-content>
-												24
-											</span>
 										</Link>
 									}
 								/>
@@ -691,9 +688,6 @@ export function Sidebar() {
 													<span {...stylex.props(styles.dotMarker, category.dot)} />
 												</span>
 												<span data-sidebar-content>{category.label}</span>
-												<span {...stylex.props(styles.count)} data-sidebar-content>
-													{category.count}
-												</span>
 											</span>
 										}
 									/>
