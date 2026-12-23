@@ -608,6 +608,9 @@ function ReportsPage() {
 					{[...months].reverse().map((month) => {
 						const difference = month.budget - month.total;
 						const over = difference < 0;
+						let status = "under";
+						if (month.now) status = "left";
+						if (over) status = "over";
 						return (
 							<div {...stylex.props(styles.row, styles.line)} key={month.label} role="row">
 								<span {...stylex.props(styles.monthName)}>{month.long}</span>
@@ -618,7 +621,7 @@ function ReportsPage() {
 								<strong {...stylex.props(styles.right, styles.spent)}>{naira.format(month.total)}</strong>
 								<span {...stylex.props(styles.right, styles.budgetCell, styles.wideOnly)}>{naira.format(month.budget)}</span>
 								<span {...stylex.props(styles.right, over ? styles.up : styles.positive)}>
-									{naira.format(Math.abs(difference))} {over ? "over" : month.now ? "left" : "under"}
+									{naira.format(Math.abs(difference))} {status}
 								</span>
 							</div>
 						);
