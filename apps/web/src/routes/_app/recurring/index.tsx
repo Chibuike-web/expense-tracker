@@ -54,11 +54,13 @@ const styles = stylex.create({
 		lineHeight: font.leadingTight,
 	},
 	strip: {
+		backgroundColor: color.line,
 		borderColor: color.line,
 		borderRadius: radius.lg,
 		borderStyle: "solid",
 		borderWidth: 1,
 		display: "grid",
+		gap: 1,
 		gridTemplateColumns: {
 			default: "repeat(4, 1fr)",
 			"@media (max-width: 920px)": "repeat(2, 1fr)",
@@ -67,16 +69,14 @@ const styles = stylex.create({
 		overflow: "hidden",
 	},
 	tile: {
-		borderLeftColor: color.line,
-		borderLeftStyle: "solid",
-		borderLeftWidth: { default: 1, ":first-child": 0 },
+		backgroundColor: color.surface,
 		display: "flex",
 		flexDirection: "column",
 		paddingBlock: space.md,
 		paddingInline: space.lg,
 	},
 	tileLabel: {
-		color: color.inkFaint,
+		color: color.inkSoft,
 		fontSize: font.sizeSm,
 		lineHeight: font.leadingTight,
 		marginBottom: space.xs,
@@ -90,7 +90,7 @@ const styles = stylex.create({
 	},
 	tileFoot: {
 		alignItems: "center",
-		color: color.inkFaint,
+		color: color.inkSoft,
 		display: "flex",
 		fontSize: font.sizeSm,
 		gap: space.sm,
@@ -145,9 +145,8 @@ const styles = stylex.create({
 		display: "inline-flex",
 		gap: space.xs,
 		height: size.controlMd,
-		maxWidth: "100%",
 		paddingInline: space.sm,
-		width: 240,
+		width: { default: 240, "@media (max-width: 560px)": "100%" },
 	},
 	searchInput: {
 		backgroundColor: "transparent",
@@ -167,19 +166,20 @@ const styles = stylex.create({
 		borderWidth: 1,
 		fontVariantNumeric: "tabular-nums",
 		marginTop: space.sm,
-		overflowX: "auto",
-		scrollbarWidth: "none",
+		overflow: "hidden",
 	},
 	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
-	ledgerInner: { minWidth: 960 },
 	row: {
 		alignItems: "center",
-		columnGap: space.md,
+		columnGap: { default: space.md, "@container (max-width: 880px)": space.sm },
 		display: "grid",
-		gridTemplateColumns:
-			"minmax(0, 1fr) minmax(0, 1fr) 120px 100px 120px 100px 112px 28px",
-		paddingInline: space.lg,
+		gridTemplateColumns: {
+			default: "minmax(0, 1fr) minmax(0, 1fr) 104px 80px 96px 88px 96px 28px",
+			"@container (max-width: 880px)": "max-content max-content minmax(0, 1fr) max-content 28px",
+		},
+		paddingInline: { default: space.lg, "@container (max-width: 880px)": space.md },
 	},
+	wideOnly: { display: { default: "inline", "@container (max-width: 880px)": "none" } },
 	head: {
 		backgroundColor: color.surfaceSunken,
 		borderBottomColor: color.line,
@@ -196,26 +196,47 @@ const styles = stylex.create({
 		borderBottomStyle: "solid",
 		borderBottomWidth: { default: 1, ":last-child": 0 },
 		minHeight: 56,
+		paddingBlock: { default: 0, "@container (max-width: 880px)": space.sm },
+		rowGap: space.xxs,
 	},
+	headExpense: { gridColumn: { default: "auto", "@container (max-width: 880px)": "1 / 4" } },
+	headAmount: { textAlign: "right" },
 	name: {
 		color: color.ink,
 		fontWeight: font.weightMedium,
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "1 / 4" },
 		overflow: "hidden",
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
 	},
 	description: {
 		color: color.inkSoft,
+		display: { default: "inline", "@container (max-width: 880px)": "none" },
 		overflow: "hidden",
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
 	},
 	soft: { color: color.inkSoft, whiteSpace: "nowrap" },
+	frequency: {
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "2" },
+		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
+	},
+	next: {
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "3" },
+		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
+	},
+	status: {
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "4" },
+		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
+		justifySelf: { default: "start", "@container (max-width: 880px)": "end" },
+	},
 	category: {
 		alignItems: "center",
 		color: color.inkSoft,
 		display: "inline-flex",
 		gap: space.xs,
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "1" },
+		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
 	},
 	dot: { borderRadius: radius.full, flex: "0 0 8px", height: 8, width: 8 },
 	amount: {
@@ -295,6 +316,7 @@ function RecurringPage() {
 	const [filter, setFilter] = useState<Filter>("all");
 	const [query, setQuery] = useState("");
 	const [confirm, setConfirm] = useState<Confirm>(null);
+	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
 	const [isPending, startFilter] = useTransition();
 	const deferredQuery = useDeferredValue(query);
@@ -329,7 +351,7 @@ function RecurringPage() {
 		if (!confirm) return;
 		if (confirm.kind === "pause") setPaused(confirm.item.id, true);
 		else setItems((previous) => previous.filter((item) => item.id !== confirm.item.id));
-		setConfirm(null);
+		setConfirmOpen(false);
 	}
 
 	return (
@@ -423,15 +445,15 @@ function RecurringPage() {
 					</div>
 
 					<div {...stylex.props(styles.ledger)} role="table" aria-label="Recurring expenses">
-						<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
+						<div {...stylex.props((isPending || query !== deferredQuery) && styles.pending)}>
 							<div {...stylex.props(styles.row, styles.head)} role="row">
-								<span>Expense</span>
-								<span>Description</span>
-								<span>Category</span>
-								<span>Frequency</span>
-								<span>Next payment</span>
-								<span>Status</span>
-								<span {...stylex.props(styles.amount)}>Amount</span>
+								<span {...stylex.props(styles.headExpense)}>Expense</span>
+								<span {...stylex.props(styles.wideOnly)}>Description</span>
+								<span {...stylex.props(styles.wideOnly)}>Category</span>
+								<span {...stylex.props(styles.wideOnly)}>Frequency</span>
+								<span {...stylex.props(styles.wideOnly)}>Next payment</span>
+								<span {...stylex.props(styles.wideOnly)}>Status</span>
+								<span {...stylex.props(styles.headAmount)}>Amount</span>
 								<span />
 							</div>
 
@@ -450,9 +472,9 @@ function RecurringPage() {
 										<span {...stylex.props(styles.dot, item.dot)} />
 										{item.category}
 									</span>
-									<span {...stylex.props(styles.soft)}>{item.frequency}</span>
-									<span {...stylex.props(styles.soft)}>{item.next ?? "—"}</span>
-									<span>
+									<span {...stylex.props(styles.soft, styles.frequency)}>{item.frequency}</span>
+									<span {...stylex.props(styles.soft, styles.next)}>{item.next ?? "—"}</span>
+									<span {...stylex.props(styles.status, !item.paused && styles.wideOnly)}>
 										{item.paused ? (
 											<span {...stylex.props(tag.base, tag.pill, tag.warning)}>
 												<CirclePause size={13} /> Paused
@@ -480,7 +502,12 @@ function RecurringPage() {
 													Resume
 												</DropdownMenuItem>
 											) : (
-												<DropdownMenuItem onClick={() => setConfirm({ kind: "pause", item })}>
+												<DropdownMenuItem
+													onClick={() => {
+														setConfirm({ kind: "pause", item });
+														setConfirmOpen(true);
+													}}
+												>
 													<span {...stylex.props(styles.menuIcon)}>
 														<CirclePause size={16} />
 													</span>
@@ -490,7 +517,10 @@ function RecurringPage() {
 											<DropdownMenuSeparator />
 											<DropdownMenuItem
 												variant="destructive"
-												onClick={() => setConfirm({ kind: "stop", item })}
+												onClick={() => {
+													setConfirm({ kind: "stop", item });
+													setConfirmOpen(true);
+												}}
 											>
 												<CircleStop size={16} />
 												Stop
@@ -508,7 +538,7 @@ function RecurringPage() {
 				</>
 			)}
 
-			<Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
+			<Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
 				<DialogContent sx={styles.dialog}>
 					<DialogHeader>
 						<DialogTitle>
