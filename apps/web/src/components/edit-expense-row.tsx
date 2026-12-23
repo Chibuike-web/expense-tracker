@@ -1,5 +1,8 @@
 import {
 	Button,
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
 	Select,
 	SelectContent,
 	SelectItem,
@@ -7,23 +10,35 @@ import {
 	SelectValue,
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
-import { Calendar, ListFilter } from "lucide-react";
+import { format, isSameDay, startOfMonth } from "date-fns";
+import { Calendar, ChevronDown, ListFilter } from "lucide-react";
 import { useState } from "react";
 import { categories } from "../categories";
+import { firstMonth, lastMonth, RangeCalendar } from "./range-calendar";
 import { color, font, size, space } from "../tokens.stylex";
 
 const styles = stylex.create({
 	form: {
 		alignItems: "flex-end",
-		backgroundColor: color.surfaceSunken,
+		backgroundColor: color.surface,
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: 1,
 		display: "flex",
 		flexWrap: "wrap",
 		gap: space.lg,
 		justifyContent: "space-between",
 		paddingBlock: space.lg,
-		paddingInline: space.lg,
+		paddingInlineEnd: {
+			default: `calc(${space.lg} + 28px + ${space.md})`,
+			"@media (max-width: 720px)": space.md,
+		},
+		paddingInlineStart: {
+			default: `calc(${space.lg} + 16px + ${space.md})`,
+			"@media (max-width: 720px)": space.md,
+		},
 	},
-	fields: { display: "flex", flex: "1 1 360px", flexDirection: "column", maxWidth: 640 },
+	fields: { display: "flex", flex: "1 1 360px", flexDirection: "column", maxWidth: { default: 640, "@media (max-width: 720px)": "none" } },
 	bare: {
 		backgroundColor: "transparent",
 		borderWidth: 0,
@@ -62,43 +77,47 @@ const styles = stylex.create({
 			":active": color.ink,
 		},
 	},
-	pill: {
-		borderWidth: 0,
-		fontWeight: font.weightRegular,
-		gap: space.xs,
-		height: size.controlMd,
-		minHeight: size.controlMd,
-		paddingInlineStart: space.insetSm,
-		paddingInlineEnd: space.sm,
+	control: { width: { default: "auto", "@media (max-width: 720px)": "100%" } },
+	datePill: { color: color.inkSoft, gap: space.xs, paddingInlineStart: space.md },
+	dateLabel: { flexGrow: 1, textAlign: "start" },
+	calendar: {
+		paddingBlock: space.xs,
+		paddingInline: space.md,
+		width: { default: "auto", "@media (max-width: 720px)": "var(--anchor-width)" },
 	},
-	pillValue: { color: "inherit" },
-	categoryMenu: { width: size.categoryMenuWidth },
-	actions: { display: "flex", gap: space.xs },
+	categoryMenu: {
+		width: { default: size.categoryMenuWidth, "@media (max-width: 720px)": "var(--anchor-width)" },
+	},
+	actions: { display: "flex", gap: space.xs, width: { default: "auto", "@media (max-width: 720px)": "100%" } },
 });
 
 export type ExpenseDraft = {
 	amount: number;
 	description: string;
 	category: string;
+	date: Date;
 };
 
 type EditExpenseRowProps = {
 	expense: ExpenseDraft;
-	date: string;
 	onCancel: () => void;
 	onSave: (draft: ExpenseDraft) => void;
 };
 
-export function EditExpenseRow({ expense, date, onCancel, onSave }: EditExpenseRowProps) {
+export function EditExpenseRow({ expense, onCancel, onSave }: EditExpenseRowProps) {
 	const [amount, setAmount] = useState(`₦${expense.amount.toLocaleString("en-NG")}`);
 	const [description, setDescription] = useState(expense.description);
 	const [category, setCategory] = useState(expense.category);
+	const [date, setDate] = useState(expense.date);
+	const [month, setMonth] = useState(startOfMonth(expense.date));
+	const [calendarOpen, setCalendarOpen] = useState(false);
 
 	const parsedAmount = Number(amount.replace(/[^\d.]/g, ""));
 	const changed =
 		parsedAmount !== expense.amount ||
 		description.trim() !== expense.description ||
-		category !== expense.category;
+		category !== expense.category ||
+		!isSameDay(date, expense.date);
 	const valid = parsedAmount > 0 && description.trim() !== "";
 
 	return (
@@ -110,7 +129,7 @@ export function EditExpenseRow({ expense, date, onCancel, onSave }: EditExpenseR
 			}}
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (changed && valid) onSave({ amount: parsedAmount, description: description.trim(), category });
+				if (changed && valid) onSave({ amount: parsedAmount, description: description.trim(), category, date });
 			}}
 		>
 			<div {...stylex.props(styles.fields)}>
@@ -133,13 +152,8 @@ export function EditExpenseRow({ expense, date, onCancel, onSave }: EditExpenseR
 				/>
 				<div {...stylex.props(styles.pills)}>
 					<Select value={category} onValueChange={(value) => value && setCategory(value)}>
-						<SelectTrigger
-							icon={<ListFilter size={16} />}
-							chevron={false}
-							aria-label="Category"
-							sx={[styles.chip, styles.pill]}
-						>
-							<SelectValue sx={styles.pillValue} />
+						<SelectTrigger icon={<ListFilter size={16} />} aria-label="Category" sx={styles.control}>
+							<SelectValue />
 						</SelectTrigger>
 						<SelectContent sx={styles.categoryMenu}>
 							{categories.map((option) => (
@@ -149,17 +163,39 @@ export function EditExpenseRow({ expense, date, onCancel, onSave }: EditExpenseR
 							))}
 						</SelectContent>
 					</Select>
-					<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
-						<Calendar size={16} />
-						{date}
-					</Button>
+					<Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+						<PopoverTrigger
+							render={<Button variant="secondary" size="sm" sx={[styles.control, styles.datePill]} type="button" />}
+						>
+							<Calendar size={16} />
+							<span {...stylex.props(styles.dateLabel)}>{format(date, "do MMM yyyy")}</span>
+							<ChevronDown size={16} />
+						</PopoverTrigger>
+						<PopoverContent align="start" aria-label="Choose a date" sx={styles.calendar}>
+							<RangeCalendar
+								month={month}
+								onMonthChange={setMonth}
+								minMonth={firstMonth}
+								maxMonth={lastMonth}
+								from={date}
+								to={date}
+								onSelect={(day) => {
+									setDate(day);
+									setMonth(startOfMonth(day));
+									setCalendarOpen(false);
+								}}
+								hovered={null}
+								onHover={() => {}}
+							/>
+						</PopoverContent>
+					</Popover>
 				</div>
 			</div>
 			<div {...stylex.props(styles.actions)}>
-				<Button variant="ghost" size="sm" sx={styles.chip} type="button" onClick={onCancel}>
+				<Button variant="ghost" size="sm" sx={[styles.control, styles.chip]} type="button" onClick={onCancel}>
 					Cancel
 				</Button>
-				<Button size="sm" type="submit" disabled={!changed || !valid}>
+				<Button size="sm" sx={styles.control} type="submit" disabled={!changed || !valid}>
 					Save
 				</Button>
 			</div>

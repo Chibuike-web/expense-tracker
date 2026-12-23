@@ -8,6 +8,7 @@ import {
 } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
+import { format } from "date-fns";
 import { useDeferredValue, useState, useTransition } from "react";
 import {
 	ChevronDown,
@@ -27,6 +28,7 @@ import {
 	Trash2,
 } from "lucide-react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
+import { DeleteExpenseDialog } from "../../../components/delete-expense-dialog";
 import { EditExpenseRow } from "../../../components/edit-expense-row";
 import { categories } from "../../../categories";
 import { page } from "../../../ui-styles";
@@ -322,7 +324,7 @@ const styles = stylex.create({
 
 type Expense = {
 	id: number;
-	day: number;
+	date: Date;
 	name: string;
 	description: string;
 	category: string;
@@ -330,23 +332,23 @@ type Expense = {
 };
 
 const expenses: Expense[] = [
-	{ id: 1, day: 12, name: "Urban Apartments", description: "August rent", category: "Housing", amount: 180000 },
-	{ id: 2, day: 15, name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 38500 },
-	{ id: 3, day: 6, name: "Pulse Gym", description: "Monthly membership", category: "Lifestyle", amount: 25000 },
+	{ id: 1, date: new Date(2026, 7, 12), name: "Urban Apartments", description: "August rent", category: "Housing", amount: 180000 },
+	{ id: 2, date: new Date(2026, 7, 15), name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 38500 },
+	{ id: 3, date: new Date(2026, 7, 6), name: "Pulse Gym", description: "Monthly membership", category: "Lifestyle", amount: 25000 },
 	{
 		id: 4,
-		day: 14,
+		date: new Date(2026, 7, 14),
 		name: "Northside Fuel",
 		description: "Fuel top-up on the way to Ibadan for Tobi's wedding, paid cash at the second station",
 		category: "Transport",
 		amount: 24000,
 	},
-	{ id: 5, day: 3, name: "Fibrelink Internet", description: "Home broadband", category: "Utilities", amount: 22000 },
-	{ id: 6, day: 5, name: "Northside Fuel", description: "Fuel top-up", category: "Transport", amount: 20000 },
-	{ id: 7, day: 1, name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 18000 },
-	{ id: 8, day: 10, name: "Lagos Power Co.", description: "Prepaid electricity", category: "Utilities", amount: 15000 },
-	{ id: 9, day: 11, name: "Mama Put Kitchen", description: "Team lunch", category: "Food", amount: 12000 },
-	{ id: 10, day: 7, name: "Lekki Cinema", description: "Movie night", category: "Lifestyle", amount: 9000 },
+	{ id: 5, date: new Date(2026, 7, 3), name: "Fibrelink Internet", description: "Home broadband", category: "Utilities", amount: 22000 },
+	{ id: 6, date: new Date(2026, 7, 5), name: "Northside Fuel", description: "Fuel top-up", category: "Transport", amount: 20000 },
+	{ id: 7, date: new Date(2026, 7, 1), name: "Green Basket Market", description: "Weekly groceries", category: "Food", amount: 18000 },
+	{ id: 8, date: new Date(2026, 7, 10), name: "Lagos Power Co.", description: "Prepaid electricity", category: "Utilities", amount: 15000 },
+	{ id: 9, date: new Date(2026, 7, 11), name: "Mama Put Kitchen", description: "Team lunch", category: "Food", amount: 12000 },
+	{ id: 10, date: new Date(2026, 7, 7), name: "Lekki Cinema", description: "Movie night", category: "Lifestyle", amount: 9000 },
 ];
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -357,7 +359,7 @@ const naira = new Intl.NumberFormat("en-NG", {
 
 const dotFor = (label: string) => categories.find((category) => category.label === label)?.dot;
 
-type SortKey = "day" | "amount";
+type SortKey = "date" | "amount";
 
 export const Route = createFileRoute("/_app/expenses/")({
 	validateSearch: (search): { category?: string; page: number } => {
@@ -382,6 +384,8 @@ function Expenses() {
 	const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
 	const [rows, setRows] = useState(expenses);
 	const [editingId, setEditingId] = useState<number | null>(null);
+	const [deleting, setDeleting] = useState<Expense | null>(null);
+	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 	const [selected, setSelected] = useState<number[]>([]);
 	const [isPending, startFilter] = useTransition();
 	const deferredQuery = useDeferredValue(query);
@@ -391,7 +395,7 @@ function Expenses() {
 		.filter((row) => `${row.name} ${row.description}`.toLowerCase().includes(deferredQuery.trim().toLowerCase()))
 		.sort((left, right) => {
 			const factor = sort.direction === "asc" ? 1 : -1;
-			return (left[sort.key] - right[sort.key]) * factor;
+			return (Number(left[sort.key]) - Number(right[sort.key])) * factor;
 		});
 
 	const allSelected = visible.length > 0 && visible.every((row) => selected.includes(row.id));
@@ -522,14 +526,14 @@ function Expenses() {
 							onChange={() => setSelected(allSelected ? [] : visible.map((row) => row.id))}
 						/>
 						<span role="columnheader">Expense</span>
-						<span {...stylex.props(styles.headDate)} role="columnheader" aria-sort={sort.key === "day" ? ariaSort : undefined}>
+						<span {...stylex.props(styles.headDate)} role="columnheader" aria-sort={sort.key === "date" ? ariaSort : undefined}>
 							<button
-								{...stylex.props(styles.sortButton, sort.key === "day" && styles.sortActive)}
+								{...stylex.props(styles.sortButton, sort.key === "date" && styles.sortActive)}
 								type="button"
-								onClick={() => toggleSort("day")}
+								onClick={() => toggleSort("date")}
 							>
 								Date
-								{sort.key === "day" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
+								{sort.key === "date" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
 							</button>
 						</span>
 						<span {...stylex.props(styles.headCategory)} role="columnheader">Category</span>
@@ -559,7 +563,7 @@ function Expenses() {
 								{...stylex.props(
 									styles.row,
 									styles.line,
-									(selected.includes(expense.id) || editingId === expense.id) && styles.lineGrey,
+									selected.includes(expense.id) && styles.lineGrey,
 								)}
 								role="row"
 							>
@@ -576,7 +580,7 @@ function Expenses() {
 										{expense.description}
 									</span>
 								</span>
-								<span {...stylex.props(styles.date)}>Aug {expense.day}</span>
+								<span {...stylex.props(styles.date)}>{format(expense.date, "MMM d")}</span>
 								<span {...stylex.props(styles.category)}>
 									<span {...stylex.props(styles.dot, dotFor(expense.category))} />
 									{expense.category}
@@ -599,7 +603,10 @@ function Expenses() {
 										<DropdownMenuSeparator />
 										<DropdownMenuItem
 											variant="destructive"
-											onClick={() => setRows((previous) => previous.filter((row) => row.id !== expense.id))}
+											onClick={() => {
+												setDeleting(expense);
+												setDeleteDialogOpen(true);
+											}}
 										>
 											<Trash2 size={16} />
 											Delete
@@ -610,7 +617,6 @@ function Expenses() {
 							{editingId === expense.id && (
 								<EditExpenseRow
 									expense={expense}
-									date={`Aug ${expense.day}`}
 									onCancel={() => setEditingId(null)}
 									onSave={(draft) => {
 										setRows((previous) =>
@@ -650,6 +656,18 @@ function Expenses() {
 						</nav>
 					</div>
 			</div>
+
+			{deleting && (
+				<DeleteExpenseDialog
+					expense={deleting}
+					open={deleteDialogOpen}
+					onOpenChange={setDeleteDialogOpen}
+					onDelete={() => {
+						setRows((previous) => previous.filter((row) => row.id !== deleting.id));
+						setDeleteDialogOpen(false);
+					}}
+				/>
+			)}
 		</div>
 	);
 }
