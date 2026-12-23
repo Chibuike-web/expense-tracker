@@ -552,8 +552,10 @@ function Expenses() {
 
 					{visible.length === 0 && (
 						<div {...stylex.props(styles.empty)}>
-							<strong {...stylex.props(styles.emptyTitle)}>No expenses found</strong>
-							<span {...stylex.props(styles.emptyCopy)}>Try a different search or filter.</span>
+							<strong {...stylex.props(styles.emptyTitle)}>{rows.length === 0 ? "No expenses yet" : "No expenses found"}</strong>
+							<span {...stylex.props(styles.emptyCopy)}>
+								{rows.length === 0 ? "Add an expense to see it here." : "Try a different search or filter."}
+							</span>
 						</div>
 					)}
 
