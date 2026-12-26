@@ -32,7 +32,7 @@ const styles = stylex.create({
 		paddingBlock: space.sm,
 	},
 	header: { alignItems: "center", display: "flex", justifyContent: "space-between" },
-	nav: { color: color.ink, height: size.controlMd, width: size.controlMd },
+	nav: { color: color.ink, height: size.controlLg, width: size.controlLg },
 	pickers: { alignItems: "center", display: "flex" },
 	picker: {
 		backgroundColor: { default: "transparent", ":hover": color.surfaceMuted },
@@ -40,7 +40,7 @@ const styles = stylex.create({
 		color: color.ink,
 		fontWeight: font.weightRegular,
 		gap: 2,
-		height: size.controlMd,
+		height: size.controlLg,
 		paddingInline: space.xs,
 	},
 	pickerFilled: {

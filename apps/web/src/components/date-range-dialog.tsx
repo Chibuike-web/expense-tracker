@@ -221,6 +221,7 @@ function DateRangeForm({
 			<div {...stylex.props(styles.footer)}>
 				<Button
 					variant="secondary"
+					size="sm"
 					type="button"
 					onClick={() => {
 						setStartText("");
@@ -229,7 +230,7 @@ function DateRangeForm({
 				>
 					Reset
 				</Button>
-				<Button type="submit" disabled={!from || !to || endBeforeStart}>
+				<Button size="sm" type="submit" disabled={!from || !to || endBeforeStart}>
 					Apply date range
 				</Button>
 			</div>
