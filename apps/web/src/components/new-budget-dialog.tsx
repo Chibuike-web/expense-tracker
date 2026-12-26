@@ -14,9 +14,12 @@ import {
 	SelectValue,
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useState } from "react";
 import { categories } from "../categories";
+import { useMediaQuery } from "../hooks/use-media-query";
+import { field } from "../ui-styles";
+import { CategoryDrawer } from "./category-drawer";
 import { LimitInput } from "./limit-input";
 import { Toggle } from "./toggle";
 import { color, font, size, space } from "../tokens.stylex";
@@ -39,6 +42,7 @@ type NewBudgetDialogProps = {
 };
 
 export function NewBudgetDialog({ open, onOpenChange, onCreate }: NewBudgetDialogProps) {
+	const isMobile = useMediaQuery("(max-width: 720px)");
 	const [category, setCategory] = useState(categories[0].label);
 	const [limit, setLimit] = useState("");
 	const [alerts, setAlerts] = useState(true);
@@ -77,18 +81,41 @@ export function NewBudgetDialog({ open, onOpenChange, onCreate }: NewBudgetDialo
 					<DialogBody sx={styles.body}>
 						<div {...stylex.props(styles.field)}>
 							<span {...stylex.props(styles.label)}>Category</span>
-							<Select value={category} onValueChange={(value) => value && setCategory(value)}>
-								<SelectTrigger aria-label="Category">
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent sx={styles.menu}>
-									{categories.map((option) => (
-										<SelectItem key={option.label} value={option.label}>
-											{option.label}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
+							{isMobile ? (
+								<CategoryDrawer
+									title="Category"
+									trigger={
+										<Button
+											variant="tertiary"
+											size="sm"
+											type="button"
+											aria-label="Category"
+											sx={field.drawerTrigger}
+										>
+											{category}
+											<ChevronDown size={16} />
+										</Button>
+									}
+									value={category.toLowerCase()}
+									onChange={(value) => {
+										const next = categories.find((option) => option.label.toLowerCase() === value);
+										if (next) setCategory(next.label);
+									}}
+								/>
+							) : (
+								<Select value={category} onValueChange={(value) => value && setCategory(value)}>
+									<SelectTrigger aria-label="Category">
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent sx={styles.menu}>
+										{categories.map((option) => (
+											<SelectItem key={option.label} value={option.label}>
+												{option.label}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							)}
 						</div>
 						<div {...stylex.props(styles.field)}>
 							<span {...stylex.props(styles.label)}>Monthly limit</span>

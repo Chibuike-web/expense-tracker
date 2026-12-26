@@ -343,6 +343,13 @@ export const field = stylex.create({
 		fontWeight: font.weightRegular,
 		marginLeft: space.xxs,
 	},
+	drawerTrigger: {
+		backgroundColor: "transparent",
+		borderColor: color.lineInput,
+		color: color.inkSoft,
+		justifyContent: "space-between",
+		paddingInline: space.md,
+	},
 	/** Selects hide the native arrow so the chevron in `shellIcon` is the only one. */
 	select: { appearance: "none", paddingRight: space.xl },
 	shell: { alignItems: "center", display: "flex", position: "relative" },

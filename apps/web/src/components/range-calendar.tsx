@@ -21,7 +21,9 @@ import {
 	startOfWeek,
 	subMonths,
 } from "date-fns";
+import { useMediaQuery } from "../hooks/use-media-query";
 import { color, font, radius, size, space } from "../tokens.stylex";
+import { MenuDrawer, MenuDrawerItem } from "./menu-drawer";
 
 const styles = stylex.create({
 	root: {
@@ -124,6 +126,7 @@ export function RangeCalendar({
 	hovered,
 	onHover,
 }: RangeCalendarProps) {
+	const isMobile = useMediaQuery("(max-width: 720px)");
 	const days = eachDayOfInterval({
 		start: startOfWeek(month),
 		end: endOfWeek(endOfMonth(month)),
@@ -157,51 +160,100 @@ export function RangeCalendar({
 				>
 					<ChevronLeft size={16} />
 				</Button>
-				<div {...stylex.props(styles.pickers)}>
-					<Select
-						value={month.getMonth()}
-						onValueChange={(value) => {
-							if (value !== null) onMonthChange(new Date(month.getFullYear(), value, 1));
-						}}
-					>
-						<SelectTrigger
-							chevron={false}
-							aria-label="Month"
-							sx={[styles.picker, styles.pickerFilled]}
+				{isMobile ? (
+					<div {...stylex.props(styles.pickers)}>
+						<MenuDrawer
+							title="Month"
+							trigger={
+								<Button
+									variant="ghost"
+									type="button"
+									aria-label="Month"
+									sx={[styles.picker, styles.pickerFilled]}
+								>
+									{months[month.getMonth()]}
+									<ChevronsUpDown size={16} />
+								</Button>
+							}
 						>
-							<SelectValue>{months[month.getMonth()]}</SelectValue>
-							<ChevronsUpDown size={16} />
-						</SelectTrigger>
-						<SelectContent sx={styles.monthMenu}>
 							{months.map((name, index) => {
 								const option = new Date(calendarYear, index, 1);
 								return (
-									<SelectItem
+									<MenuDrawerItem
 										key={name}
-										value={index}
+										selected={month.getMonth() === index}
 										disabled={option < minMonth || option > maxMonth}
+										onClick={() => onMonthChange(new Date(month.getFullYear(), index, 1))}
 									>
 										{name}
-									</SelectItem>
+									</MenuDrawerItem>
 								);
 							})}
-						</SelectContent>
-					</Select>
-					<Select
-						value={month.getFullYear()}
-						onValueChange={(value) => {
-							if (value !== null) onMonthChange(new Date(value, month.getMonth(), 1));
-						}}
-					>
-						<SelectTrigger chevron={false} aria-label="Year" sx={styles.picker}>
-							<SelectValue>{month.getFullYear()}</SelectValue>
-							<ChevronsUpDown size={16} />
-						</SelectTrigger>
-						<SelectContent sx={styles.yearMenu}>
-							<SelectItem value={calendarYear}>{calendarYear}</SelectItem>
-						</SelectContent>
-					</Select>
-				</div>
+						</MenuDrawer>
+						<MenuDrawer
+							title="Year"
+							trigger={
+								<Button variant="ghost" type="button" aria-label="Year" sx={styles.picker}>
+									{month.getFullYear()}
+									<ChevronsUpDown size={16} />
+								</Button>
+							}
+						>
+							<MenuDrawerItem
+								selected
+								onClick={() => onMonthChange(new Date(calendarYear, month.getMonth(), 1))}
+							>
+								{calendarYear}
+							</MenuDrawerItem>
+						</MenuDrawer>
+					</div>
+				) : (
+					<div {...stylex.props(styles.pickers)}>
+						<Select
+							value={month.getMonth()}
+							onValueChange={(value) => {
+								if (value !== null) onMonthChange(new Date(month.getFullYear(), value, 1));
+							}}
+						>
+							<SelectTrigger
+								chevron={false}
+								aria-label="Month"
+								sx={[styles.picker, styles.pickerFilled]}
+							>
+								<SelectValue>{months[month.getMonth()]}</SelectValue>
+								<ChevronsUpDown size={16} />
+							</SelectTrigger>
+							<SelectContent sx={styles.monthMenu}>
+								{months.map((name, index) => {
+									const option = new Date(calendarYear, index, 1);
+									return (
+										<SelectItem
+											key={name}
+											value={index}
+											disabled={option < minMonth || option > maxMonth}
+										>
+											{name}
+										</SelectItem>
+									);
+								})}
+							</SelectContent>
+						</Select>
+						<Select
+							value={month.getFullYear()}
+							onValueChange={(value) => {
+								if (value !== null) onMonthChange(new Date(value, month.getMonth(), 1));
+							}}
+						>
+							<SelectTrigger chevron={false} aria-label="Year" sx={styles.picker}>
+								<SelectValue>{month.getFullYear()}</SelectValue>
+								<ChevronsUpDown size={16} />
+							</SelectTrigger>
+							<SelectContent sx={styles.yearMenu}>
+								<SelectItem value={calendarYear}>{calendarYear}</SelectItem>
+							</SelectContent>
+						</Select>
+					</div>
+				)}
 				<Button
 					variant="ghost"
 					size="icon"

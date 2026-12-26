@@ -9,15 +9,17 @@ import {
 } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Check, Download } from "lucide-react";
+import { Check, ChevronDown, Download } from "lucide-react";
 import { useState, useTransition } from "react";
 import { ChangePasswordDialog } from "../../../components/change-password-dialog";
 import { DeleteAccountDialog } from "../../../components/delete-account-dialog";
+import { MenuDrawer, MenuDrawerItem } from "../../../components/menu-drawer";
 import { PhotoPicker } from "../../../components/photo-picker";
 import { TextField } from "../../../components/text-field";
 import { ThemeTabs } from "../../../components/theme-tabs";
 import { Toggle } from "../../../components/toggle";
-import { page } from "../../../ui-styles";
+import { useMediaQuery } from "../../../hooks/use-media-query";
+import { field, page } from "../../../ui-styles";
 import { color, font, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
@@ -125,6 +127,7 @@ function SettingsPage() {
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [isSaving, startSave] = useTransition();
 	const toast = useToast();
+	const isMobile = useMediaQuery("(max-width: 720px)");
 
 	const profileChanged = JSON.stringify(profile) !== JSON.stringify(savedProfile);
 
@@ -174,18 +177,46 @@ function SettingsPage() {
 	const select = (label: string, key: "currency" | "monthStart" | "weekStart" | "dateFormat", options: string[], hint?: string) => (
 		<div {...stylex.props(styles.selectField)}>
 			<span {...stylex.props(styles.label)}>{label}</span>
-			<Select value={preferences[key]} onValueChange={(value) => value && changePreference(key, value)}>
-				<SelectTrigger aria-label={label}>
-					<SelectValue />
-				</SelectTrigger>
-				<SelectContent>
+			{isMobile ? (
+				<MenuDrawer
+					title={label}
+					trigger={
+						<Button
+							variant="tertiary"
+							size="sm"
+							type="button"
+							aria-label={label}
+							sx={field.drawerTrigger}
+						>
+							{preferences[key]}
+							<ChevronDown size={16} />
+						</Button>
+					}
+				>
 					{options.map((option) => (
-						<SelectItem key={option} value={option}>
+						<MenuDrawerItem
+							key={option}
+							selected={option === preferences[key]}
+							onClick={() => changePreference(key, option)}
+						>
 							{option}
-						</SelectItem>
+						</MenuDrawerItem>
 					))}
-				</SelectContent>
-			</Select>
+				</MenuDrawer>
+			) : (
+				<Select value={preferences[key]} onValueChange={(value) => value && changePreference(key, value)}>
+					<SelectTrigger aria-label={label}>
+						<SelectValue />
+					</SelectTrigger>
+					<SelectContent>
+						{options.map((option) => (
+							<SelectItem key={option} value={option}>
+								{option}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			)}
 			{hint && <span {...stylex.props(styles.hint)}>{hint}</span>}
 		</div>
 	);
