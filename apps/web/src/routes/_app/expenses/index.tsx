@@ -3,6 +3,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
@@ -16,6 +17,7 @@ import {
 	ChevronUp,
 	Download,
 	MoreHorizontal,
+	Pencil,
 	Plus,
 	Receipt,
 	Repeat,
@@ -26,10 +28,13 @@ import {
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
 import { CategoryFilter } from "../../../components/category-filter";
 import { DeleteExpenseDialog } from "../../../components/delete-expense-dialog";
+import { DescriptionDrawer } from "../../../components/description-drawer";
 import { EditableCategory } from "../../../components/editable-category";
 import { EditableDate } from "../../../components/editable-date";
+import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
 import { FilterPill } from "../../../components/filter-pill";
+import { useMediaQuery } from "../../../hooks/use-media-query";
 import { page } from "../../../ui-styles";
 import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
@@ -365,6 +370,9 @@ function Expenses() {
 	const [rows, setRows] = useState(expenses);
 	const [deleting, setDeleting] = useState<Expense | null>(null);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+	const [describing, setDescribing] = useState<Expense | null>(null);
+	const [descriptionOpen, setDescriptionOpen] = useState(false);
+	const descriptionHidden = useMediaQuery("(max-width: 920px)");
 	const ledgerRef = useRef<HTMLDivElement>(null);
 	const [selected, setSelected] = useState<number[]>([]);
 	const [isPending, startFilter] = useTransition();
@@ -552,7 +560,7 @@ function Expenses() {
 										onSave={(name) => updateRow(expense.id, { name })}
 										sx={styles.name}
 									/>
-									<EditableText
+									<EditableDescription
 										label={`Description of ${expense.name}`}
 										value={expense.description}
 										onSave={(description) => updateRow(expense.id, { description })}
@@ -588,6 +596,20 @@ function Expenses() {
 											<MoreHorizontal size={16} />
 										</DropdownMenuTrigger>
 										<DropdownMenuContent align="end" sideOffset={4}>
+											{descriptionHidden && (
+												<>
+													<DropdownMenuItem
+														onClick={() => {
+															setDescribing(expense);
+															setDescriptionOpen(true);
+														}}
+													>
+														<Pencil size={16} />
+														Edit description
+													</DropdownMenuItem>
+													<DropdownMenuSeparator />
+												</>
+											)}
 											<DropdownMenuItem
 												variant="destructive"
 												onClick={() => {
@@ -630,6 +652,15 @@ function Expenses() {
 							</nav>
 						</div>
 				</div>
+
+				{describing && (
+					<DescriptionDrawer
+						open={descriptionOpen}
+						onOpenChange={setDescriptionOpen}
+						value={describing.description}
+						onSave={(description) => updateRow(describing.id, { description })}
+					/>
+				)}
 
 				{deleting && (
 					<DeleteExpenseDialog

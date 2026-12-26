@@ -26,6 +26,7 @@ import {
 	CirclePlay,
 	CircleStop,
 	MoreHorizontal,
+	Pencil,
 	Plus,
 	Repeat,
 	Search,
@@ -34,10 +35,13 @@ import {
 import { useDeferredValue, useState, useTransition } from "react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
 import { CategoryFilter } from "../../../components/category-filter";
+import { DescriptionDrawer } from "../../../components/description-drawer";
 import { EditableCategory } from "../../../components/editable-category";
 import { EditableDate } from "../../../components/editable-date";
+import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
 import { FilterPill } from "../../../components/filter-pill";
+import { useMediaQuery } from "../../../hooks/use-media-query";
 import { page, tag } from "../../../ui-styles";
 import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
@@ -320,6 +324,9 @@ function RecurringPage() {
 	const [query, setQuery] = useState("");
 	const [confirm, setConfirm] = useState<Confirm>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
+	const [describing, setDescribing] = useState<Recurring | null>(null);
+	const [descriptionOpen, setDescriptionOpen] = useState(false);
+	const descriptionHidden = useMediaQuery("(max-width: 1248px)");
 	const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
 	const [isPending, startFilter] = useTransition();
 	const deferredQuery = useDeferredValue(query);
@@ -485,7 +492,7 @@ function RecurringPage() {
 											onSave={(name) => updateItem(item.id, { name })}
 											sx={styles.name}
 										/>
-										<EditableText
+										<EditableDescription
 											label={`Description of ${item.name}`}
 											value={item.description}
 											onSave={(description) => updateItem(item.id, { description })}
@@ -537,6 +544,19 @@ function RecurringPage() {
 												<MoreHorizontal size={16} />
 											</DropdownMenuTrigger>
 											<DropdownMenuContent align="end" sideOffset={4}>
+												{descriptionHidden && (
+													<DropdownMenuItem
+														onClick={() => {
+															setDescribing(item);
+															setDescriptionOpen(true);
+														}}
+													>
+														<span {...stylex.props(styles.menuIcon)}>
+															<Pencil size={16} />
+														</span>
+														Edit description
+													</DropdownMenuItem>
+												)}
 												{item.paused ? (
 													<DropdownMenuItem onClick={() => updateItem(item.id, { paused: false })}>
 														<span {...stylex.props(styles.menuIcon)}>
@@ -575,6 +595,15 @@ function RecurringPage() {
 							</div>
 						</div>
 					</>
+				)}
+
+				{describing && (
+					<DescriptionDrawer
+						open={descriptionOpen}
+						onOpenChange={setDescriptionOpen}
+						value={describing.description}
+						onSave={(description) => updateItem(describing.id, { description })}
+					/>
 				)}
 
 				<Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
