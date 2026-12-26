@@ -7,6 +7,10 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
+	Drawer,
+	DrawerClose,
+	DrawerPopup,
+	DrawerTitle,
 	Select,
 	SelectContent,
 	SelectItem,
@@ -15,9 +19,12 @@ import {
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
 import { Banknote, Calendar, ListFilter, X } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { categories } from "../categories";
+import { useMediaQuery } from "../hooks/use-media-query";
 import { color, font, size, space } from "../tokens.stylex";
+import { sheet } from "../ui-styles";
+import { CategoryDrawer } from "./category-drawer";
 
 const styles = stylex.create({
 	content: { width: size.expenseDialogWidth },
@@ -50,10 +57,14 @@ const styles = stylex.create({
 		padding: 0,
 		"::placeholder": { color: color.inkFaint },
 	},
-	amount: { fontSize: font.sizeLg, fontVariantNumeric: "tabular-nums" },
+	amount: {
+		fontSize: { default: font.sizeLg, "@media (max-width: 720px)": font.sizeXl },
+		fontVariantNumeric: "tabular-nums",
+	},
 	description: {
 		fieldSizing: "content",
-		fontSize: font.sizeBase,
+		// iOS zooms the page when a focused field is smaller than 16px.
+		fontSize: { default: font.sizeBase, "@media (max-width: 720px)": font.sizeLg },
 		marginBlockStart: space.md,
 		minHeight: "4lh",
 		resize: "none",
@@ -72,6 +83,28 @@ const styles = stylex.create({
 		paddingInlineEnd: space.insetSm,
 	},
 	pills: { display: "flex", flexWrap: "wrap", gap: space.xs, marginBlockStart: space.xxl },
+	screenHeader: {
+		alignItems: "center",
+		display: "flex",
+		flexShrink: 0,
+		gap: space.xs,
+		height: 56,
+		paddingInlineEnd: space.sm,
+		paddingInlineStart: space.xs,
+	},
+	screenBody: { flex: 1, overflowY: "auto", padding: space.md },
+	screenPills: {
+		borderTopColor: color.line,
+		borderTopStyle: "solid",
+		borderTopWidth: 1,
+		display: "flex",
+		flexShrink: 0,
+		gap: space.xs,
+		paddingBlockEnd: `max(${space.xs}, env(safe-area-inset-bottom))`,
+		paddingBlockStart: space.xs,
+		paddingInline: space.sm,
+	},
+	create: { marginInlineStart: "auto" },
 	pill: {
 		borderWidth: 0,
 		fontWeight: font.weightRegular,
@@ -95,6 +128,74 @@ type AddExpenseDialogProps = {
 
 export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) {
 	const amountRef = useRef<HTMLInputElement>(null);
+	const isMobile = useMediaQuery("(max-width: 720px)");
+
+	const fields = (
+		<>
+			<input
+				{...stylex.props(styles.bare, styles.amount)}
+				ref={amountRef}
+				aria-label="Amount"
+				placeholder="Enter amount"
+				inputMode="decimal"
+				autoComplete="off"
+			/>
+			<div {...stylex.props(styles.quickAmounts)}>
+				{quickAmounts.map((amount) => (
+					<Button
+						key={amount}
+						variant="secondary"
+						size="sm"
+						sx={styles.quickAmount}
+						type="button"
+					>
+						<Banknote size={16} />
+						{amount}
+					</Button>
+				))}
+			</div>
+			<textarea
+				{...stylex.props(styles.bare, styles.description)}
+				aria-label="Description"
+				placeholder="Add description..."
+			/>
+		</>
+	);
+
+	const dateButton = (
+		<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
+			<Calendar size={16} />
+			Add date
+		</Button>
+	);
+
+	if (isMobile) {
+		return (
+			<Drawer open={open} onOpenChange={onOpenChange}>
+				<DrawerPopup fullScreen initialFocus={amountRef}>
+					<form {...stylex.props(styles.form)} onSubmit={(event) => event.preventDefault()}>
+						<div {...stylex.props(styles.screenHeader, sheet.headerDivider)}>
+							<DrawerClose
+								render={<Button variant="ghost" size="icon" type="button" />}
+								aria-label="Close"
+							>
+								<X size={16} />
+							</DrawerClose>
+							<DrawerTitle sx={sheet.title}>Add an expense</DrawerTitle>
+							<Button size="sm" type="submit" sx={styles.create}>
+								Create
+							</Button>
+						</div>
+						<div {...stylex.props(styles.screenBody)}>{fields}</div>
+						<div {...stylex.props(styles.screenPills)}>
+							<CategoryPill />
+							{dateButton}
+						</div>
+					</form>
+				</DrawerPopup>
+			</Drawer>
+		);
+	}
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
@@ -110,33 +211,7 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 					</DialogHeader>
 
 					<DialogBody sx={styles.body}>
-						<input
-							{...stylex.props(styles.bare, styles.amount)}
-							ref={amountRef}
-							aria-label="Amount"
-							placeholder="Enter amount"
-							inputMode="decimal"
-							autoComplete="off"
-						/>
-						<div {...stylex.props(styles.quickAmounts)}>
-							{quickAmounts.map((amount) => (
-								<Button
-									key={amount}
-									variant="secondary"
-									size="sm"
-									sx={styles.quickAmount}
-									type="button"
-								>
-									<Banknote size={16} />
-									{amount}
-								</Button>
-							))}
-						</div>
-						<textarea
-							{...stylex.props(styles.bare, styles.description)}
-							aria-label="Description"
-							placeholder="Add description..."
-						/>
+						{fields}
 						<div {...stylex.props(styles.pills)}>
 							<Select>
 								<SelectTrigger
@@ -148,17 +223,14 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 									<SelectValue placeholder="Add category" sx={styles.pillValue} />
 								</SelectTrigger>
 								<SelectContent sx={styles.categoryMenu}>
-									{categories.map((category) => (
-										<SelectItem key={category.label} value={category.label}>
-											{category.label}
+									{categories.map((option) => (
+										<SelectItem key={option.label} value={option.label}>
+											{option.label}
 										</SelectItem>
 									))}
 								</SelectContent>
 							</Select>
-							<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
-								<Calendar size={16} />
-								Add date
-							</Button>
+							{dateButton}
 						</div>
 					</DialogBody>
 
@@ -175,5 +247,25 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 				</form>
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+// Lives inside the drawer popup, which unmounts on close, so every open starts with no category.
+function CategoryPill() {
+	const [value, setValue] = useState("");
+	const selected = categories.find((category) => category.label.toLowerCase() === value);
+
+	return (
+		<CategoryDrawer
+			title="Category"
+			trigger={
+				<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
+					<ListFilter size={16} />
+					{selected?.label ?? "Add category"}
+				</Button>
+			}
+			value={value}
+			onChange={setValue}
+		/>
 	);
 }
