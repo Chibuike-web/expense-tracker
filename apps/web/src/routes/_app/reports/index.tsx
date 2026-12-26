@@ -1,8 +1,9 @@
-import { Button } from "@expensetracker/ui";
+import { Button, Tooltip, TooltipProvider, TooltipTrigger } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { Activity, CircleCheck, Download, Receipt, TrendingUp } from "lucide-react";
 import { useState, useTransition } from "react";
+import { MonthHoverCard, type MonthReason } from "../../../components/month-hover-card";
 import { PeriodPicker } from "../../../components/period-picker";
 import { categoryDot } from "../../../categories";
 import { useMeasure } from "../../../hooks/use-measure";
@@ -126,7 +127,7 @@ const styles = stylex.create({
 		boxShadow: shadow.tab,
 		color: color.ink,
 	},
-	chartFrame: { marginTop: space.md },
+	chartFrame: { marginTop: space.md, position: "relative" },
 	chart: { display: "block", overflow: "visible", width: "100%" },
 	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
 	baseline: { stroke: color.line },
@@ -134,14 +135,6 @@ const styles = stylex.create({
 	axis: { fill: color.inkSoft, fontSize: font.sizeBase },
 	monthLabel: { fill: color.inkSoft, fontSize: font.sizeBase },
 	monthNow: { fill: color.accentInk, fontSize: font.sizeBase, fontWeight: 600 },
-	monthValue: { fill: color.ink, fontSize: font.sizeBase, fontWeight: 600 },
-	monthOver: { fill: color.negative, fontSize: font.sizeBase, fontWeight: 600 },
-	budgetLine: {
-		fill: "none",
-		stroke: color.inkFaint,
-		strokeDasharray: "5 5",
-		strokeWidth: 1.2,
-	},
 	barSpent: { fill: color.accent },
 	barOver: { fill: color.negative },
 	hatch: { stroke: color.surface, strokeWidth: 2 },
@@ -150,6 +143,21 @@ const styles = stylex.create({
 	amber: { fill: color.tagAmber },
 	blue: { fill: color.tagBlue },
 	pink: { fill: color.tagPink },
+	monthSlot: { bottom: 0, position: "absolute", top: 0 },
+	monthTrigger: {
+		backgroundColor: {
+			default: "transparent",
+			":hover": `color-mix(in oklch, ${color.ink} 6%, transparent)`,
+			":focus-visible": `color-mix(in oklch, ${color.ink} 6%, transparent)`,
+		},
+		borderRadius: radius.sm,
+		borderWidth: 0,
+		boxShadow: { default: "none", ":focus-visible": shadow.focusRing },
+		height: "100%",
+		outline: "none",
+		padding: 0,
+		width: "100%",
+	},
 	keys: {
 		color: color.inkSoft,
 		display: "flex",
@@ -159,25 +167,8 @@ const styles = stylex.create({
 	},
 	key: { alignItems: "center", display: "inline-flex", gap: space.xxs },
 	keyDot: { borderRadius: 2, height: 8, width: 8 },
+	keySpent: { backgroundColor: color.accent },
 	keyOver: { backgroundColor: color.negative },
-	keyDash: {
-		borderTopColor: color.inkFaint,
-		borderTopStyle: "dashed",
-		borderTopWidth: 1,
-		width: 14,
-	},
-	minis: {
-		borderTopColor: color.lineSoft,
-		borderTopStyle: "solid",
-		borderTopWidth: 1,
-		display: "grid",
-		gap: space.md,
-		gridTemplateColumns: { default: "repeat(3, 1fr)", "@media (max-width: 560px)": "1fr" },
-		marginTop: space.lg,
-		paddingTop: space.md,
-	},
-	miniLabel: { color: color.inkFaint, display: "block", fontSize: font.sizeSm, marginBottom: space.xs },
-	miniValue: { color: color.ink, fontWeight: font.weightSemibold },
 	ranks: { display: "flex", flexDirection: "column", gap: space.xxs, marginTop: space.md },
 	rank: {
 		alignItems: "center",
@@ -284,17 +275,17 @@ type MonthData = {
 	total: number;
 	budget: number;
 	parts: { housing: number; food: number; transport: number; utilities: number; lifestyle: number };
-	change: { text: string; dot: stylex.StyleXStyles };
+	reasonLabel: string;
 	now?: boolean;
 };
 
 const months: MonthData[] = [
-	{ label: "Mar", long: "March", total: 548600, budget: 500000, parts: { housing: 180000, food: 110000, transport: 75000, utilities: 43000, lifestyle: 140600 }, change: { text: "Lifestyle +₦31,000", dot: categoryDot.pink } },
-	{ label: "Apr", long: "April", total: 392400, budget: 500000, parts: { housing: 180000, food: 80000, transport: 50000, utilities: 45000, lifestyle: 37400 }, change: { text: "Food −₦18,600", dot: categoryDot.green } },
-	{ label: "May", long: "May", total: 371800, budget: 500000, parts: { housing: 180000, food: 75000, transport: 45000, utilities: 46000, lifestyle: 25800 }, change: { text: "Lifestyle −₦12,300", dot: categoryDot.pink } },
-	{ label: "Jun", long: "June", total: 405300, budget: 500000, parts: { housing: 180000, food: 85000, transport: 60000, utilities: 52000, lifestyle: 28300 }, change: { text: "Utilities +₦9,800", dot: categoryDot.blue } },
-	{ label: "Jul", long: "July", total: 467800, budget: 500000, parts: { housing: 180000, food: 106000, transport: 91000, utilities: 57000, lifestyle: 33800 }, change: { text: "Transport +₦21,500", dot: categoryDot.amber } },
-	{ label: "Aug", long: "August (so far)", total: 428500, budget: 650000, parts: { housing: 180000, food: 96000, transport: 65000, utilities: 47500, lifestyle: 40000 }, change: { text: "Food +₦14,000", dot: categoryDot.green }, now: true },
+	{ label: "Mar", long: "March", total: 548600, budget: 500000, parts: { housing: 180000, food: 90500, transport: 76300, utilities: 51700, lifestyle: 150100 }, reasonLabel: "Compared with February" },
+	{ label: "Apr", long: "April", total: 392400, budget: 500000, parts: { housing: 180000, food: 74400, transport: 61900, utilities: 46200, lifestyle: 29900 }, reasonLabel: "Compared with March" },
+	{ label: "May", long: "May", total: 371800, budget: 500000, parts: { housing: 180000, food: 66400, transport: 56300, utilities: 44100, lifestyle: 25000 }, reasonLabel: "Compared with April" },
+	{ label: "Jun", long: "June", total: 405300, budget: 500000, parts: { housing: 180000, food: 84000, transport: 52600, utilities: 53600, lifestyle: 35100 }, reasonLabel: "Compared with May" },
+	{ label: "Jul", long: "July", total: 467800, budget: 500000, parts: { housing: 180000, food: 140700, transport: 73900, utilities: 47400, lifestyle: 25800 }, reasonLabel: "Compared with June" },
+	{ label: "Aug", long: "August (so far)", total: 428500, budget: 650000, parts: { housing: 180000, food: 96000, transport: 65000, utilities: 47500, lifestyle: 40000 }, reasonLabel: "To stay on budget until 31st Aug", now: true },
 ];
 
 const partOrder = ["housing", "food", "transport", "utilities", "lifestyle"] as const;
@@ -327,8 +318,23 @@ const naira = new Intl.NumberFormat("en-NG", {
 	maximumFractionDigits: 0,
 });
 
+function biggestChanges(month: MonthData): MonthReason[] {
+	const previous = months[months.indexOf(month) - 1];
+	if (!previous) return [{ name: "Lifestyle", amount: "+₦31,000", dot: categoryDot.pink }];
+
+	return partOrder
+		.map((part) => ({ part, change: month.parts[part] - previous.parts[part] }))
+		.sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
+		.slice(0, 2)
+		.map(({ part, change }) => ({
+			name: partName[part],
+			amount: `${change > 0 ? "+" : "−"}${naira.format(Math.abs(change))}`,
+			dot: categoryDot[categoryKey[part]],
+		}));
+}
+
 const chartHeight = 210;
-const chartScale = 142.9 / 500000;
+const chartScale = 170 / 500000;
 
 type Selection = { period: Period | "custom"; range: DateRange };
 
@@ -345,11 +351,9 @@ function ReportsPage() {
 	const [isPending, startView] = useTransition();
 	const [chartRef, chart] = useMeasure<HTMLDivElement>();
 
-	const budgetY = (value: number) => chartHeight - value * chartScale;
+	const amountY = (value: number) => chartHeight - value * chartScale;
 	const slot = (chart.width - 52) / months.length;
 	const barWidth = Math.min(slot * 0.6, 56);
-	const roomForAmounts = slot > 72;
-	const budgetPath = `M52 ${budgetY(500000)} H${chart.width - slot} V${budgetY(650000)} H${chart.width}`;
 
 	return (
 		<div {...stylex.props(page.root)}>
@@ -439,9 +443,9 @@ function ReportsPage() {
 						{chart.width > 0 && (
 							<svg
 								{...stylex.props(styles.chart, isPending && styles.pending)}
-								height={roomForAmounts ? 254 : 236}
+								height="236"
 								role="img"
-								aria-label="Spending per month compared with budget"
+								aria-label="Spending per month"
 							>
 								<defs>
 									<pattern id="report-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -449,9 +453,13 @@ function ReportsPage() {
 									</pattern>
 								</defs>
 								<line {...stylex.props(styles.baseline)} x1="52" x2={chart.width} y1={chartHeight} y2={chartHeight} />
-								<line {...stylex.props(styles.grid)} x1="52" x2={chart.width} y1={budgetY(250000)} y2={budgetY(250000)} />
-								<text {...stylex.props(styles.axis)} x="0" y={budgetY(250000) + 5}>
+								<line {...stylex.props(styles.grid)} x1="52" x2={chart.width} y1={amountY(250000)} y2={amountY(250000)} />
+								<text {...stylex.props(styles.axis)} x="0" y={amountY(250000) + 5}>
 									₦250k
+								</text>
+								<line {...stylex.props(styles.grid)} x1="52" x2={chart.width} y1={amountY(500000)} y2={amountY(500000)} />
+								<text {...stylex.props(styles.axis)} x="0" y={amountY(500000) + 5}>
+									₦500k
 								</text>
 
 								{months.map((month, index) => {
@@ -498,43 +506,67 @@ function ReportsPage() {
 									);
 								})}
 
-								<path {...stylex.props(styles.budgetLine)} d={budgetPath} />
-								<text {...stylex.props(styles.axis)} x="0" y={budgetY(500000) + 5}>
-									₦500k
-								</text>
-								<text {...stylex.props(styles.axis)} x={chart.width} y={budgetY(650000) - 6} textAnchor="end">
-									₦650k
-								</text>
-
 								{months.map((month, index) => (
-									<g key={month.label} textAnchor="middle">
-										<text
-											{...stylex.props(month.now ? styles.monthNow : styles.monthLabel)}
-											x={52 + index * slot + slot / 2}
-											y="232"
-										>
-											{month.now && roomForAmounts ? `${month.label} so far` : month.label}
-										</text>
-										{roomForAmounts && (
-											<text
-												{...stylex.props(month.total > month.budget ? styles.monthOver : styles.monthValue)}
-												x={52 + index * slot + slot / 2}
-												y="252"
-											>
-												{naira.format(month.total)}
-											</text>
-										)}
-									</g>
+									<text
+										{...stylex.props(month.now ? styles.monthNow : styles.monthLabel)}
+										key={month.label}
+										x={52 + index * slot + slot / 2}
+										y="232"
+										textAnchor="middle"
+									>
+										{month.now && slot > 72 ? `${month.label} so far` : month.label}
+									</text>
 								))}
 							</svg>
 						)}
+						<TooltipProvider delay={0}>
+							{months.map((month, index) => {
+								const isOver = month.total > month.budget;
+								const total = naira.format(month.total);
+								const difference = naira.format(Math.abs(month.budget - month.total));
+								let verdict = isOver ? "over budget" : "under budget";
+								if (month.now) verdict = "left to spend";
+								let reasons = biggestChanges(month);
+								if (month.now) reasons = [{ name: "Per day", amount: "₦13,800" }];
+								if (view === "category") {
+									reasons = partOrder.map((part) => ({
+										name: partName[part],
+										amount: naira.format(month.parts[part]),
+										dot: categoryDot[categoryKey[part]],
+									}));
+								}
+								const reasonLabel = view === "total" ? month.reasonLabel : undefined;
+								const spokenReasons = reasons.map((reason) => `${reason.name} ${reason.amount}`).join(", ");
+
+								return (
+									<Tooltip key={month.label}>
+										<div {...stylex.props(styles.monthSlot)} style={{ left: 52 + index * slot, width: slot }}>
+											<TooltipTrigger
+												sx={styles.monthTrigger}
+												aria-label={`${month.long}, ${total}, ${difference} ${verdict}. ${spokenReasons}`}
+											/>
+										</div>
+										<MonthHoverCard
+											month={month.long}
+											total={total}
+											difference={difference}
+											verdict={verdict}
+											isOver={isOver}
+											reasonLabel={reasonLabel}
+											reasons={reasons}
+											side={index < months.length / 2 ? "right" : "left"}
+										/>
+									</Tooltip>
+								);
+							})}
+						</TooltipProvider>
 					</div>
 
 					<div {...stylex.props(styles.keys)}>
 						{view === "total" ? (
 							<>
 								<span {...stylex.props(styles.key)}>
-									<i {...stylex.props(styles.keyDot, categoryDot.blue)} /> Spent
+									<i {...stylex.props(styles.keyDot, styles.keySpent)} /> Spent
 								</span>
 								<span {...stylex.props(styles.key)}>
 									<i {...stylex.props(styles.keyDot, styles.keyOver)} /> Over budget
@@ -547,24 +579,6 @@ function ReportsPage() {
 								</span>
 							))
 						)}
-						<span {...stylex.props(styles.key)}>
-							<i {...stylex.props(styles.keyDash)} /> Budget
-						</span>
-					</div>
-
-					<div {...stylex.props(styles.minis)}>
-						<div>
-							<span {...stylex.props(styles.miniLabel)}>Lowest month</span>
-							<strong {...stylex.props(styles.miniValue)}>₦371,800 · May</strong>
-						</div>
-						<div>
-							<span {...stylex.props(styles.miniLabel)}>Biggest rise</span>
-							<strong {...stylex.props(styles.miniValue)}>₦62,500 · Jun to Jul</strong>
-						</div>
-						<div>
-							<span {...stylex.props(styles.miniLabel)}>Rent share</span>
-							<strong {...stylex.props(styles.miniValue)}>41% of spending</strong>
-						</div>
 					</div>
 				</article>
 
@@ -615,6 +629,7 @@ function ReportsPage() {
 					{[...months].reverse().map((month) => {
 						const difference = month.budget - month.total;
 						const over = difference < 0;
+						const [change] = biggestChanges(month);
 						let status = "under";
 						if (month.now) status = "left";
 						if (over) status = "over";
@@ -622,8 +637,8 @@ function ReportsPage() {
 							<div {...stylex.props(styles.row, styles.line)} key={month.label} role="row">
 								<span {...stylex.props(styles.monthName)}>{month.long}</span>
 								<span {...stylex.props(styles.change)}>
-									<i {...stylex.props(styles.dot, month.change.dot)} />
-									{month.change.text}
+									<i {...stylex.props(styles.dot, change.dot)} />
+									{change.name} {change.amount}
 								</span>
 								<strong {...stylex.props(styles.right, styles.spent)}>{naira.format(month.total)}</strong>
 								<span {...stylex.props(styles.right, styles.budgetCell, styles.wideOnly)}>{naira.format(month.budget)}</span>
