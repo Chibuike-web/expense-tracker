@@ -17,7 +17,6 @@ import {
 	ChevronsUpDown,
 	ChevronUp,
 	Download,
-	ListFilter,
 	MoreHorizontal,
 	Pencil,
 	Plus,
@@ -28,6 +27,7 @@ import {
 	Trash2,
 } from "lucide-react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
+import { CategoryFilter } from "../../../components/category-filter";
 import { DeleteExpenseDialog } from "../../../components/delete-expense-dialog";
 import { EditExpenseRow } from "../../../components/edit-expense-row";
 import { categories } from "../../../categories";
@@ -491,24 +491,7 @@ function Expenses() {
 							onChange={(event) => setQuery(event.target.value)}
 						/>
 					</label>
-					<DropdownMenu>
-						<DropdownMenuTrigger render={<Button variant="secondary" size="sm" type="button" />}>
-							<ListFilter size={16} /> Filter
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" sideOffset={4}>
-							<DropdownMenuItem onClick={() => changeCategory("")}>All categories</DropdownMenuItem>
-							<DropdownMenuSeparator />
-							{categories.map((option) => (
-								<DropdownMenuItem
-									key={option.label}
-									onClick={() => changeCategory(option.label.toLowerCase())}
-								>
-									<span {...stylex.props(styles.dot, option.dot)} />
-									{option.label}
-								</DropdownMenuItem>
-							))}
-						</DropdownMenuContent>
-					</DropdownMenu>
+					<CategoryFilter value={category?.toLowerCase() ?? ""} onChange={changeCategory} />
 				</div>
 			</div>
 
