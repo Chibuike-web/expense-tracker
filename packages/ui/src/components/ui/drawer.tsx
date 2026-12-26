@@ -19,7 +19,7 @@ const styles = stylex.create({
 		transitionDuration: motion.drawerDuration,
 		transitionProperty: "opacity",
 		transitionTimingFunction: motion.drawerEase,
-		zIndex: layer.backdrop,
+		zIndex: layer.modal,
 	},
 	backdropHidden: { opacity: 0 },
 	viewport: {
@@ -52,6 +52,18 @@ const styles = stylex.create({
 		width: "100%",
 		":focus": { outlineStyle: "none" },
 	},
+	popupFullScreen: {
+		backgroundColor: color.surface,
+		borderStartEndRadius: 0,
+		borderStartStartRadius: 0,
+		borderBlockStartWidth: 0,
+		display: "flex",
+		flexDirection: "column",
+		height: "100%",
+		paddingBlockEnd: 0,
+		paddingBlockStart: "env(safe-area-inset-top)",
+	},
+	contentFullScreen: { display: "flex", flex: 1, flexDirection: "column", minHeight: 0 },
 	popupHidden: {
 		opacity: { default: null, "@media (prefers-reduced-motion: reduce)": 0 },
 		transform: {
@@ -88,14 +100,16 @@ export function DrawerTrigger({ sx, ...props }: TriggerProps) {
 }
 
 type PopupProps = Omit<ComponentPropsWithRef<typeof BaseDrawer.Popup>, "className" | "style"> & {
+	fullScreen?: boolean;
 	sx?: stylex.StyleXStyles;
 };
 
-export function DrawerPopup({ children, sx, ...props }: PopupProps) {
+export function DrawerPopup({ children, fullScreen = false, sx, ...props }: PopupProps) {
 	return (
 		<BaseDrawer.VirtualKeyboardProvider>
 			<BaseDrawer.Portal>
 				<BaseDrawer.Backdrop
+					forceRender
 					className={({ transitionStatus }) =>
 						stylex.props(
 							styles.backdrop,
@@ -110,6 +124,7 @@ export function DrawerPopup({ children, sx, ...props }: PopupProps) {
 						className={({ transitionStatus, swiping }) =>
 							stylex.props(
 								styles.popup,
+								fullScreen && styles.popupFullScreen,
 								(transitionStatus === "starting" || transitionStatus === "ending") &&
 									styles.popupHidden,
 								transitionStatus === "ending" && styles.swipeRelease,
@@ -118,10 +133,18 @@ export function DrawerPopup({ children, sx, ...props }: PopupProps) {
 							).className
 						}
 					>
-						<div {...stylex.props(styles.handle)} aria-hidden>
-							<div {...stylex.props(styles.handleBar)} />
-						</div>
-						<BaseDrawer.Content>{children}</BaseDrawer.Content>
+						{!fullScreen && (
+							<div {...stylex.props(styles.handle)} aria-hidden>
+								<div {...stylex.props(styles.handleBar)} />
+							</div>
+						)}
+						{/* A swipe down would close a full screen form and lose what was typed. */}
+						<BaseDrawer.Content
+							data-base-ui-swipe-ignore={fullScreen ? "" : undefined}
+							{...stylex.props(fullScreen && styles.contentFullScreen)}
+						>
+							{children}
+						</BaseDrawer.Content>
 					</BaseDrawer.Popup>
 				</BaseDrawer.Viewport>
 			</BaseDrawer.Portal>
