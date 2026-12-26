@@ -22,7 +22,7 @@ const styles = stylex.create({
 	},
 	backdropHidden: { opacity: 0 },
 	content: {
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderRadius: radius.xxxl,
 		borderStyle: "solid",

@@ -13,7 +13,7 @@ import {
 const styles = stylex.create({
 	positioner: { zIndex: layer.tooltip },
 	content: {
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderRadius: radius.full,
 		borderStyle: "solid",

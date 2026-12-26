@@ -32,7 +32,7 @@ const styles = stylex.create({
 		zIndex: layer.modal,
 	},
 	popup: {
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderStartEndRadius: radius.xxxl,
 		borderStartStartRadius: radius.xxxl,

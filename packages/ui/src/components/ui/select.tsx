@@ -16,7 +16,7 @@ import {
 const styles = stylex.create({
 	trigger: {
 		alignItems: "center",
-		backgroundColor: color.surface,
+		backgroundColor: color.button,
 		borderColor: { default: color.lineInput, ":hover": color.lineStrong },
 		borderRadius: radius.full,
 		borderStyle: "solid",
@@ -59,7 +59,7 @@ const styles = stylex.create({
 	chevronOpen: { transform: "rotate(180deg)" },
 	positioner: { zIndex: layer.popup },
 	content: {
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderRadius: radius.xxl,
 		borderStyle: "solid",

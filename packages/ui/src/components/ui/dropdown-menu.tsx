@@ -32,7 +32,7 @@ const styles = stylex.create({
 	},
 	positioner: { zIndex: layer.popup },
 	content: {
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderRadius: radius.xxl,
 		borderStyle: "solid",

@@ -58,8 +58,8 @@ const styles = stylex.create({
 
 	secondary: {
 		backgroundColor: {
-			default: color.surface,
-			":hover": color.surfaceHover,
+			default: color.button,
+			":hover": color.buttonHover,
 		},
 		borderColor: { default: color.line, ":hover": color.lineStrong },
 		borderStyle: "solid",
@@ -69,8 +69,8 @@ const styles = stylex.create({
 
 	danger: {
 		backgroundColor: {
-			default: color.negative,
-			":hover": color.negativeHover,
+			default: color.negativeFill,
+			":hover": color.negativeFillHover,
 		},
 		color: color.onAccent,
 	},
@@ -92,7 +92,7 @@ const styles = stylex.create({
 	link: {
 		backgroundColor: "transparent",
 		borderColor: "transparent",
-		color: { default: color.accent, ":hover": color.accentHover },
+		color: { default: color.accentText, ":hover": color.accentTextHover },
 		minHeight: "auto",
 		paddingBlock: 0,
 		paddingInline: 0,

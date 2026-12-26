@@ -6,7 +6,7 @@ import { color, layer, motion, radius, shadow } from "../../../../../apps/web/sr
 const styles = stylex.create({
 	positioner: { zIndex: layer.popup },
 	content: {
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderRadius: radius.xxxl,
 		borderStyle: "solid",
