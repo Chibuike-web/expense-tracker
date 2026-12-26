@@ -178,12 +178,11 @@ const styles = stylex.create({
 		columnGap: space.sm,
 		display: "grid",
 		fontVariantNumeric: "tabular-nums",
-		gridTemplateColumns: "20px 1fr auto 56px",
+		gridTemplateColumns: "1fr auto 56px",
 		height: 40,
 		position: "relative",
 	},
 	rankBar: { borderRadius: 2, bottom: 0, height: 4, left: 0, position: "absolute" },
-	rankNumber: { color: color.inkFaint },
 	rankLabel: { alignItems: "center", display: "inline-flex", gap: space.xs },
 	rankAmount: { color: color.ink, fontWeight: font.weightSemibold },
 	rankDelta: { fontSize: font.sizeSm, textAlign: "right" },
@@ -578,10 +577,9 @@ function ReportsPage() {
 						<h2 {...stylex.props(styles.cardTitle)}>Top categories</h2>
 						<p {...stylex.props(styles.cardSubtitle)}>Compared with Sep – Feb</p>
 						<div {...stylex.props(styles.ranks)}>
-							{topCategories.map((item, index) => (
+							{topCategories.map((item) => (
 								<div {...stylex.props(styles.rank)} key={item.label}>
 									<span {...stylex.props(styles.rankBar, item.dot)} style={{ width: `${item.share}%` }} />
-									<span {...stylex.props(styles.rankNumber)}>{index + 1}</span>
 									<span {...stylex.props(styles.rankLabel)}>
 										<i {...stylex.props(styles.keyDot, item.dot)} />
 										{item.label}
