@@ -6,10 +6,9 @@ import { color, font, radius, shadow, size, space } from "../tokens.stylex";
 const styles = stylex.create({
 	field: { alignItems: "flex-start", display: "flex", flexDirection: "column", gap: space.xs },
 	label: { color: color.inkSoft, fontSize: font.sizeBase },
-	hint: { color: color.inkFaint, fontSize: font.sizeSm },
 	tabs: {
 		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.md,
+		borderRadius: radius.full,
 		display: "flex",
 		gap: space.xxxs,
 		padding: space.xxxs,
@@ -17,7 +16,7 @@ const styles = stylex.create({
 	tab: {
 		alignItems: "center",
 		backgroundColor: "transparent",
-		borderRadius: radius.sm,
+		borderRadius: radius.full,
 		borderWidth: 0,
 		color: color.inkSoft,
 		cursor: "pointer",
@@ -26,7 +25,7 @@ const styles = stylex.create({
 		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
 		gap: space.xxs,
-		height: size.controlSm,
+		height: size.controlMd,
 		paddingInline: space.sm,
 	},
 	tabActive: { backgroundColor: color.surfaceSelected, boxShadow: shadow.tab, color: color.ink },
@@ -68,7 +67,6 @@ export function ThemeTabs() {
 					</button>
 				))}
 			</div>
-			<span {...stylex.props(styles.hint)}>Changes right away, on this device only.</span>
 		</div>
 	);
 }
