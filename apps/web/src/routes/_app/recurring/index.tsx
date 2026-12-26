@@ -9,11 +9,6 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
 } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
@@ -26,7 +21,6 @@ import {
 	CirclePause,
 	CirclePlay,
 	CircleStop,
-	MoreHorizontal,
 	Pencil,
 	Plus,
 	Repeat,
@@ -42,6 +36,7 @@ import { EditableDate } from "../../../components/editable-date";
 import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
 import { FilterPill } from "../../../components/filter-pill";
+import { type RowAction, RowActions } from "../../../components/row-actions";
 import { useMediaQuery } from "../../../hooks/use-media-query";
 import { useRowSelection } from "../../../hooks/use-row-selection";
 import { page, tag } from "../../../ui-styles";
@@ -281,7 +276,6 @@ const styles = stylex.create({
 	dialog: { width: 420 },
 	dialogBody: { padding: space.md },
 	dialogText: { color: color.inkSoft, lineHeight: font.leadingNormal },
-	menuIcon: { color: color.inkSoft, display: "inline-flex" },
 });
 
 type Recurring = {
@@ -362,6 +356,46 @@ function RecurringPage() {
 		startFilter(() => {
 			navigate({ search: { category: value || undefined } });
 		});
+	}
+
+	function rowActions(item: Recurring) {
+		const actions: RowAction[] = [];
+		if (descriptionHidden) {
+			actions.push({
+				label: "Edit description",
+				icon: <Pencil size={16} />,
+				onClick: () => {
+					setDescribing(item);
+					setDescriptionOpen(true);
+				},
+			});
+		}
+		if (item.paused) {
+			actions.push({
+				label: "Resume",
+				icon: <CirclePlay size={16} />,
+				onClick: () => updateItem(item.id, { paused: false }),
+			});
+		} else {
+			actions.push({
+				label: "Pause",
+				icon: <CirclePause size={16} />,
+				onClick: () => {
+					setConfirm({ kind: "pause", item });
+					setConfirmOpen(true);
+				},
+			});
+		}
+		actions.push({
+			label: "Stop",
+			icon: <CircleStop size={16} />,
+			destructive: true,
+			onClick: () => {
+				setConfirm({ kind: "stop", item });
+				setConfirmOpen(true);
+			},
+		});
+		return actions;
 	}
 
 	function updateItem(id: number, changes: Partial<Recurring>) {
@@ -562,60 +596,7 @@ function RecurringPage() {
 											inputMode="decimal"
 											sx={styles.amount}
 										/>
-										<DropdownMenu>
-											<DropdownMenuTrigger
-												render={<Button variant="ghost" size="iconSm" type="button" />}
-												aria-label={`Actions for ${item.name}`}
-											>
-												<MoreHorizontal size={16} />
-											</DropdownMenuTrigger>
-											<DropdownMenuContent align="end" sideOffset={4}>
-												{descriptionHidden && (
-													<DropdownMenuItem
-														onClick={() => {
-															setDescribing(item);
-															setDescriptionOpen(true);
-														}}
-													>
-														<span {...stylex.props(styles.menuIcon)}>
-															<Pencil size={16} />
-														</span>
-														Edit description
-													</DropdownMenuItem>
-												)}
-												{item.paused ? (
-													<DropdownMenuItem onClick={() => updateItem(item.id, { paused: false })}>
-														<span {...stylex.props(styles.menuIcon)}>
-															<CirclePlay size={16} />
-														</span>
-														Resume
-													</DropdownMenuItem>
-												) : (
-													<DropdownMenuItem
-														onClick={() => {
-															setConfirm({ kind: "pause", item });
-															setConfirmOpen(true);
-														}}
-													>
-														<span {...stylex.props(styles.menuIcon)}>
-															<CirclePause size={16} />
-														</span>
-														Pause
-													</DropdownMenuItem>
-												)}
-												<DropdownMenuSeparator />
-												<DropdownMenuItem
-													variant="destructive"
-													onClick={() => {
-														setConfirm({ kind: "stop", item });
-														setConfirmOpen(true);
-													}}
-												>
-													<CircleStop size={16} />
-													Stop
-												</DropdownMenuItem>
-											</DropdownMenuContent>
-										</DropdownMenu>
+										<RowActions name={item.name} actions={rowActions(item)} />
 									</div>
 								))}
 							</div>

@@ -1,11 +1,6 @@
 import {
 	Button,
 	Checkbox,
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
 } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
@@ -17,7 +12,6 @@ import {
 	ChevronsUpDown,
 	ChevronUp,
 	Download,
-	MoreHorizontal,
 	Pencil,
 	Plus,
 	Receipt,
@@ -35,6 +29,7 @@ import { EditableDate } from "../../../components/editable-date";
 import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
 import { FilterPill } from "../../../components/filter-pill";
+import { type RowAction, RowActions } from "../../../components/row-actions";
 import { useMediaQuery } from "../../../hooks/use-media-query";
 import { useRowSelection } from "../../../hooks/use-row-selection";
 import { page } from "../../../ui-styles";
@@ -392,6 +387,30 @@ function Expenses() {
 	const ariaSort = sort.direction === "asc" ? "ascending" : "descending";
 	const SortArrow = sort.direction === "asc" ? ChevronUp : ChevronDown;
 
+	function rowActions(expense: Expense) {
+		const actions: RowAction[] = [];
+		if (descriptionHidden) {
+			actions.push({
+				label: "Edit description",
+				icon: <Pencil size={16} />,
+				onClick: () => {
+					setDescribing(expense);
+					setDescriptionOpen(true);
+				},
+			});
+		}
+		actions.push({
+			label: "Delete",
+			icon: <Trash2 size={16} />,
+			destructive: true,
+			onClick: () => {
+				setDeleting(expense);
+				setDeleteDialogOpen(true);
+			},
+		});
+		return actions;
+	}
+
 	function toggleSort(key: SortKey) {
 		startFilter(() =>
 			setSort((previous) =>
@@ -577,40 +596,7 @@ function Expenses() {
 										inputMode="decimal"
 										sx={styles.amount}
 									/>
-									<DropdownMenu>
-										<DropdownMenuTrigger
-											render={<Button variant="ghost" size="iconSm" type="button" />}
-											aria-label={`Actions for ${expense.name}`}
-										>
-											<MoreHorizontal size={16} />
-										</DropdownMenuTrigger>
-										<DropdownMenuContent align="end" sideOffset={4}>
-											{descriptionHidden && (
-												<>
-													<DropdownMenuItem
-														onClick={() => {
-															setDescribing(expense);
-															setDescriptionOpen(true);
-														}}
-													>
-														<Pencil size={16} />
-														Edit description
-													</DropdownMenuItem>
-													<DropdownMenuSeparator />
-												</>
-											)}
-											<DropdownMenuItem
-												variant="destructive"
-												onClick={() => {
-													setDeleting(expense);
-													setDeleteDialogOpen(true);
-												}}
-											>
-												<Trash2 size={16} />
-												Delete
-											</DropdownMenuItem>
-										</DropdownMenuContent>
-									</DropdownMenu>
+									<RowActions name={expense.name} actions={rowActions(expense)} />
 								</div>
 							</div>
 						))}
