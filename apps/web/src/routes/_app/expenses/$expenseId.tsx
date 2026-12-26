@@ -7,14 +7,20 @@ import { color, font, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
-		display: "flex",
 		alignItems: "center",
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: { default: 1, "@media (max-width: 720px)": 0 },
+		boxSizing: "content-box",
 		columnGap: space.xl,
+		display: "flex",
 		flexWrap: "wrap",
-		rowGap: space.md,
 		justifyContent: "space-between",
-		marginBottom: space.lg,
 		minHeight: size.controlLg,
+		paddingBlockEnd: { default: space.xs, "@media (max-width: 720px)": 0 },
+		paddingBlockStart: { default: space.xs, "@media (max-width: 720px)": space.lg },
+		paddingInline: { default: space.xl, "@media (max-width: 720px)": space.md },
+		rowGap: space.md,
 	},
 	title: {
 		color: color.ink,
@@ -118,101 +124,96 @@ function ExpenseDetails() {
 	const { expenseId } = Route.useParams();
 
 	return (
-		<div {...stylex.props(page.root)}>
+		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Northside Fuel</h1>
 				<Link {...stylex.props(btn.quietLink)} search={{ page: 1 }} to="/expenses">
 					<ArrowLeft size={15} /> Back to expenses
 				</Link>
 			</header>
+			<div {...stylex.props(page.root)}>
+				<section {...stylex.props(styles.layout)}>
+					<article {...stylex.props(panel.base, styles.hero)}>
+						<span {...stylex.props(avatar.base, avatar.amber, styles.heroMark)}>
+							<Fuel size={28} />
+						</span>
+						<span {...stylex.props(tag.base, tag.pill, tag.positive)}>
+							<CircleCheck size={13} /> Cleared
+						</span>
+						<strong {...stylex.props(styles.heroAmount)}>₦24,000</strong>
+						<span {...stylex.props(styles.heroDate)}>August 14, 2026 · 5:18 PM</span>
+						<div {...stylex.props(styles.heroActions)}>
+							<Button variant="tertiary" size="sm" type="button">
+								<Pencil size={14} /> Edit
+							</Button>
+							<Button variant="tertiary" size="sm" type="button">
+								<Trash2 size={14} /> Delete
+							</Button>
+							<Button variant="tertiary" size="icon" aria-label="More options" type="button">
+								<MoreHorizontal size={16} />
+							</Button>
+						</div>
+					</article>
 
-			<section {...stylex.props(styles.layout)}>
-				<article {...stylex.props(panel.base, styles.hero)}>
-					<span {...stylex.props(avatar.base, avatar.amber, styles.heroMark)}>
-						<Fuel size={28} />
-					</span>
-					<span {...stylex.props(tag.base, tag.pill, tag.positive)}>
-						<CircleCheck size={13} /> Cleared
-					</span>
-					<strong {...stylex.props(styles.heroAmount)}>₦24,000</strong>
-					<span {...stylex.props(styles.heroDate)}>August 14, 2026 · 5:18 PM</span>
-					<div {...stylex.props(styles.heroActions)}>
-						<Button variant="secondary" size="sm" type="button">
-							<Pencil size={14} /> Edit
-						</Button>
-						<Button variant="secondary" size="sm" type="button">
-							<Trash2 size={14} /> Delete
-						</Button>
-						<Button variant="secondary" size="icon" aria-label="More options" type="button">
-							<MoreHorizontal size={16} />
-						</Button>
-					</div>
-				</article>
-
-				<div>
-					<article {...stylex.props(panel.base, panel.padded)}>
-						<div {...stylex.props(panel.heading)}>
-							<div>
-								<span {...stylex.props(panel.kicker)}>Details</span>
+					<div>
+						<article {...stylex.props(panel.base, panel.padded)}>
+							<div {...stylex.props(panel.heading)}>
 								<h2 {...stylex.props(panel.title)}>About this entry</h2>
 							</div>
-						</div>
-						<dl {...stylex.props(styles.list)}>
-							<div {...stylex.props(styles.row)}>
-								<dt {...stylex.props(styles.label)}>Description</dt>
-								<dd {...stylex.props(styles.value)}>Fuel top-up</dd>
-							</div>
-							<div {...stylex.props(styles.row)}>
-								<dt {...stylex.props(styles.label)}>Category</dt>
-								<dd {...stylex.props(styles.value)}>
-									<span {...stylex.props(tag.base, tag.amber)}>Transport</span>
-								</dd>
-							</div>
-							<div {...stylex.props(styles.row)}>
-								<dt {...stylex.props(styles.label)}>Payment method</dt>
-								<dd {...stylex.props(styles.value)}>
-									<CreditCard size={15} /> Personal debit card
-								</dd>
-							</div>
-							<div {...stylex.props(styles.row)}>
-								<dt {...stylex.props(styles.label)}>Added by</dt>
-								<dd {...stylex.props(styles.value)}>
-									<span {...stylex.props(avatar.base, avatar.slate)}>CM</span> Chibuike
-								</dd>
-							</div>
-							<div {...stylex.props(styles.row)}>
-								<dt {...stylex.props(styles.label)}>Reference</dt>
-								<dd {...stylex.props(styles.reference)}>EXP-{expenseId.padStart(4, "0")}</dd>
-							</div>
-						</dl>
-					</article>
+							<dl {...stylex.props(styles.list)}>
+								<div {...stylex.props(styles.row)}>
+									<dt {...stylex.props(styles.label)}>Description</dt>
+									<dd {...stylex.props(styles.value)}>Fuel top-up</dd>
+								</div>
+								<div {...stylex.props(styles.row)}>
+									<dt {...stylex.props(styles.label)}>Category</dt>
+									<dd {...stylex.props(styles.value)}>
+										<span {...stylex.props(tag.base, tag.amber)}>Transport</span>
+									</dd>
+								</div>
+								<div {...stylex.props(styles.row)}>
+									<dt {...stylex.props(styles.label)}>Payment method</dt>
+									<dd {...stylex.props(styles.value)}>
+										<CreditCard size={15} /> Personal debit card
+									</dd>
+								</div>
+								<div {...stylex.props(styles.row)}>
+									<dt {...stylex.props(styles.label)}>Added by</dt>
+									<dd {...stylex.props(styles.value)}>
+										<span {...stylex.props(avatar.base, avatar.slate)}>CM</span> Chibuike
+									</dd>
+								</div>
+								<div {...stylex.props(styles.row)}>
+									<dt {...stylex.props(styles.label)}>Reference</dt>
+									<dd {...stylex.props(styles.reference)}>EXP-{expenseId.padStart(4, "0")}</dd>
+								</div>
+							</dl>
+						</article>
 
-					<article {...stylex.props(panel.base, panel.padded)} style={{ marginTop: 16 }}>
-						<div {...stylex.props(panel.heading)}>
-							<div>
-								<span {...stylex.props(panel.kicker)}>History</span>
+						<article {...stylex.props(panel.base, panel.padded)} style={{ marginTop: 16 }}>
+							<div {...stylex.props(panel.heading)}>
 								<h2 {...stylex.props(panel.title)}>Activity</h2>
 							</div>
-						</div>
-						<div {...stylex.props(styles.timeline)}>
-							<div {...stylex.props(styles.timelineRow)}>
-								<span {...stylex.props(styles.timelineDot)} />
-								<span>
-									<strong {...stylex.props(styles.timelineText)}>Expense recorded</strong>
-									<small {...stylex.props(styles.timelineMeta)}>Aug 14, 2026 · 5:18 PM</small>
-								</span>
+							<div {...stylex.props(styles.timeline)}>
+								<div {...stylex.props(styles.timelineRow)}>
+									<span {...stylex.props(styles.timelineDot)} />
+									<span>
+										<strong {...stylex.props(styles.timelineText)}>Expense recorded</strong>
+										<small {...stylex.props(styles.timelineMeta)}>Aug 14, 2026 · 5:18 PM</small>
+									</span>
+								</div>
+								<div {...stylex.props(styles.timelineRow)}>
+									<span {...stylex.props(styles.timelineDot, styles.timelineDotMuted)} />
+									<span>
+										<strong {...stylex.props(styles.timelineText)}>Categorized as Transport</strong>
+										<small {...stylex.props(styles.timelineMeta)}>Aug 14, 2026 · 5:19 PM</small>
+									</span>
+								</div>
 							</div>
-							<div {...stylex.props(styles.timelineRow)}>
-								<span {...stylex.props(styles.timelineDot, styles.timelineDotMuted)} />
-								<span>
-									<strong {...stylex.props(styles.timelineText)}>Categorized as Transport</strong>
-									<small {...stylex.props(styles.timelineMeta)}>Aug 14, 2026 · 5:19 PM</small>
-								</span>
-							</div>
-						</div>
-					</article>
-				</div>
-			</section>
-		</div>
+						</article>
+					</div>
+				</section>
+			</div>
+		</>
 	);
 }

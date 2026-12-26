@@ -1,4 +1,4 @@
-import { Button } from "@expensetracker/ui";
+import { Button, ToastProvider } from "@expensetracker/ui";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { MoreVertical, Search, Wallet } from "lucide-react";
@@ -22,24 +22,7 @@ const styles = stylex.create({
 		minWidth: 0,
 		overflowY: { default: "auto", "@media (max-width: 720px)": "visible" },
 	},
-	main: {
-		containerType: "inline-size",
-		flex: 1,
-		marginInline: "auto",
-		paddingBlock: { default: space.xl, "@media (max-width: 720px)": space.lg },
-		paddingBlockStart: { default: space.md, "@media (max-width: 720px)": null },
-		paddingBlockEnd: {
-			default: null,
-			"@media (max-width: 720px)": `calc(${size.controlXxl} + ${space.xxxl} + env(safe-area-inset-bottom))`,
-		},
-		paddingInline: {
-			default: `clamp(${space.xl}, 3.5vw, ${space.xxxl})`,
-			"@media (max-width: 1020px)": space.xl,
-			"@media (max-width: 720px)": space.md,
-		},
-		maxWidth: 1200,
-		width: "100%",
-	},
+	main: { containerType: "inline-size", flex: 1 },
 	mobileTopbar: {
 		alignItems: "center",
 		backgroundColor: color.surface,
@@ -128,7 +111,9 @@ function AppLayout() {
 					</div>
 				</header>
 				<main {...stylex.props(styles.main)}>
-					<Outlet />
+					<ToastProvider>
+						<Outlet />
+					</ToastProvider>
 				</main>
 			</div>
 			<BottomNav />

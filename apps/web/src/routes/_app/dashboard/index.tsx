@@ -14,12 +14,18 @@ import { color, font, motion, radius, shadow, size, space } from "../../../token
 const styles = stylex.create({
 	header: {
 		alignItems: "center",
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: { default: 1, "@media (max-width: 720px)": 0 },
+		boxSizing: "content-box",
 		columnGap: space.xl,
 		display: "flex",
 		flexWrap: "wrap",
 		justifyContent: "space-between",
-		marginBottom: space.lg,
 		minHeight: size.controlLg,
+		paddingBlockEnd: { default: space.xs, "@media (max-width: 720px)": 0 },
+		paddingBlockStart: { default: space.xs, "@media (max-width: 720px)": space.lg },
+		paddingInline: { default: space.xl, "@media (max-width: 720px)": space.md },
 		rowGap: space.xs,
 	},
 	title: {
@@ -60,27 +66,26 @@ const styles = stylex.create({
 		paddingInline: space.lg,
 	},
 	tileLabel: {
+		alignItems: "center",
 		color: color.inkSoft,
+		display: "flex",
 		fontSize: font.sizeSm,
+		justifyContent: "space-between",
 		lineHeight: font.leadingTight,
 		marginBottom: space.xs,
 	},
 	tileValue: {
+		alignItems: "baseline",
 		color: color.ink,
+		columnGap: space.xs,
+		display: "flex",
+		flexWrap: "wrap",
 		fontSize: font.sizeXl,
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
 	},
-	tileFoot: {
-		alignItems: "center",
-		color: color.inkSoft,
-		display: "flex",
-		fontSize: font.sizeSm,
-		gap: space.sm,
-		justifyContent: "space-between",
-		marginTop: space.xs,
-	},
+	tileNote: { color: color.inkSoft, fontSize: font.sizeSm, fontWeight: font.weightRegular },
 	tilePositive: { color: color.positive },
 	columns: {
 		display: "grid",
@@ -110,24 +115,24 @@ const styles = stylex.create({
 		fontSize: font.sizeBase,
 		fontWeight: font.weightSemibold,
 	},
-	categoryTitle: { lineHeight: size.controlMd },
+	categoryTitle: { lineHeight: size.controlLg },
 	tabs: {
 		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.md,
+		borderRadius: radius.full,
 		display: "flex",
 		gap: space.xxxs,
 		padding: space.xxxs,
 	},
 	tab: {
 		backgroundColor: "transparent",
-		borderRadius: radius.sm,
+		borderRadius: radius.full,
 		borderWidth: 0,
 		color: color.inkSoft,
 		cursor: "pointer",
 		fontFamily: "inherit",
 		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
-		height: size.controlSm,
+		height: size.controlMd,
 		paddingInline: space.sm,
 	},
 	tabActive: {
@@ -160,7 +165,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		display: "grid",
 		gap: space.xs,
-		gridTemplateColumns: "10px 1fr auto 40px",
+		gridTemplateColumns: "10px 1fr auto",
 	},
 	legendDot: { borderRadius: radius.full, height: 8, width: 8 },
 	legendLabel: { color: color.inkSoft },
@@ -168,12 +173,6 @@ const styles = stylex.create({
 		color: color.ink,
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightSemibold,
-		textAlign: "right",
-	},
-	legendPercent: {
-		color: color.inkSoft,
-		fontSize: font.sizeSm,
-		fontVariantNumeric: "tabular-nums",
 		textAlign: "right",
 	},
 	recent: { marginTop: space.xl },
@@ -229,7 +228,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		columnGap: space.xl,
 		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr) 100px 130px 120px",
+		gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr) 100px 130px 120px",
 		paddingInline: space.lg,
 	},
 	head: {
@@ -251,12 +250,9 @@ const styles = stylex.create({
 		minHeight: 52,
 		transition: `background-color ${motion.fast}`,
 	},
-	expense: { alignItems: "baseline", display: "flex", gap: space.sm, minWidth: 0 },
 	name: {
 		color: color.ink,
-		flexShrink: 0,
 		fontWeight: font.weightMedium,
-		maxWidth: "100%",
 		overflow: "hidden",
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
@@ -290,11 +286,11 @@ const dailySpend = [23, 4.8, 29, 7.7, 20, 25, 16.8, 8, 8.5, 15, 13.5, 185.5, 9.2
 const weeklySpend = [126.3, 263.7, 38.5];
 
 const categorySpend = [
-	{ label: "Housing", amount: 180000, percent: 42, dot: categoryDot.purple },
-	{ label: "Food", amount: 96000, percent: 22, dot: categoryDot.green },
-	{ label: "Transport", amount: 65000, percent: 15, dot: categoryDot.amber },
-	{ label: "Utilities", amount: 47500, percent: 11, dot: categoryDot.blue },
-	{ label: "Lifestyle", amount: 40000, percent: 9, dot: categoryDot.pink },
+	{ label: "Housing", amount: 180000, dot: categoryDot.purple },
+	{ label: "Food", amount: 96000, dot: categoryDot.green },
+	{ label: "Transport", amount: 65000, dot: categoryDot.amber },
+	{ label: "Utilities", amount: 47500, dot: categoryDot.blue },
+	{ label: "Lifestyle", amount: 40000, dot: categoryDot.pink },
 ];
 
 const recent = [
@@ -331,7 +327,7 @@ function Dashboard() {
 	const secondWeek = view === "daily" ? 7 : 1;
 
 	return (
-		<div {...stylex.props(page.root)}>
+		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Overview</h1>
 				<div {...stylex.props(styles.actions)}>
@@ -348,200 +344,198 @@ function Dashboard() {
 					<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
 				</div>
 			</header>
-
-			<section {...stylex.props(styles.strip)} aria-label="Key figures">
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Spent</span>
-					<strong {...stylex.props(styles.tileValue)}>₦428,500</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						<span {...stylex.props(styles.tilePositive)}>↘ 8.4% vs. July</span>
-						<Receipt size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Remaining</span>
-					<strong {...stylex.props(styles.tileValue)}>₦221,500</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						34% of budget
-						<PiggyBank size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Daily average</span>
-					<strong {...stylex.props(styles.tileValue)}>₦28,567</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						Across 15 days
-						<Activity size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Safe to spend</span>
-					<strong {...stylex.props(styles.tileValue)}>₦13,844</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						A day until 31st Aug
-						<Gauge size={15} />
-					</span>
-				</div>
-			</section>
-
-			<section {...stylex.props(styles.columns)}>
-				<article {...stylex.props(styles.card)} aria-labelledby="spending-title">
-					<div {...stylex.props(styles.cardHeader)}>
-						<h2 {...stylex.props(styles.cardTitle)} id="spending-title">
-							Spending
-						</h2>
-						<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Chart interval">
-							<button
-								{...stylex.props(styles.tab, view === "daily" && styles.tabActive)}
-								role="tab"
-								aria-selected={view === "daily"}
-								type="button"
-								onClick={() => startView(() => setView("daily"))}
-							>
-								Daily
-							</button>
-							<button
-								{...stylex.props(styles.tab, view === "weekly" && styles.tabActive)}
-								role="tab"
-								aria-selected={view === "weekly"}
-								type="button"
-								onClick={() => startView(() => setView("weekly"))}
-							>
-								Weekly
-							</button>
-						</div>
+			<div {...stylex.props(page.root)}>
+				<section {...stylex.props(styles.strip)} aria-label="Key figures">
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Spent
+							<Receipt size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>
+							₦428,500
+							<span {...stylex.props(styles.tileNote, styles.tilePositive)}>↘ 8.4% vs. July</span>
+						</strong>
 					</div>
-
-					<div {...stylex.props(styles.chartFrame)} ref={chartRef}>
-						{chart.width > 0 && (
-							<svg
-								{...stylex.props(styles.chart, isPending && styles.pending)}
-								role="img"
-								aria-label={view === "daily" ? "Spending per day this month" : "Spending per week this month"}
-							>
-								<defs>
-									<pattern id="spend-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-										<line {...stylex.props(styles.chartHatch)} x1="0" y1="0" x2="0" y2="5" />
-									</pattern>
-								</defs>
-								<line {...stylex.props(styles.chartGrid)} x1="48" x2={chart.width} y1="20" y2="20" />
-								<line {...stylex.props(styles.chartGrid)} x1="48" x2={chart.width} y1="88" y2="88" />
-								<line {...stylex.props(styles.chartBaseline)} x1="48" x2={chart.width} y1="156" y2="156" />
-								<text {...stylex.props(styles.chartLabel)} x="0" y="25">
-									₦{axisTop}k
-								</text>
-								<text {...stylex.props(styles.chartLabel)} x="0" y="93">
-									₦{axisTop / 2}k
-								</text>
-								{values.map((value, index) => {
-									const clipped = value > axisTop;
-									const height = clipped ? 148 : (value / axisTop) * 136;
-									const x = 48 + index * slot + (slot - barWidth) / 2;
-									const y = 156 - height;
-									return (
-										<g key={index}>
-											<rect {...stylex.props(styles.chartBar)} x={x} y={y} width={barWidth} height={height} rx="5" />
-											{index === values.length - 1 && (
-												<rect fill="url(#spend-hatch)" x={x} y={y} width={barWidth} height={height} rx="5" />
-											)}
-											{clipped && (
-												<>
-													<path
-														{...stylex.props(styles.chartBreak)}
-														d={`M${x - 4} ${y + 30} L${x + barWidth + 4} ${y + 20} L${x + barWidth + 4} ${y + 26} L${x - 4} ${y + 36} Z`}
-													/>
-													<text {...stylex.props(styles.chartPeak)} x={x + barWidth / 2} y={y - 7} textAnchor="middle">
-														{naira.format(value * 1000)}
-													</text>
-												</>
-											)}
-										</g>
-									);
-								})}
-								<text {...stylex.props(styles.chartLabel)} x={48 + slot / 2} y="176" textAnchor="middle">
-									Aug 1
-								</text>
-								<text {...stylex.props(styles.chartLabel)} x={48 + (secondWeek + 0.5) * slot} y="176" textAnchor="middle">
-									Aug 8
-								</text>
-								<text {...stylex.props(styles.chartToday)} x={todayX} y="176" textAnchor="middle">
-									Today
-								</text>
-							</svg>
-						)}
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Remaining
+							<PiggyBank size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>₦221,500</strong>
 					</div>
-				</article>
-
-				<article {...stylex.props(styles.card, styles.categoryCard)}>
-					<h2 {...stylex.props(styles.cardTitle, styles.categoryTitle)}>By category</h2>
-					<div {...stylex.props(styles.split)} aria-hidden="true">
-						{categorySpend.map((item) => (
-							<i
-								{...stylex.props(styles.splitPart, item.dot)}
-								key={item.label}
-								style={{ flex: item.amount }}
-							/>
-						))}
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Daily average
+							<Activity size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>₦28,567</strong>
 					</div>
-					<div {...stylex.props(styles.legend)}>
-						{categorySpend.map((item) => (
-							<div {...stylex.props(styles.legendRow)} key={item.label}>
-								<span {...stylex.props(styles.legendDot, item.dot)} />
-								<span {...stylex.props(styles.legendLabel)}>{item.label}</span>
-								<strong {...stylex.props(styles.legendAmount)}>{naira.format(item.amount)}</strong>
-								<span {...stylex.props(styles.legendPercent)}>{item.percent}%</span>
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Safe to spend a day
+							<Gauge size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>₦13,844</strong>
+					</div>
+				</section>
+
+				<section {...stylex.props(styles.columns)}>
+					<article {...stylex.props(styles.card)} aria-labelledby="spending-title">
+						<div {...stylex.props(styles.cardHeader)}>
+							<h2 {...stylex.props(styles.cardTitle)} id="spending-title">
+								Spending
+							</h2>
+							<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Chart interval">
+								<button
+									{...stylex.props(styles.tab, view === "daily" && styles.tabActive)}
+									role="tab"
+									aria-selected={view === "daily"}
+									type="button"
+									onClick={() => startView(() => setView("daily"))}
+								>
+									Daily
+								</button>
+								<button
+									{...stylex.props(styles.tab, view === "weekly" && styles.tabActive)}
+									role="tab"
+									aria-selected={view === "weekly"}
+									type="button"
+									onClick={() => startView(() => setView("weekly"))}
+								>
+									Weekly
+								</button>
 							</div>
-						))}
-					</div>
-				</article>
-			</section>
-
-			<section {...stylex.props(styles.recent)}>
-				<div {...stylex.props(styles.recentHeader)}>
-					<h2 {...stylex.props(styles.cardTitle)}>Recent expenses</h2>
-					<Link {...stylex.props(styles.viewAll)} search={{ page: 1 }} to="/expenses">
-						View all
-					</Link>
-				</div>
-				<div {...stylex.props(styles.ledger)} role="table" aria-label="Recent expenses">
-					<div {...stylex.props(styles.ledgerInner)}>
-						<div {...stylex.props(styles.row, styles.head)} role="row">
-							<span>Expense</span>
-							<span>Date</span>
-							<span>Category</span>
-							<span {...stylex.props(styles.headAmount)}>Amount</span>
 						</div>
-						{recent.map((item) => (
-							<div {...stylex.props(styles.row, styles.line)} key={item.name} role="row">
-								<span {...stylex.props(styles.expense)}>
+
+						<div {...stylex.props(styles.chartFrame)} ref={chartRef}>
+							{chart.width > 0 && (
+								<svg
+									{...stylex.props(styles.chart, isPending && styles.pending)}
+									role="img"
+									aria-label={view === "daily" ? "Spending per day this month" : "Spending per week this month"}
+								>
+									<defs>
+										<pattern id="spend-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+											<line {...stylex.props(styles.chartHatch)} x1="0" y1="0" x2="0" y2="5" />
+										</pattern>
+									</defs>
+									<line {...stylex.props(styles.chartGrid)} x1="48" x2={chart.width} y1="20" y2="20" />
+									<line {...stylex.props(styles.chartGrid)} x1="48" x2={chart.width} y1="88" y2="88" />
+									<line {...stylex.props(styles.chartBaseline)} x1="48" x2={chart.width} y1="156" y2="156" />
+									<text {...stylex.props(styles.chartLabel)} x="0" y="25">
+										₦{axisTop}k
+									</text>
+									<text {...stylex.props(styles.chartLabel)} x="0" y="93">
+										₦{axisTop / 2}k
+									</text>
+									{values.map((value, index) => {
+										const clipped = value > axisTop;
+										const height = clipped ? 148 : (value / axisTop) * 136;
+										const x = 48 + index * slot + (slot - barWidth) / 2;
+										const y = 156 - height;
+										return (
+											<g key={index}>
+												<rect {...stylex.props(styles.chartBar)} x={x} y={y} width={barWidth} height={height} rx="5" />
+												{index === values.length - 1 && (
+													<rect fill="url(#spend-hatch)" x={x} y={y} width={barWidth} height={height} rx="5" />
+												)}
+												{clipped && (
+													<>
+														<path
+															{...stylex.props(styles.chartBreak)}
+															d={`M${x - 4} ${y + 30} L${x + barWidth + 4} ${y + 20} L${x + barWidth + 4} ${y + 26} L${x - 4} ${y + 36} Z`}
+														/>
+														<text {...stylex.props(styles.chartPeak)} x={x + barWidth / 2} y={y - 7} textAnchor="middle">
+															{naira.format(value * 1000)}
+														</text>
+													</>
+												)}
+											</g>
+										);
+									})}
+									<text {...stylex.props(styles.chartLabel)} x={48 + slot / 2} y="176" textAnchor="middle">
+										Aug 1
+									</text>
+									<text {...stylex.props(styles.chartLabel)} x={48 + (secondWeek + 0.5) * slot} y="176" textAnchor="middle">
+										Aug 8
+									</text>
+									<text {...stylex.props(styles.chartToday)} x={todayX} y="176" textAnchor="middle">
+										Today
+									</text>
+								</svg>
+							)}
+						</div>
+					</article>
+
+					<article {...stylex.props(styles.card, styles.categoryCard)}>
+						<h2 {...stylex.props(styles.cardTitle, styles.categoryTitle)}>By category</h2>
+						<div {...stylex.props(styles.split)} aria-hidden="true">
+							{categorySpend.map((item) => (
+								<i
+									{...stylex.props(styles.splitPart, item.dot)}
+									key={item.label}
+									style={{ flex: item.amount }}
+								/>
+							))}
+						</div>
+						<div {...stylex.props(styles.legend)}>
+							{categorySpend.map((item) => (
+								<div {...stylex.props(styles.legendRow)} key={item.label}>
+									<span {...stylex.props(styles.legendDot, item.dot)} />
+									<span {...stylex.props(styles.legendLabel)}>{item.label}</span>
+									<strong {...stylex.props(styles.legendAmount)}>{naira.format(item.amount)}</strong>
+								</div>
+							))}
+						</div>
+					</article>
+				</section>
+
+				<section {...stylex.props(styles.recent)}>
+					<div {...stylex.props(styles.recentHeader)}>
+						<h2 {...stylex.props(styles.cardTitle)}>Recent expenses</h2>
+						<Link {...stylex.props(styles.viewAll)} search={{ page: 1 }} to="/expenses">
+							View all
+						</Link>
+					</div>
+					<div {...stylex.props(styles.ledger)} role="table" aria-label="Recent expenses">
+						<div {...stylex.props(styles.ledgerInner)}>
+							<div {...stylex.props(styles.row, styles.head)} role="row">
+								<span>Expense</span>
+								<span>Description</span>
+								<span>Date</span>
+								<span>Category</span>
+								<span {...stylex.props(styles.headAmount)}>Amount</span>
+							</div>
+							{recent.map((item) => (
+								<div {...stylex.props(styles.row, styles.line)} key={item.name} role="row">
 									<strong {...stylex.props(styles.name)}>{item.name}</strong>
 									<span {...stylex.props(styles.detail)}>{item.detail}</span>
-								</span>
-								<span {...stylex.props(styles.date)}>{item.date}</span>
-								<span {...stylex.props(styles.category)}>
-									<span {...stylex.props(styles.legendDot, item.dot)} />
-									{item.category}
-								</span>
-								<strong {...stylex.props(styles.amount)}>{naira.format(item.amount)}</strong>
-							</div>
-						))}
+									<span {...stylex.props(styles.date)}>{item.date}</span>
+									<span {...stylex.props(styles.category)}>
+										<span {...stylex.props(styles.legendDot, item.dot)} />
+										{item.category}
+									</span>
+									<strong {...stylex.props(styles.amount)}>{naira.format(item.amount)}</strong>
+								</div>
+							))}
+						</div>
 					</div>
-				</div>
-				<ul {...stylex.props(styles.list)} aria-label="Recent expenses">
-					{recent.map((item) => (
-						<li {...stylex.props(styles.listItem)} key={item.name}>
-							<div {...stylex.props(styles.listText)}>
-								<strong {...stylex.props(styles.name)}>{item.name}</strong>
-								<span {...stylex.props(styles.listMeta)}>
-									<span {...stylex.props(styles.legendDot, item.dot)} />
-									{item.category} · {item.date}
-								</span>
-							</div>
-							<strong {...stylex.props(styles.amount)}>{naira.format(item.amount)}</strong>
-						</li>
-					))}
-				</ul>
-			</section>
-		</div>
+					<ul {...stylex.props(styles.list)} aria-label="Recent expenses">
+						{recent.map((item) => (
+							<li {...stylex.props(styles.listItem)} key={item.name}>
+								<div {...stylex.props(styles.listText)}>
+									<strong {...stylex.props(styles.name)}>{item.name}</strong>
+									<span {...stylex.props(styles.listMeta)}>
+										<span {...stylex.props(styles.legendDot, item.dot)} />
+										{item.category} · {item.date}
+									</span>
+								</div>
+								<strong {...stylex.props(styles.amount)}>{naira.format(item.amount)}</strong>
+							</li>
+						))}
+					</ul>
+				</section>
+			</div>
+		</>
 	);
 }

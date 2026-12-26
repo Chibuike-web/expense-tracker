@@ -49,7 +49,6 @@ const styles = stylex.create({
 		height: 52,
 		justifyContent: "space-between",
 		paddingInline: space.md,
-		paddingBlockStart: space.md,
 		transition: `padding ${motionTokens.slow}`,
 	},
 	brand: {

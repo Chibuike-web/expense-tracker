@@ -90,11 +90,11 @@
 				flex: 0 0 268px;
 				flex-direction: column;
 				gap: 2px;
-				padding: 22px 8px 0;
+				padding: 14px 8px 0;
 			}
 			.boot-sidebar .boot-head {
 				height: 24px;
-				margin-bottom: 20px;
+				margin-bottom: 28px;
 				padding-inline: 8px 12px;
 			}
 			.boot-sidebar .boot-head .boot-icon {
@@ -150,16 +150,18 @@
 			.boot-main {
 				margin-inline: auto;
 				max-width: 1200px;
-				padding: 16px clamp(24px, 3.5vw, 48px) 24px;
+				padding: 24px clamp(24px, 3.5vw, 48px);
 			}
 			.boot-header {
 				align-items: center;
+				border-bottom: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
+				box-sizing: content-box;
 				column-gap: 24px;
 				display: flex;
 				flex-wrap: wrap;
 				justify-content: space-between;
-				margin-bottom: 20px;
 				min-height: 36px;
+				padding: 8px 24px;
 				row-gap: 8px;
 			}
 			.boot .boot-title {
@@ -251,6 +253,10 @@
 				.boot-main {
 					padding: 20px 16px;
 				}
+				.boot-header {
+					border-bottom: 0;
+					padding: 20px 16px 0;
+				}
 				.boot-bottomnav {
 					background: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
 					border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
@@ -327,25 +333,25 @@
 						<span class="boot-row"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i></span>
 						<span class="boot-topbar-actions"><i class="boot-icon"></i><i class="boot-icon"></i></span>
 					</div>
+					<div class="boot-header">
+						<i class="boot-title"></i>
+						<div class="boot-actions"><i class="boot-button boot-picker"></i><i class="boot-button"></i></div>
+					</div>
 					<div class="boot-main">
-						<div class="boot-header">
-							<i class="boot-title"></i>
-							<div class="boot-actions"><i class="boot-button boot-picker"></i><i class="boot-button"></i></div>
-						</div>
 						<div class="boot-stats">
-							<div><i style="--w: 48px"></i><i class="boot-value"></i><i style="--w: 80px"></i></div>
-							<div><i style="--w: 64px"></i><i class="boot-value"></i><i style="--w: 72px"></i></div>
-							<div><i style="--w: 80px"></i><i class="boot-value"></i><i style="--w: 88px"></i></div>
-							<div><i style="--w: 80px"></i><i class="boot-value"></i><i style="--w: 64px"></i></div>
+							<div><i style="--w: 48px"></i><i class="boot-value"></i></div>
+							<div><i style="--w: 64px"></i><i class="boot-value"></i></div>
+							<div><i style="--w: 80px"></i><i class="boot-value"></i></div>
+							<div><i style="--w: 80px"></i><i class="boot-value"></i></div>
 						</div>
 						<div class="boot-columns">
 							<div class="boot-column">
-								<div class="boot-panel" style="--h: 324px"><i style="--w: 88px"></i><i style="--w: 120px"></i></div>
-								<div class="boot-panel" style="--h: 379px"><i style="--w: 56px"></i><i style="--w: 160px"></i></div>
+								<div class="boot-panel" style="--h: 324px"><i style="--w: 88px"></i></div>
+								<div class="boot-panel" style="--h: 379px"><i style="--w: 56px"></i></div>
 							</div>
 							<div class="boot-column">
-								<div class="boot-panel" style="--h: 305px"><i style="--w: 72px"></i><i style="--w: 128px"></i></div>
-								<div class="boot-panel" style="--h: 91px"><i style="--w: 96px"></i><i style="--w: 180px"></i></div>
+								<div class="boot-panel" style="--h: 305px"><i style="--w: 72px"></i></div>
+								<div class="boot-panel" style="--h: 91px"><i style="--w: 96px"></i></div>
 							</div>
 						</div>
 					</div>

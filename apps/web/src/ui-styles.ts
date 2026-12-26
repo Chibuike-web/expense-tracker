@@ -8,7 +8,22 @@ import { color, font, motion, radius, shadow, size, space } from "./tokens.style
  */
 
 export const page = stylex.create({
-	root: { width: "100%" },
+	root: {
+		containerType: "inline-size",
+		marginInline: "auto",
+		maxWidth: 1200,
+		paddingBlockEnd: {
+			default: space.xl,
+			"@media (max-width: 720px)": `calc(${size.controlXxl} + ${space.xxxl} + env(safe-area-inset-bottom))`,
+		},
+		paddingBlockStart: { default: space.xl, "@media (max-width: 720px)": space.lg },
+		paddingInline: {
+			default: `clamp(${space.xl}, 3.5vw, ${space.xxxl})`,
+			"@media (max-width: 1020px)": space.xl,
+			"@media (max-width: 720px)": space.md,
+		},
+		width: "100%",
+	},
 });
 
 export const btn = stylex.create({
@@ -80,15 +95,6 @@ export const panel = stylex.create({
 	headingInset: {
 		paddingBlock: space.md,
 		paddingInline: { default: space.lg, "@media (max-width: 720px)": space.md },
-	},
-	kicker: {
-		color: color.inkFaint,
-		display: "block",
-		fontSize: font.sizeXs,
-		fontWeight: font.weightSemibold,
-		letterSpacing: font.trackingWide,
-		marginBottom: space.xxs,
-		textTransform: "uppercase",
 	},
 	title: {
 		color: color.ink,
@@ -295,6 +301,31 @@ export const avatar = stylex.create({
 	green: { backgroundColor: color.tagGreenSoft, color: color.tagGreen },
 	pink: { backgroundColor: color.tagPinkSoft, color: color.tagPink },
 	slate: { backgroundColor: color.tagSlateSoft, color: color.tagSlate },
+});
+
+export const cell = stylex.create({
+	editable: {
+		backgroundColor: {
+			default: "transparent",
+			":hover": { default: null, "@media (hover: hover)": color.iconChipHover },
+			":is([data-popup-open])": color.iconChipHover,
+		},
+		borderColor: "transparent",
+		borderRadius: radius.full,
+		borderStyle: "solid",
+		borderWidth: 1,
+		color: color.inkSoft,
+		fontSize: font.sizeBase,
+		fontWeight: font.weightRegular,
+		gap: space.xs,
+		height: size.controlLg,
+		justifySelf: "start",
+		marginInline: `calc(${space.xs} * -1)`,
+		maxWidth: `calc(100% + ${space.md})`,
+		minHeight: 0,
+		minWidth: 0,
+		paddingInline: 7,
+	},
 });
 
 export const field = stylex.create({

@@ -10,12 +10,18 @@ import { color, font, motion, radius, shadow, size, space } from "../../../token
 const styles = stylex.create({
 	header: {
 		alignItems: "center",
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: { default: 1, "@media (max-width: 720px)": 0 },
+		boxSizing: "content-box",
 		columnGap: space.xl,
 		display: "flex",
 		flexWrap: "wrap",
 		justifyContent: "space-between",
-		marginBottom: space.lg,
 		minHeight: size.controlLg,
+		paddingBlockEnd: { default: space.xs, "@media (max-width: 720px)": 0 },
+		paddingBlockStart: { default: space.xs, "@media (max-width: 720px)": space.lg },
+		paddingInline: { default: space.xl, "@media (max-width: 720px)": space.md },
 		rowGap: space.md,
 	},
 	title: {
@@ -26,24 +32,28 @@ const styles = stylex.create({
 	},
 	tabs: {
 		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.md,
+		borderRadius: radius.full,
 		display: "inline-flex",
 		gap: space.xxxs,
 		padding: space.xxxs,
+		width: { default: "auto", "@media (max-width: 720px)": "100%" },
 	},
 	tab: {
 		alignItems: "center",
 		backgroundColor: "transparent",
-		borderRadius: radius.sm,
+		borderRadius: radius.full,
 		borderWidth: 0,
 		color: color.inkFaint,
 		cursor: "pointer",
 		display: "inline-flex",
+		flexBasis: { default: "auto", "@media (max-width: 720px)": 0 },
+		flexGrow: { default: 0, "@media (max-width: 720px)": 1 },
 		fontFamily: "inherit",
 		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
 		gap: 6,
-		height: size.controlSm,
+		height: size.controlMd,
+		justifyContent: "center",
 		paddingInline: space.sm,
 	},
 	tabActive: {
@@ -171,7 +181,7 @@ const initial: Notification[] = [
 		tone: "negative",
 		icon: <TriangleAlert size={16} />,
 		title: "Transport went over its ₦60,000 limit",
-		description: "₦65,000 spent in August, ₦5,000 more than you planned.",
+		description: "You're ₦5,000 over for August.",
 		time: "9:40 AM",
 		alert: true,
 		read: false,
@@ -182,7 +192,7 @@ const initial: Notification[] = [
 		tone: "purple",
 		icon: <CalendarClock size={16} />,
 		title: "Rent of ₦180,000 is due on Sep 1",
-		description: "Urban Apartments repeats monthly and will be added on the day.",
+		description: "It will be added for you on the day.",
 		time: "8:00 AM",
 		alert: false,
 		read: false,
@@ -193,7 +203,7 @@ const initial: Notification[] = [
 		tone: "warning",
 		icon: <ChartPie size={16} />,
 		title: "Housing is at 90% of its limit",
-		description: "₦180,000 of ₦200,000 used, ₦20,000 left for August.",
+		description: "₦20,000 left for August.",
 		time: "Yesterday",
 		alert: true,
 		read: false,
@@ -204,7 +214,7 @@ const initial: Notification[] = [
 		tone: "warning",
 		icon: <ChartPie size={16} />,
 		title: "Food is at 80% of its limit",
-		description: "₦96,000 of ₦120,000 used, with 16 days of August to go.",
+		description: "₦24,000 left for August.",
 		time: "Wed",
 		alert: true,
 		read: true,
@@ -215,7 +225,7 @@ const initial: Notification[] = [
 		tone: "accent",
 		icon: <ChartColumn size={16} />,
 		title: "Your weekly summary is ready",
-		description: "You spent ₦96,700 from Aug 3 to Aug 9, 12% less than the week before.",
+		description: "You spent ₦96,700, 12% less than the week before.",
 		time: "Mon",
 		alert: false,
 		read: true,
@@ -226,7 +236,7 @@ const initial: Notification[] = [
 		tone: "pink",
 		icon: <Repeat2 size={16} />,
 		title: "Pulse Gym renewed for ₦25,000",
-		description: "Your monthly membership was added to Lifestyle.",
+		description: "Added to Lifestyle.",
 		time: "Aug 6",
 		alert: false,
 		read: true,
@@ -259,11 +269,11 @@ function InboxPage() {
 	];
 
 	return (
-		<div {...stylex.props(page.root)}>
+		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Inbox</h1>
 				<Button
-					variant="secondary"
+					variant="tertiary"
 					size="sm"
 					type="button"
 					disabled={unread === 0}
@@ -273,67 +283,68 @@ function InboxPage() {
 					Mark all as read
 				</Button>
 			</header>
+			<div {...stylex.props(page.root)}>
+				<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Inbox filter">
+					{tabs.map((tab) => (
+						<button
+							{...stylex.props(styles.tab, filter === tab.id && styles.tabActive)}
+							aria-selected={filter === tab.id}
+							key={tab.id}
+							role="tab"
+							type="button"
+							onClick={() => startFilter(() => setFilter(tab.id))}
+						>
+							{tab.label} <span {...stylex.props(styles.tabCount)}>{tab.count}</span>
+						</button>
+					))}
+				</div>
 
-			<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Inbox filter">
-				{tabs.map((tab) => (
-					<button
-						{...stylex.props(styles.tab, filter === tab.id && styles.tabActive)}
-						aria-selected={filter === tab.id}
-						key={tab.id}
-						role="tab"
-						type="button"
-						onClick={() => startFilter(() => setFilter(tab.id))}
-					>
-						{tab.label} <span {...stylex.props(styles.tabCount)}>{tab.count}</span>
-					</button>
-				))}
-			</div>
-
-			{visible.length === 0 && (
-				<section {...stylex.props(styles.empty, isPending && styles.pending)}>
-					<span {...stylex.props(styles.emptyIcon)}>
-						<Bell size={18} />
-					</span>
-					<strong {...stylex.props(styles.emptyTitle)}>You're all caught up</strong>
-					<p {...stylex.props(styles.emptyCopy)}>New alerts and updates will appear here.</p>
-				</section>
-			)}
-
-			{groups.map((group) => {
-				const rows = visible.filter((item) => item.group === group);
-				if (rows.length === 0) return null;
-
-				return (
-					<section {...stylex.props(isPending && styles.pending)} key={group}>
-						<h2 {...stylex.props(styles.groupTitle)}>{group}</h2>
-						<div {...stylex.props(styles.list)}>
-							{rows.map((item) => (
-								<div
-									{...stylex.props(styles.item)}
-									key={item.id}
-									onClick={() =>
-										setItems((previous) =>
-											previous.map((row) => (row.id === item.id ? { ...row, read: true } : row)),
-										)
-									}
-								>
-									<span {...stylex.props(styles.tile, styles[item.tone])}>{item.icon}</span>
-									<span {...stylex.props(styles.text)}>
-										<strong {...stylex.props(styles.itemTitle, !item.read && styles.itemTitleUnread)}>
-											{item.title}
-										</strong>
-										<span {...stylex.props(styles.itemDescription)}>{item.description}</span>
-									</span>
-									<span {...stylex.props(styles.meta)}>
-										<span {...stylex.props(styles.time)}>{item.time}</span>
-										<i {...stylex.props(styles.dot, item.read && styles.dotRead)} />
-									</span>
-								</div>
-							))}
-						</div>
+				{visible.length === 0 && (
+					<section {...stylex.props(styles.empty, isPending && styles.pending)}>
+						<span {...stylex.props(styles.emptyIcon)}>
+							<Bell size={18} />
+						</span>
+						<strong {...stylex.props(styles.emptyTitle)}>You're all caught up</strong>
+						<p {...stylex.props(styles.emptyCopy)}>New alerts and updates will appear here.</p>
 					</section>
-				);
-			})}
-		</div>
+				)}
+
+				{groups.map((group) => {
+					const rows = visible.filter((item) => item.group === group);
+					if (rows.length === 0) return null;
+
+					return (
+						<section {...stylex.props(isPending && styles.pending)} key={group}>
+							<h2 {...stylex.props(styles.groupTitle)}>{group}</h2>
+							<div {...stylex.props(styles.list)}>
+								{rows.map((item) => (
+									<div
+										{...stylex.props(styles.item)}
+										key={item.id}
+										onClick={() =>
+											setItems((previous) =>
+												previous.map((row) => (row.id === item.id ? { ...row, read: true } : row)),
+											)
+										}
+									>
+										<span {...stylex.props(styles.tile, styles[item.tone])}>{item.icon}</span>
+										<span {...stylex.props(styles.text)}>
+											<strong {...stylex.props(styles.itemTitle, !item.read && styles.itemTitleUnread)}>
+												{item.title}
+											</strong>
+											<span {...stylex.props(styles.itemDescription)}>{item.description}</span>
+										</span>
+										<span {...stylex.props(styles.meta)}>
+											<span {...stylex.props(styles.time)}>{item.time}</span>
+											<i {...stylex.props(styles.dot, item.read && styles.dotRead)} />
+										</span>
+									</div>
+								))}
+							</div>
+						</section>
+					);
+				})}
+			</div>
+		</>
 	);
 }

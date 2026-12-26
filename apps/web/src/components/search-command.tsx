@@ -30,17 +30,14 @@ const groups = [
 		items: [
 			{
 				label: "Expenses",
-				description: "Review and add your entries",
 				link: linkOptions({ to: "/expenses", search: { page: 1 } }),
 			},
 			{
 				label: "Reports",
-				description: "See where your money goes",
 				link: linkOptions({ to: "/reports" }),
 			},
 			{
 				label: "Budgets",
-				description: "Set monthly spending limits",
 				link: linkOptions({ to: "/budgets" }),
 			},
 		],
@@ -51,7 +48,6 @@ const groups = [
 		items: [
 			{
 				label: "Set a budget",
-				description: "Cap spending for a category",
 				link: linkOptions({ to: "/budgets" }),
 			},
 		],
@@ -145,8 +141,6 @@ const styles = stylex.create({
 		paddingBlock: space.insetSm,
 		paddingInline: space.xs,
 	},
-	itemText: { display: "flex", flexDirection: "column", gap: space.xxxs, lineHeight: font.lineLg },
-	description: { color: color.inkSoft },
 	footer: {
 		alignItems: "center",
 		borderTopColor: color.line,
@@ -328,10 +322,7 @@ function SearchPanel({ inputRef, morph, onClose }: SearchPanelProps) {
 									}}
 								>
 									<group.icon size={16} />
-									<span {...stylex.props(styles.itemText)}>
-										{item.label}
-										<span {...stylex.props(styles.description)}>{item.description}</span>
-									</span>
+									{item.label}
 								</AutocompleteItem>
 							)}
 						</AutocompleteCollection>

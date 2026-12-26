@@ -14,12 +14,18 @@ import { color, font, motion, radius, shadow, size, space } from "../../../token
 const styles = stylex.create({
 	header: {
 		alignItems: "center",
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: { default: 1, "@media (max-width: 720px)": 0 },
+		boxSizing: "content-box",
 		columnGap: space.xl,
 		display: "flex",
 		flexWrap: "wrap",
 		justifyContent: "space-between",
-		marginBottom: space.lg,
 		minHeight: size.controlLg,
+		paddingBlockEnd: { default: space.xs, "@media (max-width: 720px)": 0 },
+		paddingBlockStart: { default: space.xs, "@media (max-width: 720px)": space.lg },
+		paddingInline: { default: space.xl, "@media (max-width: 720px)": space.md },
 		rowGap: space.xs,
 	},
 	title: {
@@ -58,23 +64,27 @@ const styles = stylex.create({
 		paddingBlock: space.md,
 		paddingInline: space.lg,
 	},
-	tileLabel: { color: color.inkSoft, fontSize: font.sizeSm, marginBottom: space.xs },
+	tileLabel: {
+		alignItems: "center",
+		color: color.inkSoft,
+		display: "flex",
+		fontSize: font.sizeSm,
+		justifyContent: "space-between",
+		lineHeight: font.leadingTight,
+		marginBottom: space.xs,
+	},
 	tileValue: {
+		alignItems: "baseline",
 		color: color.ink,
+		columnGap: space.xs,
+		display: "flex",
+		flexWrap: "wrap",
 		fontSize: font.sizeXl,
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
 	},
-	tileFoot: {
-		alignItems: "center",
-		color: color.inkSoft,
-		display: "flex",
-		fontSize: font.sizeSm,
-		gap: space.sm,
-		justifyContent: "space-between",
-		marginTop: space.xs,
-	},
+	tileNote: { color: color.inkSoft, fontSize: font.sizeSm, fontWeight: font.weightRegular },
 	positive: { color: color.positive },
 	columns: {
 		display: "grid",
@@ -92,34 +102,26 @@ const styles = stylex.create({
 		borderWidth: 1,
 		padding: space.lg,
 	},
-	cardHeader: { alignItems: "flex-start", display: "flex", flexWrap: "wrap", gap: space.md, justifyContent: "space-between" },
+	cardHeader: { alignItems: "center", display: "flex", flexWrap: "wrap", gap: space.md, justifyContent: "space-between" },
 	cardTitle: { color: color.ink, fontSize: font.sizeBase, fontWeight: font.weightSemibold },
 	cardSubtitle: { color: color.inkFaint, fontSize: font.sizeSm, marginTop: space.xxs },
-	total: {
-		color: color.ink,
-		display: { default: "inline", "@media (max-width: 560px)": "block" },
-		fontSize: font.sizeXl,
-		fontVariantNumeric: "tabular-nums",
-		fontWeight: font.weightSemibold,
-		marginRight: space.xs,
-	},
 	tabs: {
 		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.md,
+		borderRadius: radius.full,
 		display: "flex",
 		gap: space.xxxs,
 		padding: space.xxxs,
 	},
 	tab: {
 		backgroundColor: "transparent",
-		borderRadius: radius.sm,
+		borderRadius: radius.full,
 		borderWidth: 0,
 		color: color.inkFaint,
 		cursor: "pointer",
 		fontFamily: "inherit",
 		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
-		height: size.controlSm,
+		height: size.controlMd,
 		paddingInline: space.sm,
 	},
 	tabActive: {
@@ -343,7 +345,7 @@ function ReportsPage() {
 	const barWidth = Math.min(slot * 0.6, 56);
 
 	return (
-		<div {...stylex.props(page.root)}>
+		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Reports</h1>
 				<div {...stylex.props(styles.actions)}>
@@ -353,288 +355,285 @@ function ReportsPage() {
 						onPeriodChange={(period) => startView(() => setSelection({ period, range: periodRange(period) }))}
 						onRangeApply={(range) => startView(() => setSelection({ period: "custom", range }))}
 					/>
-					<Button variant="secondary" size="sm" type="button">
+					<Button variant="tertiary" size="sm" type="button">
 						<Download size={16} /> Export
 					</Button>
 				</div>
 			</header>
-
-			<section {...stylex.props(styles.strip)} aria-label="Key figures">
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Total spent</span>
-					<strong {...stylex.props(styles.tileValue)}>₦2,614,400</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						Mar – Aug 2026
-						<Receipt size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Monthly average</span>
-					<strong {...stylex.props(styles.tileValue)}>₦435,700</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						↗ 5.2% vs. Sep – Feb
-						<Activity size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Highest month</span>
-					<strong {...stylex.props(styles.tileValue)}>₦548,600</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						March · ₦48,600 over budget
-						<TrendingUp size={15} />
-					</span>
-				</div>
-				<div {...stylex.props(styles.tile)}>
-					<span {...stylex.props(styles.tileLabel)}>Months on budget</span>
-					<strong {...stylex.props(styles.tileValue)}>5 of 6</strong>
-					<span {...stylex.props(styles.tileFoot)}>
-						<span {...stylex.props(styles.positive)}>Only March went over</span>
-						<CircleCheck size={15} />
-					</span>
-				</div>
-			</section>
-
-			<section {...stylex.props(styles.columns)}>
-				<article {...stylex.props(styles.card)}>
-					<div {...stylex.props(styles.cardHeader)}>
-						<div>
-							<h2 {...stylex.props(styles.cardTitle)}>Monthly spending</h2>
-							<p {...stylex.props(styles.cardSubtitle)}>
-								<strong {...stylex.props(styles.total)}>₦2,614,400</strong>
-								over 6 months · ₦435,700 a month
-							</p>
-						</div>
-						<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Chart view">
-							<button
-								{...stylex.props(styles.tab, view === "total" && styles.tabActive)}
-								aria-selected={view === "total"}
-								role="tab"
-								type="button"
-								onClick={() => startView(() => setView("total"))}
-							>
-								Total
-							</button>
-							<button
-								{...stylex.props(styles.tab, view === "category" && styles.tabActive)}
-								aria-selected={view === "category"}
-								role="tab"
-								type="button"
-								onClick={() => startView(() => setView("category"))}
-							>
-								By category
-							</button>
-						</div>
+			<div {...stylex.props(page.root)}>
+				<section {...stylex.props(styles.strip)} aria-label="Key figures">
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Spent in 6 months
+							<Receipt size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>₦2,614,400</strong>
 					</div>
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Monthly average
+							<Activity size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>
+							₦435,700
+							<span {...stylex.props(styles.tileNote)}>↗ 5.2% vs. Sep – Feb</span>
+						</strong>
+					</div>
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Highest month
+							<TrendingUp size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>
+							₦548,600
+							<span {...stylex.props(styles.tileNote)}>March</span>
+						</strong>
+					</div>
+					<div {...stylex.props(styles.tile)}>
+						<span {...stylex.props(styles.tileLabel)}>
+							Months on budget
+							<CircleCheck size={15} />
+						</span>
+						<strong {...stylex.props(styles.tileValue)}>5 of 6</strong>
+					</div>
+				</section>
 
-					<div {...stylex.props(styles.chartFrame)} ref={chartRef}>
-						{chart.width > 0 && (
-							<svg
-								{...stylex.props(styles.chart, isPending && styles.pending)}
-								height="236"
-								role="img"
-								aria-label="Spending per month"
-							>
-								<defs>
-									<pattern id="report-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-										<line {...stylex.props(styles.hatch)} x1="0" y1="0" x2="0" y2="5" />
-									</pattern>
-								</defs>
-								<line {...stylex.props(styles.baseline)} x1="52" x2={chart.width} y1={chartHeight} y2={chartHeight} />
-								<line {...stylex.props(styles.grid)} x1="52" x2={chart.width} y1={amountY(250000)} y2={amountY(250000)} />
-								<text {...stylex.props(styles.axis)} x="0" y={amountY(250000) + 5}>
-									₦250k
-								</text>
-								<line {...stylex.props(styles.grid)} x1="52" x2={chart.width} y1={amountY(500000)} y2={amountY(500000)} />
-								<text {...stylex.props(styles.axis)} x="0" y={amountY(500000) + 5}>
-									₦500k
-								</text>
+				<section {...stylex.props(styles.columns)}>
+					<article {...stylex.props(styles.card)}>
+						<div {...stylex.props(styles.cardHeader)}>
+							<h2 {...stylex.props(styles.cardTitle)}>Monthly spending</h2>
+							<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Chart view">
+								<button
+									{...stylex.props(styles.tab, view === "total" && styles.tabActive)}
+									aria-selected={view === "total"}
+									role="tab"
+									type="button"
+									onClick={() => startView(() => setView("total"))}
+								>
+									Total
+								</button>
+								<button
+									{...stylex.props(styles.tab, view === "category" && styles.tabActive)}
+									aria-selected={view === "category"}
+									role="tab"
+									type="button"
+									onClick={() => startView(() => setView("category"))}
+								>
+									By category
+								</button>
+							</div>
+						</div>
 
-								{months.map((month, index) => {
-									const x = 52 + index * slot + (slot - barWidth) / 2;
-									const over = month.total > month.budget;
-									const overHeight = over ? (month.total - month.budget) * chartScale : 0;
+						<div {...stylex.props(styles.chartFrame)} ref={chartRef}>
+							{chart.width > 0 && (
+								<svg
+									{...stylex.props(styles.chart, isPending && styles.pending)}
+									height="236"
+									role="img"
+									aria-label="Spending per month"
+								>
+									<defs>
+										<pattern id="report-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+											<line {...stylex.props(styles.hatch)} x1="0" y1="0" x2="0" y2="5" />
+										</pattern>
+									</defs>
+									<line {...stylex.props(styles.baseline)} x1="52" x2={chart.width} y1={chartHeight} y2={chartHeight} />
+									<line {...stylex.props(styles.grid)} x1="52" x2={chart.width} y1={amountY(250000)} y2={amountY(250000)} />
+									<text {...stylex.props(styles.axis)} x="0" y={amountY(250000) + 5}>
+										₦250k
+									</text>
+									<line {...stylex.props(styles.grid)} x1="52" x2={chart.width} y1={amountY(500000)} y2={amountY(500000)} />
+									<text {...stylex.props(styles.axis)} x="0" y={amountY(500000) + 5}>
+										₦500k
+									</text>
 
-									if (view === "category") {
-										let top = chartHeight;
+									{months.map((month, index) => {
+										const x = 52 + index * slot + (slot - barWidth) / 2;
+										const over = month.total > month.budget;
+										const overHeight = over ? (month.total - month.budget) * chartScale : 0;
+
+										if (view === "category") {
+											let top = chartHeight;
+											return (
+												<g key={month.label}>
+													{partOrder.map((part) => {
+														const height = month.parts[part] * chartScale;
+														top -= height;
+														return (
+															<rect {...stylex.props(partFill[part])} key={part} x={x} y={top} width={barWidth} height={height} rx="3" />
+														);
+													})}
+													{month.now && (
+														<rect fill="url(#report-hatch)" x={x} y={top} width={barWidth} height={chartHeight - top} rx="3" />
+													)}
+												</g>
+											);
+										}
+
+										const height = month.total * chartScale - overHeight;
 										return (
 											<g key={month.label}>
-												{partOrder.map((part) => {
-													const height = month.parts[part] * chartScale;
-													top -= height;
-													return (
-														<rect {...stylex.props(partFill[part])} key={part} x={x} y={top} width={barWidth} height={height} rx="3" />
-													);
-												})}
+												{over && (
+													<rect
+														{...stylex.props(styles.barOver)}
+														x={x}
+														y={chartHeight - height - overHeight}
+														width={barWidth}
+														height={overHeight}
+														rx="3"
+													/>
+												)}
+												<rect {...stylex.props(styles.barSpent)} x={x} y={chartHeight - height} width={barWidth} height={height} rx="3" />
 												{month.now && (
-													<rect fill="url(#report-hatch)" x={x} y={top} width={barWidth} height={chartHeight - top} rx="3" />
+													<rect fill="url(#report-hatch)" x={x} y={chartHeight - height} width={barWidth} height={height} />
 												)}
 											</g>
 										);
-									}
+									})}
 
-									const height = month.total * chartScale - overHeight;
+									{months.map((month, index) => (
+										<text
+											{...stylex.props(month.now ? styles.monthNow : styles.monthLabel)}
+											key={month.label}
+											x={52 + index * slot + slot / 2}
+											y="232"
+											textAnchor="middle"
+										>
+											{month.now && slot > 72 ? `${month.label} so far` : month.label}
+										</text>
+									))}
+								</svg>
+							)}
+							<TooltipProvider delay={0}>
+								{months.map((month, index) => {
+									const isOver = month.total > month.budget;
+									const total = naira.format(month.total);
+									const difference = naira.format(Math.abs(month.budget - month.total));
+									let verdict = isOver ? "over budget" : "under budget";
+									if (month.now) verdict = "left to spend";
+									let reasons = biggestChanges(month);
+									if (month.now) reasons = [{ name: "Per day", amount: "₦13,800" }];
+									if (view === "category") {
+										reasons = partOrder.map((part) => ({
+											name: partName[part],
+											amount: naira.format(month.parts[part]),
+											dot: categoryDot[categoryKey[part]],
+										}));
+									}
+									const reasonLabel = view === "total" ? month.reasonLabel : undefined;
+									const spokenReasons = reasons.map((reason) => `${reason.name} ${reason.amount}`).join(", ");
+
 									return (
-										<g key={month.label}>
-											{over && (
-												<rect
-													{...stylex.props(styles.barOver)}
-													x={x}
-													y={chartHeight - height - overHeight}
-													width={barWidth}
-													height={overHeight}
-													rx="3"
+										<Tooltip key={month.label}>
+											<div {...stylex.props(styles.monthSlot)} style={{ left: 52 + index * slot, width: slot }}>
+												<TooltipTrigger
+													sx={styles.monthTrigger}
+													aria-label={`${month.long}, ${total}, ${difference} ${verdict}. ${spokenReasons}`}
 												/>
-											)}
-											<rect {...stylex.props(styles.barSpent)} x={x} y={chartHeight - height} width={barWidth} height={height} rx="3" />
-											{month.now && (
-												<rect fill="url(#report-hatch)" x={x} y={chartHeight - height} width={barWidth} height={height} />
-											)}
-										</g>
+											</div>
+											<MonthHoverCard
+												month={month.long}
+												total={total}
+												difference={difference}
+												verdict={verdict}
+												isOver={isOver}
+												reasonLabel={reasonLabel}
+												reasons={reasons}
+												side={index < months.length / 2 ? "right" : "left"}
+											/>
+										</Tooltip>
 									);
 								})}
+							</TooltipProvider>
+						</div>
 
-								{months.map((month, index) => (
-									<text
-										{...stylex.props(month.now ? styles.monthNow : styles.monthLabel)}
-										key={month.label}
-										x={52 + index * slot + slot / 2}
-										y="232"
-										textAnchor="middle"
+						<div {...stylex.props(styles.keys)}>
+							{view === "total" ? (
+								<>
+									<span {...stylex.props(styles.key)}>
+										<i {...stylex.props(styles.keyDot, styles.keySpent)} /> Spent
+									</span>
+									<span {...stylex.props(styles.key)}>
+										<i {...stylex.props(styles.keyDot, styles.keyOver)} /> Over budget
+									</span>
+								</>
+							) : (
+								partOrder.map((part) => (
+									<span {...stylex.props(styles.key)} key={part}>
+										<i {...stylex.props(styles.keyDot, categoryDot[categoryKey[part]])} /> {partName[part]}
+									</span>
+								))
+							)}
+						</div>
+					</article>
+
+					<article {...stylex.props(styles.card)}>
+						<h2 {...stylex.props(styles.cardTitle)}>Top categories</h2>
+						<p {...stylex.props(styles.cardSubtitle)}>Compared with Sep – Feb</p>
+						<div {...stylex.props(styles.ranks)}>
+							{topCategories.map((item, index) => (
+								<div {...stylex.props(styles.rank)} key={item.label}>
+									<span {...stylex.props(styles.rankBar, item.dot)} style={{ width: `${item.share}%` }} />
+									<span {...stylex.props(styles.rankNumber)}>{index + 1}</span>
+									<span {...stylex.props(styles.rankLabel)}>
+										<i {...stylex.props(styles.keyDot, item.dot)} />
+										{item.label}
+									</span>
+									<strong {...stylex.props(styles.rankAmount)}>{naira.format(item.amount)}</strong>
+									<span
+										{...stylex.props(
+											styles.rankDelta,
+											item.trend === "up" ? styles.up : item.trend === "down" ? styles.down : styles.flat,
+										)}
 									>
-										{month.now && slot > 72 ? `${month.label} so far` : month.label}
-									</text>
-								))}
-							</svg>
-						)}
-						<TooltipProvider delay={0}>
-							{months.map((month, index) => {
-								const isOver = month.total > month.budget;
-								const total = naira.format(month.total);
-								const difference = naira.format(Math.abs(month.budget - month.total));
-								let verdict = isOver ? "over budget" : "under budget";
-								if (month.now) verdict = "left to spend";
-								let reasons = biggestChanges(month);
-								if (month.now) reasons = [{ name: "Per day", amount: "₦13,800" }];
-								if (view === "category") {
-									reasons = partOrder.map((part) => ({
-										name: partName[part],
-										amount: naira.format(month.parts[part]),
-										dot: categoryDot[categoryKey[part]],
-									}));
-								}
-								const reasonLabel = view === "total" ? month.reasonLabel : undefined;
-								const spokenReasons = reasons.map((reason) => `${reason.name} ${reason.amount}`).join(", ");
+										{item.delta}
+									</span>
+								</div>
+							))}
+						</div>
+						<p {...stylex.props(styles.insight)}>
+							Food rose the most, by <strong {...stylex.props(styles.insightStrong)}>₦59,100</strong>, mostly
+							from eating out.
+						</p>
+					</article>
+				</section>
 
-								return (
-									<Tooltip key={month.label}>
-										<div {...stylex.props(styles.monthSlot)} style={{ left: 52 + index * slot, width: slot }}>
-											<TooltipTrigger
-												sx={styles.monthTrigger}
-												aria-label={`${month.long}, ${total}, ${difference} ${verdict}. ${spokenReasons}`}
-											/>
-										</div>
-										<MonthHoverCard
-											month={month.long}
-											total={total}
-											difference={difference}
-											verdict={verdict}
-											isOver={isOver}
-											reasonLabel={reasonLabel}
-											reasons={reasons}
-											side={index < months.length / 2 ? "right" : "left"}
-										/>
-									</Tooltip>
-								);
-							})}
-						</TooltipProvider>
+				<section {...stylex.props(styles.months)}>
+					<h2 {...stylex.props(styles.cardTitle)}>Month by month</h2>
+					<div {...stylex.props(styles.ledger)} role="table" aria-label="Month by month">
+						<div {...stylex.props(styles.row, styles.head)} role="row">
+							<span>Month</span>
+							<span {...stylex.props(styles.wideOnly)}>Biggest change</span>
+							<span {...stylex.props(styles.right)}>Spent</span>
+							<span {...stylex.props(styles.right, styles.wideOnly)}>Budget</span>
+							<span {...stylex.props(styles.right, styles.wideOnly)}>Difference</span>
+						</div>
+						{[...months].reverse().map((month) => {
+							const difference = month.budget - month.total;
+							const over = difference < 0;
+							const [change] = biggestChanges(month);
+							let status = "under";
+							if (month.now) status = "left";
+							if (over) status = "over";
+							return (
+								<div {...stylex.props(styles.row, styles.line)} key={month.label} role="row">
+									<span {...stylex.props(styles.monthName)}>{month.long}</span>
+									<span {...stylex.props(styles.change)}>
+										<i {...stylex.props(styles.dot, change.dot)} />
+										{change.name} {change.amount}
+									</span>
+									<strong {...stylex.props(styles.right, styles.spent)}>{naira.format(month.total)}</strong>
+									<span {...stylex.props(styles.right, styles.budgetCell, styles.wideOnly)}>{naira.format(month.budget)}</span>
+									<span {...stylex.props(styles.right, over ? styles.up : styles.positive)}>
+										{naira.format(Math.abs(difference))} {status}
+									</span>
+								</div>
+							);
+						})}
 					</div>
-
-					<div {...stylex.props(styles.keys)}>
-						{view === "total" ? (
-							<>
-								<span {...stylex.props(styles.key)}>
-									<i {...stylex.props(styles.keyDot, styles.keySpent)} /> Spent
-								</span>
-								<span {...stylex.props(styles.key)}>
-									<i {...stylex.props(styles.keyDot, styles.keyOver)} /> Over budget
-								</span>
-							</>
-						) : (
-							partOrder.map((part) => (
-								<span {...stylex.props(styles.key)} key={part}>
-									<i {...stylex.props(styles.keyDot, categoryDot[categoryKey[part]])} /> {partName[part]}
-								</span>
-							))
-						)}
-					</div>
-				</article>
-
-				<article {...stylex.props(styles.card)}>
-					<h2 {...stylex.props(styles.cardTitle)}>Top categories</h2>
-					<p {...stylex.props(styles.cardSubtitle)}>Mar – Aug, change vs. Sep – Feb</p>
-					<div {...stylex.props(styles.ranks)}>
-						{topCategories.map((item, index) => (
-							<div {...stylex.props(styles.rank)} key={item.label}>
-								<span {...stylex.props(styles.rankBar, item.dot)} style={{ width: `${item.share}%` }} />
-								<span {...stylex.props(styles.rankNumber)}>{index + 1}</span>
-								<span {...stylex.props(styles.rankLabel)}>
-									<i {...stylex.props(styles.keyDot, item.dot)} />
-									{item.label}
-								</span>
-								<strong {...stylex.props(styles.rankAmount)}>{naira.format(item.amount)}</strong>
-								<span
-									{...stylex.props(
-										styles.rankDelta,
-										item.trend === "up" ? styles.up : item.trend === "down" ? styles.down : styles.flat,
-									)}
-								>
-									{item.delta}
-								</span>
-							</div>
-						))}
-					</div>
-					<p {...stylex.props(styles.insight)}>
-						Food rose the most, <strong {...stylex.props(styles.insightStrong)}>₦59,100</strong> more than
-						the six months before, mostly from eating out.
-					</p>
-				</article>
-			</section>
-
-			<section {...stylex.props(styles.months)}>
-				<h2 {...stylex.props(styles.cardTitle)}>Month by month</h2>
-				<div {...stylex.props(styles.ledger)} role="table" aria-label="Month by month">
-					<div {...stylex.props(styles.row, styles.head)} role="row">
-						<span>Month</span>
-						<span {...stylex.props(styles.wideOnly)}>Biggest change</span>
-						<span {...stylex.props(styles.right)}>Spent</span>
-						<span {...stylex.props(styles.right, styles.wideOnly)}>Budget</span>
-						<span {...stylex.props(styles.right, styles.wideOnly)}>Difference</span>
-					</div>
-					{[...months].reverse().map((month) => {
-						const difference = month.budget - month.total;
-						const over = difference < 0;
-						const [change] = biggestChanges(month);
-						let status = "under";
-						if (month.now) status = "left";
-						if (over) status = "over";
-						return (
-							<div {...stylex.props(styles.row, styles.line)} key={month.label} role="row">
-								<span {...stylex.props(styles.monthName)}>{month.long}</span>
-								<span {...stylex.props(styles.change)}>
-									<i {...stylex.props(styles.dot, change.dot)} />
-									{change.name} {change.amount}
-								</span>
-								<strong {...stylex.props(styles.right, styles.spent)}>{naira.format(month.total)}</strong>
-								<span {...stylex.props(styles.right, styles.budgetCell, styles.wideOnly)}>{naira.format(month.budget)}</span>
-								<span {...stylex.props(styles.right, over ? styles.up : styles.positive)}>
-									{naira.format(Math.abs(difference))} {status}
-								</span>
-							</div>
-						);
-					})}
-				</div>
-			</section>
-		</div>
+				</section>
+			</div>
+		</>
 	);
 }
 
