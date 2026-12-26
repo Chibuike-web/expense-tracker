@@ -32,7 +32,7 @@ export const btn = stylex.create({
 		color: color.onAccent,
 	},
 	secondary: {
-		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
+		backgroundColor: { default: color.button, ":hover": color.buttonHover },
 		borderColor: { default: color.line, ":hover": color.lineStrong },
 		borderStyle: "solid",
 		borderWidth: 1,
@@ -44,7 +44,7 @@ export const btn = stylex.create({
 	},
 	link: {
 		alignItems: "center",
-		color: { default: color.accent, ":hover": color.accentHover },
+		color: { default: color.accentText, ":hover": color.accentTextHover },
 		display: "inline-flex",
 		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
@@ -236,7 +236,7 @@ export const table = stylex.create({
 	cellTight: { paddingInline: space.sm, width: 56 },
 	identity: { alignItems: "center", display: "flex", gap: space.sm, minWidth: 0 },
 	nameLink: {
-		color: { default: color.accent, ":hover": color.accentHover },
+		color: { default: color.accentText, ":hover": color.accentTextHover },
 		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
 		overflow: "hidden",
@@ -347,7 +347,7 @@ export const field = stylex.create({
 	},
 	pillSelect: {
 		alignItems: "center",
-		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
+		backgroundColor: { default: color.button, ":hover": color.buttonHover },
 		borderColor: { default: color.line, ":hover": color.lineStrong },
 		borderRadius: radius.full,
 		borderStyle: "solid",

@@ -24,7 +24,7 @@ const items = [
 const styles = stylex.create({
 	nav: {
 		alignItems: "center",
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderRadius: radius.full,
 		borderStyle: "solid",
@@ -80,7 +80,7 @@ const styles = stylex.create({
 		position: "relative",
 	},
 	icon: { display: "inline-flex" },
-	iconActive: { color: color.accent },
+	iconActive: { color: color.accentText },
 	label: {
 		opacity: 0,
 		pointerEvents: "none",

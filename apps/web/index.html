@@ -3,6 +3,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
 		<meta name="description" content="Track your expenses" />
 		<!--
 			Cascade layer order. StyleX emits its rules into priority1..N layers;
@@ -15,6 +16,10 @@
 				priority7, priority8, priority9, priority10, sidebar-state;
 		</style>
 		<script>
+			const savedTheme = localStorage.getItem("theme");
+			if (savedTheme === "light" || savedTheme === "dark") {
+				document.documentElement.style.colorScheme = savedTheme;
+			}
 			const isTablet = matchMedia("(max-width: 1024px)").matches;
 			const savedSidebar = localStorage.getItem("sidebar");
 			if (isTablet) {
@@ -32,14 +37,14 @@
 				box-sizing: border-box;
 			}
 			.boot {
-				background: #fff;
+				background: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
 				display: flex;
 				height: 100vh;
 				overflow: hidden;
 			}
 			.boot i {
 				animation: boot-pulse 1.6s ease-in-out infinite;
-				background: #f0f1f3;
+				background: light-dark(oklch(95.8% 0.003 265), oklch(27.5% 0.007 265));
 				border-radius: 999px;
 				display: block;
 				flex-shrink: 0;
@@ -48,7 +53,7 @@
 			}
 			.boot .boot-mark {
 				animation: none;
-				background: #2c7eee;
+				background: light-dark(oklch(60.5% 0.186 257.6), oklch(65% 0.17 257));
 				border-radius: 6px;
 				height: 24px;
 				width: 24px;
@@ -80,7 +85,7 @@
 				padding-inline: 14px 13px;
 			}
 			.boot-sidebar {
-				border-right: 1px solid #e5e5e5;
+				border-right: 1px solid light-dark(oklch(92.2% 0 0), oklch(29% 0.007 265));
 				display: flex;
 				flex: 0 0 268px;
 				flex-direction: column;
@@ -107,7 +112,7 @@
 				margin-left: auto;
 			}
 			.boot-sidebar .boot-user {
-				border-top: 1px solid #e5e5e5;
+				border-top: 1px solid light-dark(oklch(92.2% 0 0), oklch(29% 0.007 265));
 				height: 48px;
 				margin-inline: -8px;
 				margin-top: auto;
@@ -170,12 +175,12 @@
 				width: 132px;
 			}
 			.boot .boot-picker {
-				background: #fff;
-				border: 1px solid #ececee;
+				background: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
+				border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
 				width: 280px;
 			}
 			.boot-stats {
-				border: 1px solid #ececee;
+				border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
 				border-radius: 12px;
 				display: grid;
 				grid-template-columns: repeat(4, 1fr);
@@ -203,7 +208,7 @@
 				gap: 16px;
 			}
 			.boot-panel {
-				border: 1px solid #ececee;
+				border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
 				border-radius: 12px;
 				height: var(--h);
 			}
@@ -247,8 +252,8 @@
 					padding: 20px 16px;
 				}
 				.boot-bottomnav {
-					background: #fff;
-					border: 1px solid #ececee;
+					background: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
+					border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
 					border-radius: 999px;
 					bottom: 20px;
 					display: flex;
@@ -269,7 +274,7 @@
 					padding-inline: 12px;
 				}
 				.boot-tab-active {
-					background: #f5f6f7;
+					background: light-dark(oklch(97.3% 0.002 248), oklch(27.5% 0.007 265));
 				}
 			}
 			@media (max-width: 560px) {

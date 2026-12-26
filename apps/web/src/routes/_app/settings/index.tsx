@@ -14,6 +14,7 @@ import { ChangePasswordDialog } from "../../../components/change-password-dialog
 import { DeleteAccountDialog } from "../../../components/delete-account-dialog";
 import { PhotoPicker } from "../../../components/photo-picker";
 import { TextField } from "../../../components/text-field";
+import { ThemeTabs } from "../../../components/theme-tabs";
 import { Toggle } from "../../../components/toggle";
 import { page } from "../../../ui-styles";
 import { color, font, radius, size, space } from "../../../tokens.stylex";
@@ -248,9 +249,10 @@ function SettingsPage() {
 			<section {...stylex.props(styles.section)}>
 				<div>
 					<h2 {...stylex.props(styles.sectionTitle)}>Preferences</h2>
-					<p {...stylex.props(styles.sectionCopy)}>How amounts and dates show across Ledgerly.</p>
+					<p {...stylex.props(styles.sectionCopy)}>How Ledgerly looks, and how it shows amounts and dates.</p>
 				</div>
 				<div {...stylex.props(styles.fields)}>
+					<ThemeTabs />
 					{select("Currency", "currency", currencies, "Used for every amount in your ledger.")}
 					<div {...stylex.props(styles.pair)}>
 						{select("Month starts on", "monthStart", monthDays, "Budgets reset on this day.")}

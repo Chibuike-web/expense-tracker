@@ -14,7 +14,7 @@ const styles = stylex.create({
 		width: 40,
 	},
 	knob: {
-		backgroundColor: color.surface,
+		backgroundColor: color.onAccent,
 		borderRadius: radius.full,
 		display: "block",
 		height: 20,

@@ -26,7 +26,7 @@ const styles = stylex.create({
 	photo: { borderRadius: radius.full, height: "100%", objectFit: "cover", width: "100%" },
 	badge: {
 		alignItems: "center",
-		backgroundColor: color.surface,
+		backgroundColor: color.button,
 		borderColor: color.line,
 		borderRadius: radius.full,
 		borderStyle: "solid",

@@ -34,7 +34,7 @@ import { useDeferredValue, useState, useTransition } from "react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
 import { categoryDot } from "../../../categories";
 import { page, tag } from "../../../ui-styles";
-import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
+import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
@@ -128,8 +128,8 @@ const styles = stylex.create({
 		paddingInline: space.sm,
 	},
 	tabActive: {
-		backgroundColor: color.surface,
-		boxShadow: "0 1px 2px rgb(16 17 20 / 8%)",
+		backgroundColor: color.surfaceSelected,
+		boxShadow: shadow.tab,
 		color: color.ink,
 	},
 	tabCount: { color: color.inkFaint, fontVariantNumeric: "tabular-nums" },
@@ -140,7 +140,7 @@ const styles = stylex.create({
 		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,
-		boxShadow: { default: "none", ":focus-within": "0 0 0 3px rgb(11 107 255 / 14%)" },
+		boxShadow: { default: "none", ":focus-within": shadow.focusRing },
 		color: color.inkFaint,
 		display: "inline-flex",
 		gap: space.xs,

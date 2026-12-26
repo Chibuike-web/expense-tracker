@@ -8,7 +8,7 @@ import { categoryDot } from "../../../categories";
 import { useMeasure } from "../../../hooks/use-measure";
 import { type DateRange, type Period, periodRange } from "../../../utils/date-ranges";
 import { page } from "../../../ui-styles";
-import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
+import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
@@ -122,8 +122,8 @@ const styles = stylex.create({
 		paddingInline: space.sm,
 	},
 	tabActive: {
-		backgroundColor: color.surface,
-		boxShadow: "0 1px 2px rgb(16 17 20 / 8%)",
+		backgroundColor: color.surfaceSelected,
+		boxShadow: shadow.tab,
 		color: color.ink,
 	},
 	chartFrame: { marginTop: space.md },

@@ -118,7 +118,7 @@ const styles = stylex.create({
 		justifyContent: "space-between",
 		marginTop: space.xs,
 	},
-	used: { color: color.accent, fontWeight: font.weightMedium },
+	used: { color: color.accentText, fontWeight: font.weightMedium },
 	stats: {
 		borderTopColor: color.line,
 		borderTopStyle: "solid",

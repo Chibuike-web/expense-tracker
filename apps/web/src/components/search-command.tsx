@@ -80,7 +80,7 @@ const styles = stylex.create({
 		":focus": { outlineStyle: "none" },
 	},
 	surface: {
-		backgroundColor: color.surface,
+		backgroundColor: color.surfaceRaised,
 		borderColor: color.line,
 		borderStyle: "solid",
 		borderWidth: 1,

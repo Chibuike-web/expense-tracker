@@ -5,7 +5,7 @@ import { Bell, CalendarClock, ChartColumn, ChartPie, CheckCheck, Repeat2, Triang
 import type { ReactNode } from "react";
 import { useState, useTransition } from "react";
 import { page } from "../../../ui-styles";
-import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
+import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
@@ -47,8 +47,8 @@ const styles = stylex.create({
 		paddingInline: space.sm,
 	},
 	tabActive: {
-		backgroundColor: color.surface,
-		boxShadow: "0 1px 2px rgb(16 17 20 / 8%)",
+		backgroundColor: color.surfaceSelected,
+		boxShadow: shadow.tab,
 		color: color.ink,
 	},
 	tabCount: { color: color.inkFaint, fontVariantNumeric: "tabular-nums" },
@@ -84,7 +84,7 @@ const styles = stylex.create({
 		background: `linear-gradient(180deg, color-mix(in srgb, currentColor 6%, ${color.surface}), color-mix(in srgb, currentColor 16%, ${color.surface}))`,
 		borderRadius: radius.md,
 		boxShadow:
-			"inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent), inset 0 1px 0 rgb(255 255 255 / 90%), 0 1px 2px color-mix(in srgb, currentColor 18%, transparent)",
+			"inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent), inset 0 1px 0 light-dark(oklch(100% 0 0 / 90%), oklch(100% 0 0 / 8%)), 0 1px 2px color-mix(in srgb, currentColor 18%, transparent)",
 		display: "inline-flex",
 		flex: "none",
 		height: 36,
@@ -93,7 +93,7 @@ const styles = stylex.create({
 	},
 	negative: { color: color.negative },
 	warning: { color: color.warning },
-	accent: { color: color.accent },
+	accent: { color: color.accentText },
 	purple: { color: color.tagPurple },
 	pink: { color: color.tagPink },
 	text: { display: "flex", flex: 1, flexDirection: "column", gap: 3, minWidth: 0 },
