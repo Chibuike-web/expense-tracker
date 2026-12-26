@@ -8,7 +8,7 @@ import {
 } from "@expensetracker/ui";
 import { Link } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Bell, ChevronLeft, ChevronRight, CircleHelp, ListFilter, LogOut, Plus, UserRound, X } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, CircleHelp, ListFilter, LogOut, Plus, Settings, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import { type ReactElement, type RefObject, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -288,11 +288,18 @@ function MenuView({
 
 					<div {...stylex.props(styles.divider)} role="separator" />
 
-					<Button variant="ghost" size="sm" sx={styles.row}>
+					<Button
+						variant="ghost"
+						size="sm"
+						sx={styles.row}
+						nativeButton={false}
+						render={<Link to="/settings" />}
+						onClick={onClose}
+					>
 						<span {...stylex.props(styles.icon)}>
-							<UserRound size={16} />
+							<Settings size={16} />
 						</span>
-						Profile
+						Settings
 					</Button>
 					<Button variant="ghost" size="sm" sx={styles.row}>
 						<span {...stylex.props(styles.icon)}>
