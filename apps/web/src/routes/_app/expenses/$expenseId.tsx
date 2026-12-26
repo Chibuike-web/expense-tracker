@@ -131,7 +131,7 @@ function ExpenseDetails() {
 					<ArrowLeft size={15} /> Back to expenses
 				</Link>
 			</header>
-			<div {...stylex.props(page.root)}>
+			<div {...stylex.props(page.root, page.withoutBottomNav)}>
 				<section {...stylex.props(styles.layout)}>
 					<article {...stylex.props(panel.base, styles.hero)}>
 						<span {...stylex.props(avatar.base, avatar.amber, styles.heroMark)}>

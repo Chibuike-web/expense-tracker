@@ -1,8 +1,8 @@
 import { Button, ToastProvider } from "@expensetracker/ui";
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { MoreVertical, Search, Wallet } from "lucide-react";
-import { BottomNav } from "../../components/bottom-nav";
+import { BottomNav, bottomNavPaths } from "../../components/bottom-nav";
 import { MobileMenu } from "../../components/mobile-menu";
 import { SearchDrawer } from "../../components/search-command";
 import { Sidebar } from "../../components/sidebar";
@@ -70,6 +70,9 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppLayout() {
+	const pathname = useLocation({ select: (location) => location.pathname });
+	const hasBottomNav = bottomNavPaths.includes(pathname);
+
 	return (
 		<div {...stylex.props(styles.window)}>
 			<Sidebar />
@@ -111,12 +114,12 @@ function AppLayout() {
 					</div>
 				</header>
 				<main {...stylex.props(styles.main)}>
-					<ToastProvider>
+					<ToastProvider aboveBottomNav={hasBottomNav}>
 						<Outlet />
 					</ToastProvider>
 				</main>
 			</div>
-			<BottomNav />
+			{hasBottomNav && <BottomNav />}
 		</div>
 	);
 }

@@ -24,6 +24,12 @@ export const page = stylex.create({
 		},
 		width: "100%",
 	},
+	withoutBottomNav: {
+		paddingBlockEnd: {
+			default: space.xl,
+			"@media (max-width: 720px)": `calc(${space.xl} + env(safe-area-inset-bottom))`,
+		},
+	},
 });
 
 export const btn = stylex.create({

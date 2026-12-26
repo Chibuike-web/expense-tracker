@@ -21,6 +21,8 @@ const items = [
 	{ label: "Budgets", icon: Gauge, link: linkOptions({ to: "/budgets" }) },
 ];
 
+export const bottomNavPaths: string[] = items.map((item) => item.link.to);
+
 const styles = stylex.create({
 	nav: {
 		alignItems: "center",

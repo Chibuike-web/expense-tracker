@@ -283,7 +283,7 @@ function InboxPage() {
 					Mark all as read
 				</Button>
 			</header>
-			<div {...stylex.props(page.root)}>
+			<div {...stylex.props(page.root, page.withoutBottomNav)}>
 				<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Inbox filter">
 					{tabs.map((tab) => (
 						<button

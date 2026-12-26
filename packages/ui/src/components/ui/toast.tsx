@@ -16,7 +16,7 @@ const styles = stylex.create({
 	viewport: {
 		bottom: {
 			default: space.xl,
-			"@media (max-width: 720px)": "calc(84px + env(safe-area-inset-bottom))",
+			"@media (max-width: 720px)": `calc(${space.md} + env(safe-area-inset-bottom))`,
 		},
 		display: "flex",
 		flexDirection: "column",
@@ -26,6 +26,12 @@ const styles = stylex.create({
 		position: "fixed",
 		width: { default: 300, "@media (max-width: 720px)": "auto" },
 		zIndex: layer.tooltip,
+	},
+	viewportAboveNav: {
+		bottom: {
+			default: space.xl,
+			"@media (max-width: 720px)": "calc(84px + env(safe-area-inset-bottom))",
+		},
 	},
 	toast: {
 		alignItems: "flex-start",
@@ -75,12 +81,19 @@ const styles = stylex.create({
 
 export const useToast = Toast.useToastManager;
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+type ToastProviderProps = {
+	aboveBottomNav: boolean;
+	children: ReactNode;
+};
+
+export function ToastProvider({ aboveBottomNav, children }: ToastProviderProps) {
 	return (
 		<Toast.Provider>
 			{children}
 			<Toast.Portal>
-				<Toast.Viewport {...stylex.props(styles.viewport)}>
+				<Toast.Viewport
+					{...stylex.props(styles.viewport, aboveBottomNav && styles.viewportAboveNav)}
+				>
 					<ToastList />
 				</Toast.Viewport>
 			</Toast.Portal>

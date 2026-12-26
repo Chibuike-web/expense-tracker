@@ -947,6 +947,9 @@
 				for (const link of document.querySelectorAll(`[data-page="${bootName}"]`)) {
 					link.classList.add("boot-active");
 				}
+				if (bootPath.length > 1 || bootName === "inbox" || bootName === "settings") {
+					document.querySelector(".boot-bottomnav").remove();
+				}
 			</script>
 		</div>
 		<script type="module" src="/src/main.tsx"></script>

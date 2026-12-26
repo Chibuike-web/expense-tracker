@@ -209,7 +209,7 @@ function SettingsPage() {
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Settings</h1>
 			</header>
-			<div {...stylex.props(page.root)}>
+			<div {...stylex.props(page.root, page.withoutBottomNav)}>
 				<section {...stylex.props(styles.section)}>
 					<h2 {...stylex.props(styles.sectionTitle)}>Profile</h2>
 					<form
