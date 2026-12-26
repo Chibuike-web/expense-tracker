@@ -407,6 +407,18 @@
 				height: 28px;
 				margin-top: 24px;
 			}
+			.boot-days {
+				align-items: flex-end;
+				display: flex;
+				flex: 1;
+				gap: 3px;
+				margin-block: 24px 10px;
+				min-height: 88px;
+			}
+			.boot .boot-days i {
+				border-radius: 0;
+				flex: 1;
+			}
 			.boot-month-stats {
 				border-top: 1px solid var(--line);
 				display: grid;
@@ -425,7 +437,7 @@
 				display: grid;
 				gap: 20px 24px;
 				grid-template-columns: repeat(2, minmax(0, 1fr));
-				margin-top: 16px;
+				margin-top: 24px;
 			}
 			.boot .boot-limit-bar {
 				height: 18px;
@@ -686,7 +698,7 @@
 					grid-template-columns: 1fr;
 				}
 				.boot .boot-meter {
-					margin-top: 63px;
+					margin-top: 39px;
 				}
 				.boot-month-stats {
 					gap: 12px;
@@ -832,6 +844,7 @@
 					}
 					case "budgets": {
 						const monthStat = `<div><i class="boot-small" style="--w: 80px"></i><i class="boot-text" style="--w: 62px"></i></div>`;
+						const days = [4, 4, 9, 10, 13, 17, 19, 21, 22, 24, 26, 55, 56, 60, 66, 68, 70, 72, 74, 76, 78, 80, 82, 85, 87, 89, 91, 93, 96, 98, 100];
 						const limit = `<div><div class="boot-between"><i class="boot-text" style="--w: 82px"></i><i class="boot-text" style="--w: 126px"></i></div><i class="boot-limit-bar"></i><i class="boot-small" style="--w: 84px"></i></div>`;
 						bootMarkup = `
 							${bootHeader(70, `<div class="boot-actions boot-actions-stack"><i class="boot-button boot-outline" style="--w: 279px"></i><i class="boot-button" style="--w: 126px"></i></div>`)}
@@ -847,13 +860,14 @@
 										<i class="boot-meter"></i>
 										<div class="boot-month-stats">${monthStat.repeat(3)}</div>
 									</div>
-									<div class="boot-panel">
-										<i class="boot-text" style="--w: 74px"></i>
-										<i class="boot-split" style="margin-top: 16px"></i>
-										${bootLegend(6)}
+									<div class="boot-panel boot-month-card">
+										<i class="boot-text" style="--w: 104px"></i>
+										<i class="boot-value" style="width: 210px; margin-block: 6px 2px"></i>
+										<div class="boot-days">${days.map((height) => `<i style="height: ${height}%"></i>`).join("")}</div>
+										<div class="boot-between"><i class="boot-small" style="--w: 30px"></i><i class="boot-small" style="--w: 36px"></i></div>
 									</div>
 								</div>
-								<div class="boot-between boot-section-title"><i style="--w: 98px"></i><i class="boot-button boot-outline" style="--w: 111px"></i></div>
+								<div class="boot-between boot-section-title"><i style="--w: 98px"></i><i class="boot-button" style="--w: 93px"></i></div>
 								<div class="boot-limits">${limit.repeat(5)}</div>
 							</div>`;
 						break;

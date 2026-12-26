@@ -50,13 +50,17 @@ export function TooltipTrigger({ sx, ...props }: TriggerProps) {
 
 type PositionerProps = ComponentPropsWithRef<typeof BaseTooltip.Positioner>;
 type ContentProps = Omit<ComponentPropsWithRef<typeof BaseTooltip.Popup>, "className" | "style"> &
-	Pick<PositionerProps, "align" | "alignOffset" | "collisionPadding" | "side" | "sideOffset"> & {
+	Pick<
+		PositionerProps,
+		"align" | "alignOffset" | "anchor" | "collisionPadding" | "side" | "sideOffset"
+	> & {
 		sx?: stylex.StyleXStyles;
 	};
 
 export function TooltipContent({
 	align = "center",
 	alignOffset,
+	anchor,
 	children,
 	collisionPadding,
 	side = "top",
@@ -70,6 +74,7 @@ export function TooltipContent({
 				{...stylex.props(styles.positioner)}
 				align={align}
 				alignOffset={alignOffset}
+				anchor={anchor}
 				collisionPadding={collisionPadding}
 				side={side}
 				sideOffset={sideOffset}

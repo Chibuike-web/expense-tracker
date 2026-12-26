@@ -1,9 +1,11 @@
 import { Button } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Gauge, Pencil, Plus } from "lucide-react";
+import { Gauge, Plus } from "lucide-react";
 import { useState } from "react";
+import { BudgetBar } from "../../../components/budget-bar";
 import { EditLimitsDialog } from "../../../components/edit-limits-dialog";
+import { MonthForecastCard } from "../../../components/month-forecast-card";
 import { NewBudgetDialog } from "../../../components/new-budget-dialog";
 import { OverLimitBanner } from "../../../components/over-limit-banner";
 import { PeriodPicker } from "../../../components/period-picker";
@@ -69,36 +71,8 @@ const styles = stylex.create({
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightSemibold,
 	},
-	meter: { marginTop: { default: space.xl, "@media (max-width: 560px)": space.xxxl }, position: "relative" },
-	meterTrack: {
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.full,
-		height: 28,
-		overflow: "hidden",
-	},
-	meterFill: { backgroundColor: color.accent, borderRadius: radius.full, height: "100%" },
-	marker: {
-		borderLeftColor: color.ink,
-		borderLeftStyle: "dashed",
-		borderLeftWidth: 1,
-		bottom: 0,
-		position: "absolute",
-		top: -14,
-	},
-	markerLabel: {
-		backgroundColor: color.ink,
-		borderRadius: radius.sm,
-		color: color.surface,
-		fontSize: font.sizeSm,
-		fontWeight: font.weightSemibold,
-		left: 0,
-		paddingBlock: 2,
-		paddingInline: space.xs,
-		position: "absolute",
-		top: -24,
-		transform: "translateX(-50%)",
-		whiteSpace: "nowrap",
-	},
+	meter: { height: 28, marginTop: space.xl },
+	meterFill: { backgroundColor: color.accent },
 	stats: {
 		borderTopColor: color.line,
 		borderTopStyle: "solid",
@@ -124,25 +98,13 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 	},
 	statWarning: { color: color.warning },
-	split: { display: "flex", gap: 4, height: 28, marginTop: space.md },
-	splitPart: { borderRadius: radius.sm },
-	splitFree: { backgroundColor: color.surfaceMuted },
-	legend: { display: "flex", flexDirection: "column", gap: space.sm, marginTop: space.lg },
-	legendRow: { alignItems: "center", display: "grid", gap: space.xs, gridTemplateColumns: "10px 1fr auto" },
 	dot: { borderRadius: radius.full, height: 8, width: 8 },
-	legendLabel: { color: color.inkSoft },
-	legendAmount: {
-		color: color.ink,
-		fontVariantNumeric: "tabular-nums",
-		fontWeight: font.weightSemibold,
-		textAlign: "right",
-	},
 	limitsHeader: {
 		alignItems: "center",
 		display: "flex",
 		gap: space.md,
 		justifyContent: "space-between",
-		marginBlock: `${space.xl} ${space.md}`,
+		marginBlock: space.xl,
 	},
 	limits: {
 		columnGap: space.xl,
@@ -159,14 +121,7 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 	},
 	limitOf: { color: color.inkFaint, fontSize: font.sizeSm, fontWeight: font.weightRegular },
-	bar: {
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.full,
-		height: 18,
-		marginBlock: space.xs,
-		overflow: "hidden",
-	},
-	barFill: { borderRadius: radius.full, height: "100%" },
+	bar: { height: 18, marginBlock: space.xs },
 	barOver: { backgroundColor: color.negative },
 	limitFoot: { fontSize: font.sizeSm, fontVariantNumeric: "tabular-nums" },
 	footMuted: { color: color.inkFaint },
@@ -203,6 +158,10 @@ const spentByCategory: Record<string, number> = {
 	Utilities: 47500,
 	Lifestyle: 40000,
 };
+const dailySpend = [
+	23000, 4800, 29000, 7700, 20000, 25000, 16800, 8000, 8500, 15000, 13500, 185500, 9200, 24000, 38500,
+];
+const bills: Record<number, number> = { 3: 22000, 6: 25000, 12: 180000, 28: 4500 };
 const monthDay = 15;
 const monthDays = 31;
 
@@ -253,6 +212,7 @@ function BudgetsPage() {
 	const daysLeft = monthDays - monthDay;
 	const left = budget - spent;
 	const ahead = usedPercent > monthPercent;
+	const paceGap = Math.round(Math.abs(spent - (budget * monthDay) / monthDays) / 100) * 100;
 
 	return (
 		<>
@@ -328,14 +288,14 @@ function BudgetsPage() {
 										</span>
 									)}
 								</div>
-								<div {...stylex.props(styles.meter)}>
-									<div {...stylex.props(styles.meterTrack)}>
-										<div {...stylex.props(styles.meterFill)} style={{ width: `${usedPercent}%` }} />
-									</div>
-									<div {...stylex.props(styles.marker)} style={{ left: `${monthPercent}%` }}>
-										<span {...stylex.props(styles.markerLabel)}>Today · Aug {monthDay}</span>
-									</div>
-								</div>
+								<BudgetBar
+									label="Spent so far"
+									percent={usedPercent}
+									note={`${naira.format(paceGap)} ${ahead ? "ahead of" : "behind"} pace`}
+									noteSx={ahead && styles.statWarning}
+									fillSx={styles.meterFill}
+									sx={styles.meter}
+								/>
 								<div {...stylex.props(styles.stats)}>
 									<div {...stylex.props(styles.stat)}>
 										<span {...stylex.props(styles.statLabel)}>Left to spend</span>
@@ -354,35 +314,20 @@ function BudgetsPage() {
 								</div>
 							</article>
 
-							<article {...stylex.props(styles.card)}>
-								<h2 {...stylex.props(styles.cardTitle)}>How it's split</h2>
-								<div {...stylex.props(styles.split)} aria-hidden="true">
-									{rows.map((row) => (
-										<i {...stylex.props(styles.splitPart, row.dot)} key={row.label} style={{ flex: row.limit }} />
-									))}
-									<i {...stylex.props(styles.splitPart, styles.splitFree)} style={{ flex: unassigned }} />
-								</div>
-								<div {...stylex.props(styles.legend)}>
-									{rows.map((row) => (
-										<div {...stylex.props(styles.legendRow)} key={row.label}>
-											<span {...stylex.props(styles.dot, row.dot)} />
-											<span {...stylex.props(styles.legendLabel)}>{row.label}</span>
-											<strong {...stylex.props(styles.legendAmount)}>{naira.format(row.limit)}</strong>
-										</div>
-									))}
-									<div {...stylex.props(styles.legendRow)}>
-										<span {...stylex.props(styles.dot, styles.splitFree)} />
-										<span {...stylex.props(styles.legendLabel)}>Not assigned</span>
-										<strong {...stylex.props(styles.legendAmount)}>{naira.format(unassigned)}</strong>
-									</div>
-								</div>
-							</article>
+							<MonthForecastCard
+								month="August"
+								shortMonth="Aug"
+								daysInMonth={monthDays}
+								budget={budget}
+								dailySpend={dailySpend}
+								bills={bills}
+							/>
 						</section>
 
 						<div {...stylex.props(styles.limitsHeader)}>
 							<h2 {...stylex.props(styles.cardTitle)}>Category limits</h2>
 							<Button
-								variant="tertiary"
+								variant="secondary"
 								size="sm"
 								type="button"
 								onClick={() => {
@@ -390,7 +335,7 @@ function BudgetsPage() {
 									setEditOpen(true);
 								}}
 							>
-								<Pencil size={16} /> Edit limits
+								Edit limits
 							</Button>
 						</div>
 
@@ -412,12 +357,17 @@ function BudgetsPage() {
 												<span {...stylex.props(styles.limitOf)}>of {naira.format(row.limit)}</span>
 											</strong>
 										</div>
-										<div {...stylex.props(styles.bar)}>
-											<div
-												{...stylex.props(styles.barFill, isOver ? styles.barOver : row.dot)}
-												style={{ width: `${Math.min(percent, 100)}%` }}
-											/>
-										</div>
+										<BudgetBar
+											label={row.label}
+											percent={percent}
+											note={
+												isOver
+													? "Nothing left to spend"
+													: `${naira.format(Math.floor((row.limit - row.spent) / daysLeft))} a day until Aug ${monthDays}`
+											}
+											fillSx={isOver ? styles.barOver : row.dot}
+											sx={styles.bar}
+										/>
 										<span
 											{...stylex.props(
 												styles.limitFoot,

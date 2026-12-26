@@ -423,6 +423,21 @@ export const field = stylex.create({
 	},
 });
 
+export const hoverCard = stylex.create({
+	base: {
+		borderRadius: radius.lg,
+		boxShadow: shadow.menu,
+		fontSize: font.sizeBase,
+		fontVariantNumeric: "tabular-nums",
+		fontWeight: font.weightRegular,
+		lineHeight: font.leadingNormal,
+		paddingBlock: space.sm,
+		paddingInline: space.md,
+	},
+	heading: { display: "flex", fontWeight: font.weightSemibold, justifyContent: "space-between" },
+	note: { color: color.inkSoft },
+});
+
 export const sheet = stylex.create({
 	header: {
 		alignItems: "center",
