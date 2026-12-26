@@ -18,15 +18,20 @@ import { color, font, space } from "../tokens.stylex";
 const styles = stylex.create({
 	content: { width: 570 },
 	body: { padding: space.md },
-	row: {
-		alignItems: "end",
-		display: "grid",
-		gap: space.md,
-		gridTemplateColumns: "1fr 140px",
+	rowHead: {
+		alignItems: "baseline",
+		display: "flex",
+		justifyContent: "space-between",
+		marginBottom: space.xs,
 	},
-	label: { color: color.inkSoft, display: "block", marginBottom: space.xs },
-	spentLabel: { color: color.inkFaint, display: "block", fontSize: font.sizeSm },
-	spent: { color: color.ink, fontWeight: font.weightSemibold },
+	label: { color: color.inkSoft },
+	spentLabel: { color: color.inkFaint, fontSize: font.sizeSm },
+	spent: {
+		color: color.ink,
+		fontSize: font.sizeBase,
+		fontVariantNumeric: "tabular-nums",
+		fontWeight: font.weightSemibold,
+	},
 	spentOver: { color: color.warning },
 	summary: {
 		borderTopColor: color.line,
@@ -89,22 +94,22 @@ export function EditLimitsDialog({ open, onOpenChange, rows, budget, onSave }: E
 							it on Sep 1.
 						</DialogDescription>
 						{rows.map((row, index) => (
-							<div {...stylex.props(styles.row)} key={row.label}>
-								<div>
+							<div key={row.label}>
+								<div {...stylex.props(styles.rowHead)}>
 									<span {...stylex.props(styles.label)}>{row.label}</span>
-									<LimitInput
-										autoFocus={index === 0}
-										label={`${row.label} limit`}
-										value={value(row)}
-										onChange={(next) => setDraft({ ...draft, [row.label]: next })}
-									/>
+									<span {...stylex.props(styles.spentLabel)}>
+										Spent so far{" "}
+										<strong {...stylex.props(styles.spent, row.spent > row.limit && styles.spentOver)}>
+											{naira.format(row.spent)}
+										</strong>
+									</span>
 								</div>
-								<div>
-									<span {...stylex.props(styles.spentLabel)}>Spent so far</span>
-									<strong {...stylex.props(styles.spent, row.spent > row.limit && styles.spentOver)}>
-										{naira.format(row.spent)}
-									</strong>
-								</div>
+								<LimitInput
+									autoFocus={index === 0}
+									label={`${row.label} limit`}
+									value={value(row)}
+									onChange={(next) => setDraft({ ...draft, [row.label]: next })}
+								/>
 							</div>
 						))}
 						<p {...stylex.props(styles.summary)}>
