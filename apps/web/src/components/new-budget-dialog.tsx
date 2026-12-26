@@ -26,7 +26,6 @@ const styles = stylex.create({
 	body: { padding: space.md },
 	field: { display: "flex", flexDirection: "column", gap: space.xs },
 	label: { color: color.inkSoft, fontSize: font.sizeBase },
-	hint: { color: color.inkFaint, fontSize: font.sizeSm },
 	error: { color: color.negative, fontSize: font.sizeSm },
 	toggleRow: { alignItems: "center", display: "flex", gap: space.md, justifyContent: "space-between" },
 	toggleTitle: { color: color.ink, fontWeight: font.weightMedium },
@@ -94,24 +93,15 @@ export function NewBudgetDialog({ open, onOpenChange, onCreate }: NewBudgetDialo
 						<div {...stylex.props(styles.field)}>
 							<span {...stylex.props(styles.label)}>Monthly limit</span>
 							<LimitInput autoFocus invalid={missing} label="Monthly limit" value={limit} onChange={setLimit} />
-							{missing ? (
-								<span {...stylex.props(styles.error)}>Enter a monthly limit.</span>
-							) : (
-								<span {...stylex.props(styles.hint)}>Resets on the 1st of every month.</span>
-							)}
+							{missing && <span {...stylex.props(styles.error)}>Enter a monthly limit.</span>}
 						</div>
 						<div {...stylex.props(styles.toggleRow)}>
-							<div {...stylex.props(styles.field)}>
-								<span {...stylex.props(styles.toggleTitle)}>Alert me at 80% and 100%</span>
-								<span {...stylex.props(styles.hint)}>
-									Get an Inbox alert when {category} nears and reaches its limit.
-								</span>
-							</div>
+							<span {...stylex.props(styles.toggleTitle)}>Alert me at 80% and 100%</span>
 							<Toggle checked={alerts} label="Alert me at 80% and 100%" onChange={setAlerts} />
 						</div>
 					</DialogBody>
 					<DialogFooter>
-						<DialogClose render={<Button variant="ghost" size="sm" type="button" />}>Cancel</DialogClose>
+						<DialogClose render={<Button variant="secondary" size="sm" type="button" />}>Cancel</DialogClose>
 						<Button size="sm" type="submit">
 							Create budget
 						</Button>

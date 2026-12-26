@@ -4,7 +4,6 @@ import {
 	DialogBody,
 	DialogClose,
 	DialogContent,
-	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
@@ -56,11 +55,12 @@ type EditLimitsDialogProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	rows: LimitRow[];
+	focusOn?: string;
 	budget: number;
 	onSave: (limits: Record<string, number>) => void;
 };
 
-export function EditLimitsDialog({ open, onOpenChange, rows, budget, onSave }: EditLimitsDialogProps) {
+export function EditLimitsDialog({ open, onOpenChange, rows, focusOn = rows[0]?.label, budget, onSave }: EditLimitsDialogProps) {
 	const [draft, setDraft] = useState<Record<string, string>>({});
 	const value = (row: LimitRow) => draft[row.label] ?? String(row.limit);
 	const total = rows.reduce((sum, row) => sum + Number(value(row) || 0), 0);
@@ -89,11 +89,7 @@ export function EditLimitsDialog({ open, onOpenChange, rows, budget, onSave }: E
 						</DialogClose>
 					</DialogHeader>
 					<DialogBody sx={styles.body}>
-						<DialogDescription>
-							Set how much each category can take in a month. Changes apply to August and reset with
-							it on Sep 1.
-						</DialogDescription>
-						{rows.map((row, index) => (
+						{rows.map((row) => (
 							<div key={row.label}>
 								<div {...stylex.props(styles.rowHead)}>
 									<span {...stylex.props(styles.label)}>{row.label}</span>
@@ -105,7 +101,7 @@ export function EditLimitsDialog({ open, onOpenChange, rows, budget, onSave }: E
 									</span>
 								</div>
 								<LimitInput
-									autoFocus={index === 0}
+									autoFocus={row.label === focusOn}
 									label={`${row.label} limit`}
 									value={value(row)}
 									onChange={(next) => setDraft({ ...draft, [row.label]: next })}
@@ -113,13 +109,12 @@ export function EditLimitsDialog({ open, onOpenChange, rows, budget, onSave }: E
 							</div>
 						))}
 						<p {...stylex.props(styles.summary)}>
-							<strong {...stylex.props(styles.summaryStrong)}>{naira.format(total)}</strong> in limits ·{" "}
-							{naira.format(Math.max(budget - total, 0))} of your {naira.format(budget)} budget not
-							assigned
+							<strong {...stylex.props(styles.summaryStrong)}>{naira.format(Math.max(budget - total, 0))}</strong>{" "}
+							left to assign
 						</p>
 					</DialogBody>
 					<DialogFooter>
-						<DialogClose render={<Button variant="ghost" size="sm" type="button" />}>Cancel</DialogClose>
+						<DialogClose render={<Button variant="secondary" size="sm" type="button" />}>Cancel</DialogClose>
 						<Button size="sm" type="submit">
 							Save limits
 						</Button>
