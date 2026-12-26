@@ -1,4 +1,4 @@
-import { Button, Tooltip, TooltipProvider, TooltipTrigger } from "@expensetracker/ui";
+import { Button, Checkbox, Tooltip, TooltipProvider, TooltipTrigger } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { Activity, CircleCheck, Download, Receipt, TrendingUp } from "lucide-react";
@@ -7,6 +7,7 @@ import { MonthHoverCard, type MonthReason } from "../../../components/month-hove
 import { PeriodPicker } from "../../../components/period-picker";
 import { categoryDot } from "../../../categories";
 import { useMeasure } from "../../../hooks/use-measure";
+import { useRowSelection } from "../../../hooks/use-row-selection";
 import { type DateRange, type Period, periodRange } from "../../../utils/date-ranges";
 import { page } from "../../../ui-styles";
 import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
@@ -213,11 +214,11 @@ const styles = stylex.create({
 	},
 	row: {
 		alignItems: "center",
-		columnGap: space.xl,
+		columnGap: { default: space.xl, "@container (max-width: 760px)": space.sm },
 		display: "grid",
 		gridTemplateColumns: {
-			default: "120px minmax(0, 1fr) 100px 100px 130px",
-			"@container (max-width: 760px)": "minmax(0, 1fr) max-content",
+			default: "16px 120px minmax(0, 1fr) 100px 100px 130px",
+			"@container (max-width: 760px)": "16px minmax(0, 1fr) max-content",
 		},
 		paddingInline: { default: space.lg, "@container (max-width: 760px)": space.md },
 	},
@@ -241,6 +242,7 @@ const styles = stylex.create({
 		paddingBlock: { default: 0, "@container (max-width: 760px)": space.sm },
 		rowGap: space.xxs,
 	},
+	lineGrey: { backgroundColor: color.surfaceMuted },
 	right: { textAlign: "right" },
 	monthName: { color: color.ink, fontWeight: font.weightMedium },
 	change: {
@@ -248,13 +250,15 @@ const styles = stylex.create({
 		color: color.inkSoft,
 		display: "inline-flex",
 		gap: space.xs,
+		gridColumn: { default: "auto", "@container (max-width: 760px)": "2" },
 		gridRow: { default: "auto", "@container (max-width: 760px)": "2" },
 	},
 	spent: {
 		color: color.ink,
 		fontWeight: font.weightSemibold,
-		gridColumn: { default: "auto", "@container (max-width: 760px)": "2" },
+		gridColumn: { default: "auto", "@container (max-width: 760px)": "3" },
 	},
+	difference: { gridColumn: { default: "auto", "@container (max-width: 760px)": "3" } },
 	budgetCell: { color: color.inkFaint },
 });
 
@@ -339,6 +343,9 @@ function ReportsPage() {
 	const [view, setView] = useState<"total" | "category">("total");
 	const [isPending, startView] = useTransition();
 	const [chartRef, chart] = useMeasure<HTMLDivElement>();
+	const { selected, allSelected, someSelected, toggleAll, toggleRow } = useRowSelection(
+		months.map((month) => month.label),
+	);
 
 	const amountY = (value: number) => chartHeight - value * chartScale;
 	const slot = (chart.width - 52) / months.length;
@@ -602,6 +609,12 @@ function ReportsPage() {
 					<h2 {...stylex.props(styles.cardTitle)}>Month by month</h2>
 					<div {...stylex.props(styles.ledger)} role="table" aria-label="Month by month">
 						<div {...stylex.props(styles.row, styles.head)} role="row">
+							<Checkbox
+								aria-label="Select all months"
+								checked={allSelected}
+								indeterminate={someSelected}
+								onCheckedChange={toggleAll}
+							/>
 							<span>Month</span>
 							<span {...stylex.props(styles.wideOnly)}>Biggest change</span>
 							<span {...stylex.props(styles.right)}>Spent</span>
@@ -616,7 +629,20 @@ function ReportsPage() {
 							if (month.now) status = "left";
 							if (over) status = "over";
 							return (
-								<div {...stylex.props(styles.row, styles.line)} key={month.label} role="row">
+								<div
+									{...stylex.props(
+										styles.row,
+										styles.line,
+										selected.includes(month.label) && styles.lineGrey,
+									)}
+									key={month.label}
+									role="row"
+								>
+									<Checkbox
+										aria-label={`Select ${month.long}`}
+										checked={selected.includes(month.label)}
+										onCheckedChange={() => toggleRow(month.label)}
+									/>
 									<span {...stylex.props(styles.monthName)}>{month.long}</span>
 									<span {...stylex.props(styles.change)}>
 										<i {...stylex.props(styles.dot, change.dot)} />
@@ -624,7 +650,7 @@ function ReportsPage() {
 									</span>
 									<strong {...stylex.props(styles.right, styles.spent)}>{naira.format(month.total)}</strong>
 									<span {...stylex.props(styles.right, styles.budgetCell, styles.wideOnly)}>{naira.format(month.budget)}</span>
-									<span {...stylex.props(styles.right, over ? styles.up : styles.positive)}>
+									<span {...stylex.props(styles.right, styles.difference, over ? styles.up : styles.positive)}>
 										{naira.format(Math.abs(difference))} {status}
 									</span>
 								</div>

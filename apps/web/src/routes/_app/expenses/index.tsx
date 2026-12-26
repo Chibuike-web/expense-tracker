@@ -1,5 +1,6 @@
 import {
 	Button,
+	Checkbox,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
@@ -35,6 +36,7 @@ import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
 import { FilterPill } from "../../../components/filter-pill";
 import { useMediaQuery } from "../../../hooks/use-media-query";
+import { useRowSelection } from "../../../hooks/use-row-selection";
 import { page } from "../../../ui-styles";
 import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
@@ -235,7 +237,6 @@ const styles = stylex.create({
 	},
 	sortActive: { color: color.ink },
 	sortGlyph: { color: color.inkFaint },
-	checkbox: { accentColor: color.accent, cursor: "pointer", height: 16, margin: 0, width: 16 },
 	name: {
 		color: color.ink,
 		fontWeight: font.weightMedium,
@@ -374,7 +375,6 @@ function Expenses() {
 	const [descriptionOpen, setDescriptionOpen] = useState(false);
 	const descriptionHidden = useMediaQuery("(max-width: 920px)");
 	const ledgerRef = useRef<HTMLDivElement>(null);
-	const [selected, setSelected] = useState<number[]>([]);
 	const [isPending, startFilter] = useTransition();
 	const deferredQuery = useDeferredValue(query);
 
@@ -386,8 +386,9 @@ function Expenses() {
 			return (Number(left[sort.key]) - Number(right[sort.key])) * factor;
 		});
 
-	const allSelected = visible.length > 0 && visible.every((row) => selected.includes(row.id));
-	const someSelected = !allSelected && visible.some((row) => selected.includes(row.id));
+	const { selected, allSelected, someSelected, toggleAll, toggleRow } = useRowSelection(
+		visible.map((row) => row.id),
+	);
 	const ariaSort = sort.direction === "asc" ? "ascending" : "descending";
 	const SortArrow = sort.direction === "asc" ? ChevronUp : ChevronDown;
 
@@ -398,12 +399,6 @@ function Expenses() {
 					? { key, direction: previous.direction === "asc" ? "desc" : "asc" }
 					: { key, direction: "desc" },
 			),
-		);
-	}
-
-	function toggleRow(id: number) {
-		setSelected((previous) =>
-			previous.includes(id) ? previous.filter((value) => value !== id) : [...previous, id],
 		);
 	}
 
@@ -492,15 +487,11 @@ function Expenses() {
 					<div {...stylex.props(styles.scroller)}>
 					<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
 						<div {...stylex.props(styles.row, styles.head)} role="row">
-							<input
-								{...stylex.props(styles.checkbox)}
+							<Checkbox
 								aria-label="Select all expenses"
 								checked={allSelected}
-								ref={(node) => {
-									if (node) node.indeterminate = someSelected;
-								}}
-								type="checkbox"
-								onChange={() => setSelected(allSelected ? [] : visible.map((row) => row.id))}
+								indeterminate={someSelected}
+								onCheckedChange={toggleAll}
 							/>
 							<span role="columnheader">Expense</span>
 							<span {...stylex.props(styles.description)} role="columnheader">Description</span>
@@ -547,12 +538,10 @@ function Expenses() {
 									)}
 									role="row"
 								>
-									<input
-										{...stylex.props(styles.checkbox)}
+									<Checkbox
 										aria-label={`Select ${expense.name}`}
 										checked={selected.includes(expense.id)}
-										type="checkbox"
-										onChange={() => toggleRow(expense.id)}
+										onCheckedChange={() => toggleRow(expense.id)}
 									/>
 									<EditableText
 										label="Name"

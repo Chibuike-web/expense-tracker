@@ -1,5 +1,6 @@
 import {
 	Button,
+	Checkbox,
 	Dialog,
 	DialogBody,
 	DialogClose,
@@ -42,6 +43,7 @@ import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
 import { FilterPill } from "../../../components/filter-pill";
 import { useMediaQuery } from "../../../hooks/use-media-query";
+import { useRowSelection } from "../../../hooks/use-row-selection";
 import { page, tag } from "../../../ui-styles";
 import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
@@ -199,8 +201,8 @@ const styles = stylex.create({
 		columnGap: { default: space.md, "@container (max-width: 880px)": space.sm },
 		display: "grid",
 		gridTemplateColumns: {
-			default: "minmax(0, 1fr) minmax(0, 1fr) 104px 80px 96px 88px 96px 28px",
-			"@container (max-width: 880px)": "max-content max-content minmax(0, 1fr) max-content 28px",
+			default: "16px minmax(0, 1fr) minmax(0, 1fr) 104px 80px 96px 88px 96px 28px",
+			"@container (max-width: 880px)": "16px max-content max-content minmax(0, 1fr) max-content 28px",
 		},
 		paddingInline: { default: space.lg, "@container (max-width: 880px)": space.md },
 	},
@@ -223,29 +225,30 @@ const styles = stylex.create({
 		minHeight: 56,
 		paddingBlock: { default: 0, "@container (max-width: 880px)": space.xxs },
 	},
-	headExpense: { gridColumn: { default: "auto", "@container (max-width: 880px)": "1 / 4" } },
+	lineGrey: { backgroundColor: color.surfaceMuted },
+	headExpense: { gridColumn: { default: "auto", "@container (max-width: 880px)": "2 / 5" } },
 	headAmount: { textAlign: "right" },
 	name: {
 		color: color.ink,
 		fontWeight: font.weightMedium,
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "1 / 4" },
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "2 / 5" },
 	},
 	soft: { color: color.inkSoft, whiteSpace: "nowrap" },
 	frequency: {
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "2" },
-		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
-	},
-	next: {
 		gridColumn: { default: "auto", "@container (max-width: 880px)": "3" },
 		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
 	},
-	status: {
+	next: {
 		gridColumn: { default: "auto", "@container (max-width: 880px)": "4" },
+		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
+	},
+	status: {
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "5" },
 		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
 		justifySelf: { default: "start", "@container (max-width: 880px)": "end" },
 	},
 	category: {
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "1" },
+		gridColumn: { default: "auto", "@container (max-width: 880px)": "2" },
 		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
 	},
 	amount: {
@@ -344,6 +347,10 @@ function RecurringPage() {
 		.filter((item) =>
 			`${item.name} ${item.description}`.toLowerCase().includes(deferredQuery.trim().toLowerCase()),
 		);
+
+	const { selected, allSelected, someSelected, toggleAll, toggleRow } = useRowSelection(
+		visible.map((item) => item.id),
+	);
 
 	const tabs: { id: Filter; label: string; count: number }[] = [
 		{ id: "all", label: "All", count: inCategory.length },
@@ -467,6 +474,12 @@ function RecurringPage() {
 						<div {...stylex.props(styles.ledger)} role="table" aria-label="Recurring expenses">
 							<div {...stylex.props((isPending || query !== deferredQuery) && styles.pending)}>
 								<div {...stylex.props(styles.row, styles.head)} role="row">
+									<Checkbox
+										aria-label="Select all recurring expenses"
+										checked={allSelected}
+										indeterminate={someSelected}
+										onCheckedChange={toggleAll}
+									/>
 									<span {...stylex.props(styles.headExpense)}>Expense</span>
 									<span {...stylex.props(styles.wideOnly)}>Description</span>
 									<span {...stylex.props(styles.wideOnly)}>Category</span>
@@ -485,7 +498,20 @@ function RecurringPage() {
 								)}
 
 								{visible.map((item) => (
-									<div {...stylex.props(styles.row, styles.line)} key={item.id} role="row">
+									<div
+										{...stylex.props(
+											styles.row,
+											styles.line,
+											selected.includes(item.id) && styles.lineGrey,
+										)}
+										key={item.id}
+										role="row"
+									>
+										<Checkbox
+											aria-label={`Select ${item.name}`}
+											checked={selected.includes(item.id)}
+											onCheckedChange={() => toggleRow(item.id)}
+										/>
 										<EditableText
 											label="Name"
 											value={item.name}
