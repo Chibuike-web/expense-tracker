@@ -62,13 +62,7 @@ const styles = stylex.create({
 		gap: space.md,
 		gridTemplateColumns: { default: "repeat(2, minmax(0, 1fr))", "@media (max-width: 560px)": "1fr" },
 	},
-	profile: {
-		alignItems: "flex-start",
-		display: "flex",
-		flexDirection: { default: "row", "@media (max-width: 860px)": "column" },
-		gap: space.md,
-		justifyContent: "space-between",
-	},
+	photo: { alignItems: "flex-start", display: "flex", flexDirection: "column" },
 	photoError: { color: color.negative, fontSize: font.sizeSm, marginTop: space.xxs },
 	profileActions: { display: "flex", gap: space.xs, justifyContent: "flex-end" },
 	profileAction: { flexGrow: { default: 0, "@media (max-width: 560px)": 1 } },
@@ -217,17 +211,7 @@ function SettingsPage() {
 			</header>
 			<div {...stylex.props(page.root)}>
 				<section {...stylex.props(styles.section)}>
-					<div {...stylex.props(styles.profile)}>
-						<div>
-							<h2 {...stylex.props(styles.sectionTitle)}>Profile</h2>
-							{photoError && (
-								<p {...stylex.props(styles.photoError)} role="alert">
-									{photoError}
-								</p>
-							)}
-						</div>
-						<PhotoPicker initials="AO" photo={profile.photo} onPick={pickPhoto} />
-					</div>
+					<h2 {...stylex.props(styles.sectionTitle)}>Profile</h2>
 					<form
 						{...stylex.props(styles.fields)}
 						noValidate
@@ -236,6 +220,14 @@ function SettingsPage() {
 							if (profileChanged && !isSaving) saveProfile();
 						}}
 					>
+						<div {...stylex.props(styles.photo)}>
+							<PhotoPicker initials="AO" photo={profile.photo} onPick={pickPhoto} />
+							{photoError && (
+								<p {...stylex.props(styles.photoError)} role="alert">
+									{photoError}
+								</p>
+							)}
+						</div>
 						<div {...stylex.props(styles.pair)}>
 							<TextField label="First name" value={profile.firstName} onChange={(value) => changeProfile("firstName", value)} />
 							<TextField label="Last name" value={profile.lastName} onChange={(value) => changeProfile("lastName", value)} />
