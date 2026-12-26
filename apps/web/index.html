@@ -37,7 +37,9 @@
 				box-sizing: border-box;
 			}
 			.boot {
-				background: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
+				--line: light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
+				--surface: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
+				background: var(--surface);
 				display: flex;
 				height: 100vh;
 				overflow: hidden;
@@ -49,6 +51,7 @@
 				display: block;
 				flex-shrink: 0;
 				height: 10px;
+				max-width: 100%;
 				width: var(--w, 100%);
 			}
 			.boot .boot-mark {
@@ -140,21 +143,24 @@
 				margin-left: 0;
 			}
 			.boot-content {
+				container-type: inline-size;
 				flex: 1;
 				min-width: 0;
+				overflow-y: auto;
 			}
 			.boot-topbar,
 			.boot-bottomnav {
 				display: none;
 			}
 			.boot-main {
+				container-type: inline-size;
 				margin-inline: auto;
 				max-width: 1200px;
 				padding: 24px clamp(24px, 3.5vw, 48px);
 			}
 			.boot-header {
 				align-items: center;
-				border-bottom: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
+				border-bottom: 1px solid var(--line);
 				box-sizing: content-box;
 				column-gap: 24px;
 				display: flex;
@@ -165,8 +171,9 @@
 				row-gap: 8px;
 			}
 			.boot .boot-title {
-				height: 18px;
-				width: 88px;
+				background-clip: padding-box;
+				border-block: 2px solid transparent;
+				height: 22px;
 			}
 			.boot-actions {
 				display: flex;
@@ -174,47 +181,384 @@
 			}
 			.boot .boot-button {
 				height: 36px;
-				width: 132px;
 			}
-			.boot .boot-picker {
-				background: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
-				border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
-				width: 280px;
+			.boot .boot-outline {
+				background: var(--surface);
+				border: 1px solid var(--line);
+			}
+			.boot .boot-text {
+				background-clip: padding-box;
+				border-block: 3.5px solid transparent;
+				height: 17px;
+			}
+			.boot .boot-small {
+				background-clip: padding-box;
+				border-block: 3px solid transparent;
+				height: 14px;
+			}
+			.boot-between {
+				align-items: center;
+				display: flex;
+				gap: 16px;
+				justify-content: space-between;
 			}
 			.boot-stats {
-				border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
+				background: var(--line);
+				border: 1px solid var(--line);
 				border-radius: 12px;
 				display: grid;
+				gap: 1px;
 				grid-template-columns: repeat(4, 1fr);
-				margin-bottom: 16px;
+				overflow: hidden;
 			}
-			.boot-stats > div,
-			.boot-panel {
-				display: flex;
-				flex-direction: column;
-				gap: 12px;
-				padding: 18px 20px;
+			.boot-stats-three {
+				grid-template-columns: repeat(3, 1fr);
+			}
+			.boot-stats > div {
+				background: var(--surface);
+				padding: 16px 20px;
 			}
 			.boot .boot-value {
 				height: 20px;
+				margin-block: 10px 2px;
 				width: 110px;
+			}
+			.boot .boot-stat-icon {
+				height: 15px;
+				width: 15px;
 			}
 			.boot-columns {
 				display: grid;
 				gap: 16px;
-				grid-template-columns: minmax(0, 1.7fr) minmax(268px, 0.7fr);
+				grid-template-columns: minmax(0, 1fr) 340px;
+				margin-top: 16px;
 			}
-			.boot-column {
+			.boot-panel {
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 20px;
+			}
+			.boot-chart {
+				align-items: flex-end;
+				display: flex;
+				gap: 2%;
+				padding: 0 0 21px 44px;
+			}
+			.boot .boot-chart i {
+				border-radius: 6px;
+				flex: 1;
+			}
+			.boot-chart .boot-chart-wide {
+				margin-inline: 2.5%;
+			}
+			.boot .boot-split {
+				border-radius: 6px;
+				height: 28px;
+			}
+			.boot-legend {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				margin-top: 20px;
+			}
+			.boot-note {
+				border-top: 1px solid var(--line);
+				margin-top: 16px;
+				padding-top: 18px;
+			}
+			.boot-section-title {
+				margin-top: 24px;
+			}
+			.boot-controls {
+				align-items: center;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 16px;
+				justify-content: space-between;
+				margin-top: 24px;
+			}
+			.boot-finders {
+				display: flex;
+				gap: 8px;
+			}
+			.boot-table,
+			.boot-list {
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				margin-top: 12px;
+				overflow: hidden;
+			}
+			.boot-table > span {
+				align-items: center;
+				border-bottom: 1px solid var(--line);
+				column-gap: var(--gap);
+				display: grid;
+				grid-template-columns: var(--grid);
+				height: var(--row);
+				padding-inline: var(--inset, 20px);
+			}
+			.boot-table > span:first-child {
+				background: light-dark(oklch(98.2% 0.002 248), oklch(21.5% 0.005 265));
+				display: var(--head, grid);
+				height: 40px;
+			}
+			.boot-table > span:last-child,
+			.boot-list > span:last-child {
+				border-bottom: 0;
+			}
+			.boot-table .boot-wide {
+				display: var(--wide, block);
+			}
+			.boot-table .boot-description {
+				display: var(--description, var(--wide, block));
+			}
+			.boot .boot-meta {
+				display: var(--meta, none);
+				margin-top: var(--meta-gap, 11px);
+			}
+			.boot .boot-end {
+				justify-self: end;
+			}
+			.boot-table > span > .boot-end {
+				align-self: var(--end, center);
+				margin-top: var(--end-offset, 0);
+			}
+			.boot .boot-check {
+				align-self: var(--check, center);
+				background: var(--surface);
+				border: 1px solid light-dark(oklch(89.8% 0.004 271), oklch(37% 0.01 265));
+				border-radius: 5px;
+				height: 16px;
+				margin-top: var(--check-offset, 0);
+				width: 16px;
+			}
+			.boot-table > span:first-child > i {
+				align-self: center;
+				margin-top: 0;
+			}
+			.boot-pager {
+				display: flex;
+				justify-content: flex-end;
+				padding: 10px 20px;
+			}
+			.boot-recent {
+				--gap: 24px;
+				--grid: minmax(0, 1fr) minmax(0, 1.4fr) 100px 130px 120px;
+				--row: 52px;
+			}
+			.boot-expenses {
+				--gap: 16px;
+				--grid: 16px minmax(0, 1fr) minmax(0, 1.4fr) 108px 138px 120px 28px;
+				--row: 52px;
+			}
+			.boot-recurring {
+				--gap: 16px;
+				--grid: 16px minmax(0, 1fr) minmax(0, 1fr) 104px 80px 96px 88px 96px 28px;
+				--row: 56px;
+			}
+			.boot-months {
+				--gap: 24px;
+				--grid: 16px 120px minmax(0, 1fr) 100px 100px 130px;
+				--row: 52px;
+			}
+			.boot-list > span {
+				align-items: center;
+				border-bottom: 1px solid var(--line);
+				display: flex;
+				gap: 16px;
+				height: 68px;
+				padding-inline: 20px;
+			}
+			.boot-list > span > div {
+				min-width: 0;
+			}
+			.boot-list > span > :last-child {
+				margin-left: auto;
+			}
+			.boot .boot-tile {
+				border-radius: 8px;
+				height: 36px;
+				width: 36px;
+			}
+			.boot-group {
+				margin-top: 20px;
+			}
+			.boot-group .boot-list {
+				margin-top: 8px;
+			}
+			.boot-banner {
+				align-items: center;
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				display: grid;
+				gap: 12px;
+				grid-template-columns: 32px minmax(0, 1fr) auto;
+				padding: 12px 16px;
+			}
+			.boot .boot-banner-wrap {
+				display: none;
+			}
+			.boot-month-card {
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+			}
+			.boot .boot-meter {
+				height: 28px;
+				margin-top: 24px;
+			}
+			.boot-month-stats {
+				border-top: 1px solid var(--line);
+				display: grid;
+				gap: 16px;
+				grid-template-columns: repeat(3, 1fr);
+				margin-top: 20px;
+				padding-top: 20px;
+			}
+			.boot-month-stats > div {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				justify-content: space-between;
+			}
+			.boot-limits {
+				display: grid;
+				gap: 20px 24px;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				margin-top: 16px;
+			}
+			.boot .boot-limit-bar {
+				height: 18px;
+				margin-block: 10px;
+			}
+			.boot-settings {
+				border-top: 1px solid var(--line);
+				display: grid;
+				gap: 16px 24px;
+				grid-template-columns: 280px minmax(0, 560px);
+				justify-content: center;
+				margin-top: 16px;
+				padding-block: 20px;
+			}
+			.boot-settings:first-child {
+				border-top: 0;
+				margin-top: 0;
+				padding-top: 0;
+			}
+			.boot-fields {
 				display: flex;
 				flex-direction: column;
 				gap: 16px;
+				min-width: 0;
 			}
-			.boot-panel {
-				border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
-				border-radius: 12px;
-				height: var(--h);
+			.boot-pair {
+				display: grid;
+				gap: 16px;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+			.boot .boot-input {
+				height: 36px;
+				margin-top: 8px;
+			}
+			.boot .boot-photo {
+				height: 56px;
+				width: 56px;
+			}
+			.boot-setting {
+				align-items: center;
+				border-top: 1px solid var(--line);
+				display: flex;
+				height: var(--height, 58.5px);
+				justify-content: space-between;
+			}
+			.boot-setting:first-child {
+				border-top: 0;
+			}
+			.boot .boot-toggle {
+				height: 24px;
+				width: 40px;
+			}
+			.boot-details {
+				align-items: start;
+				display: grid;
+				gap: 16px;
+				grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+			}
+			.boot-hero {
+				align-items: center;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				padding: 24px;
+			}
+			.boot .boot-mark-large {
+				border-radius: 16px;
+				height: 64px;
+				width: 64px;
+			}
+			.boot-active {
+				background: light-dark(oklch(97.3% 0.002 248), oklch(27.5% 0.007 265));
+				border-radius: 999px;
+			}
+			.boot .boot-active i {
+				background: light-dark(oklch(91% 0.004 265), oklch(37% 0.01 265));
+			}
+			@container (max-width: 880px) {
+				.boot-recurring {
+					--check: start;
+					--check-offset: 14px;
+					--end: start;
+					--end-offset: 17px;
+					--gap: 12px;
+					--grid: 16px minmax(0, 1fr) max-content 28px;
+					--inset: 16px;
+					--meta: block;
+					--meta-gap: 26px;
+					--row: 81px;
+					--wide: none;
+				}
+			}
+			@container (max-width: 760px) {
+				.boot-months {
+					--check: start;
+					--check-offset: 12px;
+					--gap: 12px;
+					--grid: 16px minmax(0, 1fr) max-content;
+					--inset: 16px;
+					--meta: block;
+					--row: 63px;
+					--wide: none;
+				}
+			}
+			@container (max-width: 640px) {
+				.boot-banner {
+					grid-template-columns: 32px minmax(0, 1fr);
+				}
+				.boot-banner .boot-actions {
+					grid-column: 1 / -1;
+				}
+				.boot-banner .boot-actions i {
+					flex: 1;
+				}
+			}
+			@container (max-width: 395px) {
+				.boot .boot-banner-wrap {
+					display: block;
+				}
+			}
+			@container (max-width: 560px) {
+				.boot-actions-stack {
+					flex-direction: column;
+					width: 100%;
+				}
+				.boot .boot-actions-stack i {
+					width: 100%;
+				}
 			}
 			@media (max-width: 1020px) {
+				.boot .boot-note-end {
+					display: none;
+				}
 				.boot-main {
 					padding-inline: 24px;
 				}
@@ -223,11 +567,33 @@
 				}
 			}
 			@media (max-width: 920px) {
-				.boot-stats {
+				.boot-stats:not(.boot-stats-three) {
 					grid-template-columns: repeat(2, 1fr);
+				}
+				.boot-limits,
+				.boot-details {
+					grid-template-columns: 1fr;
+				}
+				.boot-expenses {
+					--description: none;
+					--grid: 16px minmax(0, 1fr) 108px 138px 120px 28px;
+				}
+			}
+			@media (max-width: 860px) {
+				.boot-settings {
+					grid-template-columns: 1fr;
 				}
 			}
 			@media (max-width: 720px) {
+				.boot {
+					display: block;
+					height: auto;
+					min-height: 100vh;
+					overflow: visible;
+				}
+				.boot-content {
+					overflow-y: visible;
+				}
 				.boot-sidebar {
 					display: none;
 				}
@@ -251,15 +617,43 @@
 					width: 18px;
 				}
 				.boot-main {
-					padding: 20px 16px;
+					padding: 20px 16px 92px;
 				}
 				.boot-header {
 					border-bottom: 0;
 					padding: 20px 16px 0;
 				}
+				.boot-finders,
+				.boot .boot-tabs {
+					width: 100%;
+				}
+				.boot .boot-search-box {
+					flex: 1;
+				}
+				.boot-recent {
+					--grid: minmax(0, 1fr) max-content;
+					--head: none;
+					--inset: 16px;
+					--meta: block;
+					--row: 64px;
+					--wide: none;
+				}
+				.boot-expenses {
+					--check: start;
+					--check-offset: 14px;
+					--end: start;
+					--end-offset: 17px;
+					--gap: 12px;
+					--grid: 16px minmax(0, 1fr) max-content 28px;
+					--inset: 16px;
+					--meta: block;
+					--meta-gap: 26px;
+					--row: 81px;
+					--wide: none;
+				}
 				.boot-bottomnav {
-					background: light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265));
-					border: 1px solid light-dark(oklch(94.4% 0.003 286), oklch(29% 0.007 265));
+					background: var(--surface);
+					border: 1px solid var(--line);
 					border-radius: 999px;
 					bottom: 20px;
 					display: flex;
@@ -271,7 +665,6 @@
 				}
 				.boot-tab {
 					align-items: center;
-					border-radius: 999px;
 					display: flex;
 					gap: 8px;
 					height: 36px;
@@ -279,20 +672,26 @@
 					min-width: 44px;
 					padding-inline: 12px;
 				}
-				.boot-tab-active {
-					background: light-dark(oklch(97.3% 0.002 248), oklch(27.5% 0.007 265));
+				.boot-tab:not(.boot-active) .boot-label {
+					display: none;
 				}
 			}
 			@media (max-width: 560px) {
-				.boot-stats {
+				.boot .boot-stats {
 					grid-template-columns: 1fr;
 				}
-				.boot-actions {
-					flex-direction: column;
-					width: 100%;
+				.boot-pair,
+				.boot-month-stats {
+					grid-template-columns: 1fr;
 				}
-				.boot .boot-button {
-					width: 100%;
+				.boot .boot-meter {
+					margin-top: 63px;
+				}
+				.boot-month-stats {
+					gap: 12px;
+				}
+				.boot-month-stats > div {
+					flex-direction: row;
 				}
 			}
 			@keyframes boot-pulse {
@@ -314,12 +713,12 @@
 				<div class="boot-sidebar">
 					<span class="boot-row boot-head"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i><i class="boot-icon boot-trailing"></i></span>
 					<span class="boot-row boot-search"><i class="boot-icon"></i><i class="boot-label" style="--w: 56px"></i><i class="boot-kbd boot-trailing"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 36px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 60px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 50px"></i></span>
-					<span class="boot-row"><i class="boot-icon"></i><i class="boot-label" style="--w: 52px"></i></span>
+					<span class="boot-row" data-page="inbox"><i class="boot-icon"></i><i class="boot-label" style="--w: 36px"></i><i class="boot-count boot-trailing" style="--w: 8px"></i></span>
+					<span class="boot-row" data-page="dashboard"><i class="boot-icon"></i><i class="boot-label" style="--w: 60px"></i></span>
+					<span class="boot-row" data-page="expenses"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span>
+					<span class="boot-row" data-page="recurring"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span>
+					<span class="boot-row" data-page="reports"><i class="boot-icon"></i><i class="boot-label" style="--w: 50px"></i></span>
+					<span class="boot-row" data-page="budgets"><i class="boot-icon"></i><i class="boot-label" style="--w: 52px"></i></span>
 					<span class="boot-row boot-heading"><i class="boot-label" style="--w: 60px"></i><i class="boot-icon"></i></span>
 					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 52px"></i></span>
 					<span class="boot-row"><i class="boot-dot"></i><i class="boot-label" style="--w: 32px"></i></span>
@@ -333,31 +732,222 @@
 						<span class="boot-row"><i class="boot-mark"></i><i class="boot-label" style="--w: 64px"></i></span>
 						<span class="boot-topbar-actions"><i class="boot-icon"></i><i class="boot-icon"></i></span>
 					</div>
-					<div class="boot-header">
-						<i class="boot-title"></i>
-						<div class="boot-actions"><i class="boot-button boot-picker"></i><i class="boot-button"></i></div>
-					</div>
-					<div class="boot-main">
-						<div class="boot-stats">
-							<div><i style="--w: 48px"></i><i class="boot-value"></i></div>
-							<div><i style="--w: 64px"></i><i class="boot-value"></i></div>
-							<div><i style="--w: 80px"></i><i class="boot-value"></i></div>
-							<div><i style="--w: 80px"></i><i class="boot-value"></i></div>
-						</div>
-						<div class="boot-columns">
-							<div class="boot-column">
-								<div class="boot-panel" style="--h: 324px"><i style="--w: 88px"></i></div>
-								<div class="boot-panel" style="--h: 379px"><i style="--w: 56px"></i></div>
-							</div>
-							<div class="boot-column">
-								<div class="boot-panel" style="--h: 305px"><i style="--w: 72px"></i></div>
-								<div class="boot-panel" style="--h: 91px"><i style="--w: 96px"></i></div>
-							</div>
-						</div>
-					</div>
+					<div id="boot-page"></div>
 				</div>
-				<div class="boot-bottomnav"><span class="boot-tab boot-tab-active"><i class="boot-icon"></i><i style="--w: 63px"></i></span><span class="boot-tab"><i class="boot-icon"></i></span><span class="boot-tab"><i class="boot-icon"></i></span><span class="boot-tab"><i class="boot-icon"></i></span><span class="boot-tab"><i class="boot-icon"></i></span></div>
+				<div class="boot-bottomnav"><span class="boot-tab" data-page="dashboard"><i class="boot-icon"></i><i class="boot-label" style="--w: 63px"></i></span><span class="boot-tab" data-page="expenses"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span><span class="boot-tab" data-page="recurring"><i class="boot-icon"></i><i class="boot-label" style="--w: 62px"></i></span><span class="boot-tab" data-page="reports"><i class="boot-icon"></i><i class="boot-label" style="--w: 51px"></i></span><span class="boot-tab" data-page="budgets"><i class="boot-icon"></i><i class="boot-label" style="--w: 53px"></i></span></div>
 			</div>
+			<script>
+				function bootStat(width) {
+					return `<div><div class="boot-between"><i class="boot-small" style="--w: ${width}px"></i><i class="boot-stat-icon"></i></div><i class="boot-value"></i></div>`;
+				}
+				function bootHeader(titleWidth, actions) {
+					return `<div class="boot-header"><i class="boot-title" style="--w: ${titleWidth}px"></i>${actions}</div>`;
+				}
+				function bootLegend(rows) {
+					return `<div class="boot-legend">${`<div class="boot-between"><i class="boot-text" style="--w: 84px"></i><i class="boot-text" style="--w: 62px"></i></div>`.repeat(rows)}</div>`;
+				}
+				function bootNotice(titleWidth, copyWidth) {
+					return `<span><i class="boot-tile"></i><div><i class="boot-text" style="--w: ${titleWidth}px"></i><i class="boot-small" style="--w: ${copyWidth}px"></i></div><i class="boot-small" style="--w: 48px"></i></span>`;
+				}
+				function bootField(labelWidth) {
+					return `<div><i class="boot-text" style="--w: ${labelWidth}px"></i><i class="boot-input boot-outline"></i></div>`;
+				}
+				function bootSetting(titleWidth, copyWidth) {
+					return `<div class="boot-setting"><div><i class="boot-text" style="--w: ${titleWidth}px"></i><i class="boot-small" style="--w: ${copyWidth}px"></i></div><i class="boot-toggle"></i></div>`;
+				}
+				function bootAction(titleWidth, buttonWidth) {
+					return `<div class="boot-setting" style="--height: 60px"><i style="--w: ${titleWidth}px"></i><i class="boot-button boot-outline" style="--w: ${buttonWidth}px"></i></div>`;
+				}
+
+				const bootPath = location.pathname.split("/").filter(Boolean);
+				const bootName = bootPath[0] ?? "dashboard";
+				let bootMarkup;
+
+				switch (bootPath.length > 1 ? "details" : bootName) {
+					case "expenses": {
+						const row = `<span><i class="boot-check"></i><div><i style="--w: 108px"></i><i class="boot-meta" style="--w: 124px"></i></div><i class="boot-description" style="--w: 140px"></i><i class="boot-wide" style="--w: 44px"></i><i class="boot-wide" style="--w: 72px"></i><i class="boot-end" style="--w: 58px"></i><i class="boot-end" style="--w: 16px"></i></span>`;
+						bootMarkup = `
+							${bootHeader(82, `<div class="boot-actions"><i class="boot-button boot-outline" style="--w: 92px"></i><i class="boot-button" style="--w: 132px"></i></div>`)}
+							<div class="boot-main">
+								<div class="boot-stats boot-stats-three">${bootStat(76)}${bootStat(56)}${bootStat(94)}</div>
+								<div class="boot-controls">
+									<i class="boot-button boot-tabs" style="--w: 246px"></i>
+									<div class="boot-finders"><i class="boot-button boot-search-box boot-outline" style="--w: 320px"></i><i class="boot-button boot-outline" style="--w: 81px"></i></div>
+								</div>
+								<div class="boot-table boot-expenses">
+									<span><i class="boot-check"></i><i class="boot-small" style="--w: 48px"></i><i class="boot-small boot-description" style="--w: 64px"></i><i class="boot-small boot-wide" style="--w: 28px"></i><i class="boot-small boot-wide" style="--w: 50px"></i><i class="boot-small boot-end" style="--w: 46px"></i></span>
+									${row.repeat(10)}
+									<div class="boot-pager"><i class="boot-button" style="--w: 155px"></i></div>
+								</div>
+							</div>`;
+						break;
+					}
+					case "recurring": {
+						const row = `<span><i class="boot-check"></i><div><i style="--w: 104px"></i><i class="boot-meta" style="--w: 170px"></i></div><i class="boot-wide" style="--w: 96px"></i><i class="boot-wide" style="--w: 72px"></i><i class="boot-wide" style="--w: 50px"></i><i class="boot-wide" style="--w: 44px"></i><i class="boot-wide" style="--w: 68px; height: 24px"></i><i class="boot-end" style="--w: 58px"></i><i class="boot-end" style="--w: 16px"></i></span>`;
+						bootMarkup = `
+							${bootHeader(82, `<div class="boot-actions"><i class="boot-button" style="--w: 132px"></i></div>`)}
+							<div class="boot-main">
+								<div class="boot-stats">${bootStat(72)}${bootStat(76)}${bootStat(98)}${bootStat(140)}</div>
+								<div class="boot-controls">
+									<i class="boot-button boot-tabs" style="--w: 229px"></i>
+									<div class="boot-finders"><i class="boot-button boot-search-box boot-outline" style="--w: 240px"></i><i class="boot-button boot-outline" style="--w: 81px"></i></div>
+								</div>
+								<div class="boot-table boot-recurring">
+									<span><i class="boot-check"></i><i class="boot-small" style="--w: 48px"></i><i class="boot-small boot-wide" style="--w: 64px"></i><i class="boot-small boot-wide" style="--w: 50px"></i><i class="boot-small boot-wide" style="--w: 58px"></i><i class="boot-small boot-wide" style="--w: 76px"></i><i class="boot-small boot-wide" style="--w: 36px"></i><i class="boot-small boot-end" style="--w: 46px"></i></span>
+									${row.repeat(5)}
+								</div>
+							</div>`;
+						break;
+					}
+					case "reports": {
+						const row = `<span><i class="boot-check"></i><div><i style="--w: 72px"></i><i class="boot-meta" style="--w: 110px"></i></div><i class="boot-wide" style="--w: 112px"></i><div class="boot-end"><i class="boot-end" style="--w: 58px"></i><i class="boot-meta" style="--w: 58px"></i></div><i class="boot-wide boot-end" style="--w: 58px"></i><i class="boot-wide boot-end" style="--w: 88px"></i></span>`;
+						const category = `<div class="boot-between" style="height: 40px"><i class="boot-text" style="--w: 90px"></i><i class="boot-text" style="--w: 116px"></i></div>`;
+						bootMarkup = `
+							${bootHeader(68, `<div class="boot-actions boot-actions-stack"><i class="boot-button boot-outline" style="--w: 279px"></i><i class="boot-button boot-outline" style="--w: 92px"></i></div>`)}
+							<div class="boot-main">
+								<div class="boot-stats">${bootStat(92)}${bootStat(90)}${bootStat(82)}${bootStat(100)}</div>
+								<div class="boot-columns">
+									<div class="boot-panel">
+										<div class="boot-between"><i style="--w: 118px"></i><i class="boot-button" style="--w: 163px"></i></div>
+										<div class="boot-chart" style="height: 236px; margin-top: 16px">
+											<i class="boot-chart-wide" style="height: 100%"></i><i class="boot-chart-wide" style="height: 72%"></i><i class="boot-chart-wide" style="height: 68%"></i><i class="boot-chart-wide" style="height: 74%"></i><i class="boot-chart-wide" style="height: 85%"></i><i class="boot-chart-wide" style="height: 78%"></i>
+										</div>
+										<i class="boot-text" style="--w: 150px; margin-top: 16px"></i>
+									</div>
+									<div class="boot-panel">
+										<i class="boot-text" style="--w: 98px"></i>
+										<i class="boot-small" style="--w: 124px; margin-top: 4px"></i>
+										<div class="boot-legend" style="gap: 4px; margin-top: 16px">${category.repeat(5)}</div>
+										<div class="boot-note"><i class="boot-text" style="--w: 270px"></i><i class="boot-text boot-note-end" style="--w: 24px"></i></div>
+									</div>
+								</div>
+								<div class="boot-section-title"><i class="boot-text" style="--w: 106px"></i></div>
+								<div class="boot-table boot-months">
+									<span><i class="boot-check"></i><i class="boot-small" style="--w: 38px"></i><i class="boot-small boot-wide" style="--w: 88px"></i><i class="boot-small boot-end" style="--w: 34px"></i><i class="boot-small boot-wide boot-end" style="--w: 42px"></i><i class="boot-small boot-wide boot-end" style="--w: 60px"></i></span>
+									${row.repeat(6)}
+								</div>
+							</div>`;
+						break;
+					}
+					case "budgets": {
+						const monthStat = `<div><i class="boot-small" style="--w: 80px"></i><i class="boot-text" style="--w: 62px"></i></div>`;
+						const limit = `<div><div class="boot-between"><i class="boot-text" style="--w: 82px"></i><i class="boot-text" style="--w: 126px"></i></div><i class="boot-limit-bar"></i><i class="boot-small" style="--w: 84px"></i></div>`;
+						bootMarkup = `
+							${bootHeader(70, `<div class="boot-actions boot-actions-stack"><i class="boot-button boot-outline" style="--w: 279px"></i><i class="boot-button" style="--w: 126px"></i></div>`)}
+							<div class="boot-main">
+								<div class="boot-banner">
+									<i style="--w: 32px; height: 32px"></i>
+									<div><i class="boot-text" style="--w: 210px"></i><i class="boot-text" style="--w: 240px; margin-top: 2px"></i><i class="boot-text boot-banner-wrap" style="--w: 60px"></i></div>
+									<div class="boot-actions"><i class="boot-button boot-outline" style="--w: 114px"></i><i class="boot-button" style="--w: 97px"></i></div>
+								</div>
+								<div class="boot-columns">
+									<div class="boot-panel boot-month-card">
+										<div class="boot-between"><div><i class="boot-text" style="--w: 102px"></i><i class="boot-value" style="--w: 200px; margin-block: 6px 2px"></i></div><i style="--w: 115px; height: 25px"></i></div>
+										<i class="boot-meter"></i>
+										<div class="boot-month-stats">${monthStat.repeat(3)}</div>
+									</div>
+									<div class="boot-panel">
+										<i class="boot-text" style="--w: 74px"></i>
+										<i class="boot-split" style="margin-top: 16px"></i>
+										${bootLegend(6)}
+									</div>
+								</div>
+								<div class="boot-between boot-section-title"><i style="--w: 98px"></i><i class="boot-button boot-outline" style="--w: 111px"></i></div>
+								<div class="boot-limits">${limit.repeat(5)}</div>
+							</div>`;
+						break;
+					}
+					case "inbox":
+						bootMarkup = `
+							${bootHeader(48, `<i class="boot-button boot-outline" style="--w: 151px"></i>`)}
+							<div class="boot-main">
+								<i class="boot-button boot-tabs" style="--w: 225px"></i>
+								<div class="boot-group"><i class="boot-small" style="--w: 34px"></i><div class="boot-list">${bootNotice(240, 160)}${bootNotice(210, 180)}</div></div>
+								<div class="boot-group"><i class="boot-small" style="--w: 90px"></i><div class="boot-list">${bootNotice(184, 130)}${bootNotice(160, 130)}${bootNotice(196, 260)}</div></div>
+								<div class="boot-group"><i class="boot-small" style="--w: 40px"></i><div class="boot-list">${bootNotice(210, 100)}</div></div>
+							</div>`;
+						break;
+					case "settings":
+						bootMarkup = `
+							${bootHeader(70, "")}
+							<div class="boot-main">
+								<div class="boot-settings">
+									<i class="boot-text" style="--w: 42px"></i>
+									<div class="boot-fields">
+										<i class="boot-photo"></i>
+										<div class="boot-pair">${bootField(66)}${bootField(66)}</div>
+										<div>${bootField(36)}<i class="boot-small" style="--w: 240px; margin-top: 9px"></i></div>
+									</div>
+								</div>
+								<div class="boot-settings">
+									<i class="boot-text" style="--w: 78px"></i>
+									<div class="boot-fields">
+										<div><i class="boot-text" style="--w: 44px"></i><i class="boot-input" style="--w: 250px"></i></div>
+										${bootField(58)}
+										<div class="boot-pair"><div>${bootField(100)}<i class="boot-small" style="--w: 140px; margin-top: 9px"></i></div>${bootField(94)}</div>
+										${bootField(76)}
+									</div>
+								</div>
+								<div class="boot-settings">
+									<i class="boot-text" style="--w: 84px"></i>
+									<div>${bootSetting(86, 280)}${bootSetting(94, 240)}${bootSetting(106, 130)}${bootSetting(120, 190)}</div>
+								</div>
+								<div class="boot-settings">
+									<i class="boot-text" style="--w: 54px"></i>
+									<div>${bootAction(62, 151)}${bootSetting(130, 280)}${bootAction(130, 131)}</div>
+								</div>
+								<div class="boot-settings">
+									<i class="boot-text" style="--w: 66px"></i>
+									<div>${bootAction(124, 124)}${bootAction(96, 129)}</div>
+								</div>
+							</div>`;
+						break;
+					case "details": {
+						const detail = `<div class="boot-setting" style="--height: 46px"><i style="--w: 90px"></i><i style="--w: 110px"></i></div>`;
+						bootMarkup = `
+							${bootHeader(120, `<i style="--w: 132px"></i>`)}
+							<div class="boot-main">
+								<div class="boot-details">
+									<div class="boot-panel boot-hero"><i class="boot-mark-large"></i><i style="--w: 80px; height: 24px"></i><i style="--w: 150px; height: 32px"></i><i class="boot-small" style="--w: 144px"></i><i class="boot-button boot-outline" style="--w: 210px"></i></div>
+									<div>
+										<div class="boot-panel"><i class="boot-text" style="--w: 98px; margin-bottom: 20px"></i>${detail.repeat(5)}</div>
+										<div class="boot-panel" style="height: 174px; margin-top: 16px"><i class="boot-text" style="--w: 52px"></i></div>
+									</div>
+								</div>
+							</div>`;
+						break;
+					}
+					default: {
+						const row = `<span><div><i style="--w: 124px"></i><i class="boot-meta" style="--w: 110px"></i></div><i class="boot-wide" style="--w: 120px"></i><i class="boot-wide" style="--w: 44px"></i><i class="boot-wide" style="--w: 72px"></i><i class="boot-end" style="--w: 58px"></i></span>`;
+						const bars = [53, 12, 67, 17, 46, 58, 39, 18, 20, 35, 32, 100, 21, 55, 89];
+						bootMarkup = `
+							${bootHeader(80, `<div class="boot-actions boot-actions-stack"><i class="boot-button boot-outline" style="--w: 279px"></i><i class="boot-button" style="--w: 132px"></i></div>`)}
+							<div class="boot-main">
+								<div class="boot-stats">${bootStat(34)}${bootStat(56)}${bootStat(74)}${bootStat(108)}</div>
+								<div class="boot-columns">
+									<div class="boot-panel">
+										<div class="boot-between"><i style="--w: 62px"></i><i class="boot-button" style="--w: 133px"></i></div>
+										<div class="boot-chart" style="height: 180px; margin-top: 24px">${bars.map((height) => `<i style="height: ${height}%"></i>`).join("")}</div>
+									</div>
+									<div class="boot-panel">
+										<i style="--w: 78px; margin-block: 13px"></i>
+										<i class="boot-split" style="margin-top: 21px"></i>
+										${bootLegend(5)}
+									</div>
+								</div>
+								<div class="boot-between boot-section-title"><i class="boot-text" style="--w: 112px"></i><i class="boot-text" style="--w: 50px"></i></div>
+								<div class="boot-table boot-recent">
+									<span><i class="boot-small" style="--w: 48px"></i><i class="boot-small" style="--w: 64px"></i><i class="boot-small" style="--w: 28px"></i><i class="boot-small" style="--w: 50px"></i><i class="boot-small boot-end" style="--w: 46px"></i></span>
+									${row.repeat(5)}
+								</div>
+							</div>`;
+					}
+				}
+				document.getElementById("boot-page").innerHTML = bootMarkup;
+				for (const link of document.querySelectorAll(`[data-page="${bootName}"]`)) {
+					link.classList.add("boot-active");
+				}
+			</script>
 		</div>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
