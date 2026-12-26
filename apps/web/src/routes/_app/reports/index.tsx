@@ -172,31 +172,18 @@ const styles = stylex.create({
 	ranks: { display: "flex", flexDirection: "column", gap: space.xxs, marginTop: space.md },
 	rank: {
 		alignItems: "center",
-		borderRadius: radius.sm,
+		columnGap: space.sm,
 		display: "grid",
-		gridTemplateColumns: "24px 1fr auto 56px",
-		height: 36,
-		overflow: "hidden",
-		paddingInline: space.xs,
+		fontVariantNumeric: "tabular-nums",
+		gridTemplateColumns: "20px 1fr auto 56px",
+		height: 40,
 		position: "relative",
 	},
-	rankShare: { bottom: 0, left: 0, position: "absolute", top: 0, zIndex: 0 },
-	rankCell: { alignItems: "center", display: "inline-flex", gap: space.xs, position: "relative", zIndex: 1 },
+	rankBar: { borderRadius: 2, bottom: 0, height: 4, left: 0, position: "absolute" },
 	rankNumber: { color: color.inkFaint },
-	rankAmount: {
-		color: color.ink,
-		fontVariantNumeric: "tabular-nums",
-		fontWeight: font.weightSemibold,
-		position: "relative",
-		zIndex: 1,
-	},
-	rankDelta: {
-		fontSize: font.sizeSm,
-		fontVariantNumeric: "tabular-nums",
-		position: "relative",
-		textAlign: "right",
-		zIndex: 1,
-	},
+	rankLabel: { alignItems: "center", display: "inline-flex", gap: space.xs },
+	rankAmount: { color: color.ink, fontWeight: font.weightSemibold },
+	rankDelta: { fontSize: font.sizeSm, textAlign: "right" },
 	up: { color: color.negative },
 	down: { color: color.positive },
 	flat: { color: color.inkFaint },
@@ -305,11 +292,11 @@ const partName = {
 };
 
 const topCategories = [
-	{ label: "Housing", amount: 1080000, delta: "0%", trend: "flat", share: 100, dot: categoryDot.purple, soft: color.tagPurpleSoft },
-	{ label: "Food", amount: 552000, delta: "+12%", trend: "up", share: 51, dot: categoryDot.green, soft: color.tagGreenSoft },
-	{ label: "Transport", amount: 386000, delta: "−4%", trend: "down", share: 36, dot: categoryDot.amber, soft: color.tagAmberSoft },
-	{ label: "Lifestyle", amount: 305900, delta: "+9%", trend: "up", share: 28, dot: categoryDot.pink, soft: color.tagPinkSoft },
-	{ label: "Utilities", amount: 290500, delta: "+3%", trend: "up", share: 27, dot: categoryDot.blue, soft: color.tagBlueSoft },
+	{ label: "Housing", amount: 1080000, delta: "0%", trend: "flat", share: 100, dot: categoryDot.purple },
+	{ label: "Food", amount: 552000, delta: "+12%", trend: "up", share: 51, dot: categoryDot.green },
+	{ label: "Transport", amount: 386000, delta: "−4%", trend: "down", share: 36, dot: categoryDot.amber },
+	{ label: "Lifestyle", amount: 305900, delta: "+9%", trend: "up", share: 28, dot: categoryDot.pink },
+	{ label: "Utilities", amount: 290500, delta: "+3%", trend: "up", share: 27, dot: categoryDot.blue },
 ] as const;
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -588,13 +575,10 @@ function ReportsPage() {
 					<div {...stylex.props(styles.ranks)}>
 						{topCategories.map((item, index) => (
 							<div {...stylex.props(styles.rank)} key={item.label}>
-								<span
-									{...stylex.props(styles.rankShare)}
-									style={{ backgroundColor: item.soft, width: `${item.share}%` }}
-								/>
-								<span {...stylex.props(styles.rankCell, styles.rankNumber)}>{index + 1}</span>
-								<span {...stylex.props(styles.rankCell)}>
-									<i {...stylex.props(styles.dot, item.dot)} />
+								<span {...stylex.props(styles.rankBar, item.dot)} style={{ width: `${item.share}%` }} />
+								<span {...stylex.props(styles.rankNumber)}>{index + 1}</span>
+								<span {...stylex.props(styles.rankLabel)}>
+									<i {...stylex.props(styles.keyDot, item.dot)} />
 									{item.label}
 								</span>
 								<strong {...stylex.props(styles.rankAmount)}>{naira.format(item.amount)}</strong>
