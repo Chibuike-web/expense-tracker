@@ -148,11 +148,7 @@ const styles = stylex.create({
 	pink: { fill: color.tagPink },
 	monthSlot: { bottom: 0, position: "absolute", top: 0 },
 	monthTrigger: {
-		backgroundColor: {
-			default: "transparent",
-			":hover": `color-mix(in oklch, ${color.ink} 6%, transparent)`,
-			":focus-visible": `color-mix(in oklch, ${color.ink} 6%, transparent)`,
-		},
+		backgroundColor: "transparent",
 		borderRadius: radius.sm,
 		borderWidth: 0,
 		boxShadow: { default: "none", ":focus-visible": shadow.focusRing },
@@ -161,6 +157,7 @@ const styles = stylex.create({
 		padding: 0,
 		width: "100%",
 	},
+	monthOpen: { backgroundColor: `color-mix(in oklch, ${color.ink} 6%, transparent)` },
 	keys: {
 		color: color.inkSoft,
 		display: "flex",
@@ -340,6 +337,7 @@ function ReportsPage() {
 		range: periodRange("this-month"),
 	});
 	const [view, setView] = useState<"total" | "category">("total");
+	const [openMonth, setOpenMonth] = useState<string | null>(null);
 	const [isPending, startView] = useTransition();
 	const [chartRef, chart] = useMeasure<HTMLDivElement>();
 	const { selected, allSelected, someSelected, toggleAll, toggleRow } = useRowSelection(
@@ -349,6 +347,11 @@ function ReportsPage() {
 	const amountY = (value: number) => chartHeight - value * chartScale;
 	const slot = (chart.width - 52) / months.length;
 	const barWidth = Math.min(slot * 0.6, 56);
+
+	function changeOpenMonth(month: string, open: boolean) {
+		if (open) setOpenMonth(month);
+		else setOpenMonth((current) => (current === month ? null : current));
+	}
 
 	return (
 		<>
@@ -530,10 +533,17 @@ function ReportsPage() {
 									const spokenReasons = reasons.map((reason) => `${reason.name} ${reason.amount}`).join(", ");
 
 									return (
-										<Tooltip key={month.label}>
+										<Tooltip
+											key={month.label}
+											open={openMonth === month.label}
+											onOpenChange={(open) => changeOpenMonth(month.label, open)}
+											disableHoverablePopup
+										>
 											<div {...stylex.props(styles.monthSlot)} style={{ left: 52 + index * slot, width: slot }}>
 												<TooltipTrigger
-													sx={styles.monthTrigger}
+													sx={[styles.monthTrigger, openMonth === month.label && styles.monthOpen]}
+													closeOnClick={false}
+													onClick={() => setOpenMonth(month.label)}
 													aria-label={`${month.long}, ${total}, ${difference} ${verdict}. ${spokenReasons}`}
 												/>
 											</div>
