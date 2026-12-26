@@ -26,6 +26,9 @@ const styles = stylex.create({
 	mobileTopbar: {
 		alignItems: "center",
 		backgroundColor: color.surface,
+		borderBottomColor: color.line,
+		borderBottomStyle: "solid",
+		borderBottomWidth: 1,
 		display: { default: "none", "@media (max-width: 720px)": "flex" },
 		justifyContent: "space-between",
 		minHeight: 52,
