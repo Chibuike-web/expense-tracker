@@ -78,7 +78,7 @@ const styles = stylex.create({
 		},
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightRegular,
-		minHeight: size.controlSm,
+		minHeight: size.controlLg,
 		paddingInlineStart: space.xs,
 		paddingInlineEnd: space.insetSm,
 	},
@@ -109,8 +109,8 @@ const styles = stylex.create({
 		borderWidth: 0,
 		fontWeight: font.weightRegular,
 		gap: space.xs,
-		height: size.controlMd,
-		minHeight: size.controlMd,
+		height: size.controlLg,
+		minHeight: size.controlLg,
 		paddingInlineStart: space.insetSm,
 		paddingInlineEnd: space.sm,
 	},
@@ -144,7 +144,7 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 				{quickAmounts.map((amount) => (
 					<Button
 						key={amount}
-						variant="secondary"
+						variant="tertiary"
 						size="sm"
 						sx={styles.quickAmount}
 						type="button"
@@ -236,7 +236,7 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 
 					<DialogFooter sx={styles.footer}>
 						<DialogClose
-							render={<Button variant="ghost" size="sm" sx={styles.chip} type="button" />}
+							render={<Button variant="secondary" size="sm" type="button" />}
 						>
 							Cancel
 						</DialogClose>

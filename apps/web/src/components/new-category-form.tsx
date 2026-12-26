@@ -44,9 +44,6 @@ const styles = stylex.create({
 		justifyContent: "flex-end",
 		paddingBlockStart: space.xxs,
 	},
-	cancel: {
-		backgroundColor: { default: color.surfaceMuted, ":hover": color.iconChipHover },
-	},
 });
 
 const swatches = [
@@ -98,7 +95,7 @@ export function NewCategoryForm({ nameRef, onCancel }: NewCategoryFormProps) {
 			</div>
 
 			<div {...stylex.props(styles.footer)}>
-				<Button variant="ghost" size="sm" sx={styles.cancel} type="button" onClick={onCancel}>
+				<Button variant="secondary" size="sm" type="button" onClick={onCancel}>
 					Cancel
 				</Button>
 				<Button type="submit" size="sm">

@@ -47,7 +47,7 @@ export function DeleteExpenseDialog({ expense, open, onOpenChange, onDelete, fin
 					</DialogDescription>
 				</DialogBody>
 				<DialogFooter>
-					<DialogClose render={<Button variant="ghost" size="sm" type="button" />}>Cancel</DialogClose>
+					<DialogClose render={<Button variant="secondary" size="sm" type="button" />}>Cancel</DialogClose>
 					<Button variant="danger" size="sm" type="button" onClick={onDelete}>
 						Delete
 					</Button>

@@ -58,10 +58,18 @@ const styles = stylex.create({
 
 	secondary: {
 		backgroundColor: {
-			default: color.button,
-			":hover": color.buttonHover,
+			default: color.buttonSecondary,
+			":hover": color.buttonSecondaryHover,
 		},
-		borderColor: { default: color.line, ":hover": color.lineStrong },
+		color: color.ink,
+	},
+
+	tertiary: {
+		backgroundColor: {
+			default: "transparent",
+			":hover": color.surfaceMuted,
+		},
+		borderColor: color.lineStrong,
 		borderStyle: "solid",
 		borderWidth: 1,
 		color: color.ink,
@@ -118,7 +126,7 @@ const styles = stylex.create({
 			},
 		},
 	},
-	iconSecondary: {
+	iconTertiary: {
 		color: { default: color.inkSoft, ":hover": color.ink },
 	},
 	iconGhost: {
@@ -165,6 +173,7 @@ const sizeStyles = stylex.create({
 const variantStyles = {
 	primary: styles.primary,
 	secondary: styles.secondary,
+	tertiary: styles.tertiary,
 	danger: styles.danger,
 	ghost: styles.ghost,
 	link: styles.link,
@@ -192,7 +201,7 @@ export function Button({ variant = "primary", size = "default", sx, ...props }: 
 				sizeStyles[size],
 				variantStyles[variant],
 				isIcon && styles.icon,
-				isIcon && variant === "secondary" && styles.iconSecondary,
+				isIcon && variant === "tertiary" && styles.iconTertiary,
 				isIcon && variant === "ghost" && styles.iconGhost,
 				sx,
 			)}

@@ -30,7 +30,7 @@ export function CategoryFilter({ value, onChange }: CategoryFilterProps) {
 			<CategoryDrawer
 				title="Filter by category"
 				trigger={
-					<Button variant="secondary" size="sm">
+					<Button variant="tertiary" size="sm">
 						<ListFilter size={16} /> Filter
 					</Button>
 				}
@@ -43,7 +43,7 @@ export function CategoryFilter({ value, onChange }: CategoryFilterProps) {
 
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger render={<Button variant="secondary" size="sm" type="button" />}>
+			<DropdownMenuTrigger render={<Button variant="tertiary" size="sm" type="button" />}>
 				<ListFilter size={16} /> Filter
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" sideOffset={4}>

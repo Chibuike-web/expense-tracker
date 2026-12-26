@@ -19,6 +19,8 @@ export const color = stylex.defineVars({
 	surfaceSunken: "light-dark(oklch(98.2% 0.002 248), oklch(21.5% 0.005 265))",
 	button: "light-dark(oklch(100% 0 0), oklch(32% 0.009 265))",
 	buttonHover: "light-dark(oklch(98.5% 0.001 286), oklch(37% 0.01 265))",
+	buttonSecondary: "light-dark(oklch(94.4% 0.003 286), oklch(32% 0.009 265))",
+	buttonSecondaryHover: "light-dark(oklch(91.5% 0.004 286), oklch(37% 0.01 265))",
 	iconChip: "light-dark(oklch(97.3% 0.002 248), oklch(32% 0.009 265))",
 	iconChipHover: "light-dark(oklch(94.4% 0.003 286), oklch(37% 0.01 265))",
 	sidebar: "light-dark(oklch(100% 0 0), oklch(19.5% 0.004 265))",

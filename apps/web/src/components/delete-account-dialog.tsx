@@ -61,7 +61,7 @@ export function DeleteAccountDialog({ open, onOpenChange, onDelete }: DeleteAcco
 						<TextField autoFocus label="Type DELETE to confirm" value={typed} onChange={setTyped} />
 					</DialogBody>
 					<DialogFooter>
-						<DialogClose render={<Button variant="ghost" size="sm" type="button" />}>Cancel</DialogClose>
+						<DialogClose render={<Button variant="secondary" size="sm" type="button" />}>Cancel</DialogClose>
 						<Button variant="danger" size="sm" type="submit" disabled={typed !== "DELETE"}>
 							Delete account
 						</Button>

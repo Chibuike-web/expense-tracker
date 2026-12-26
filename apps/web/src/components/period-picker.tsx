@@ -73,7 +73,7 @@ export function PeriodPicker({ value, range, onPeriodChange, onRangeApply }: Per
 			<Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
 				<DrawerTrigger
 					render={
-						<Button variant="secondary" size="sm" sx={styles.trigger} aria-label="Reporting period" />
+						<Button variant="tertiary" size="sm" sx={styles.trigger} aria-label="Reporting period" />
 					}
 				>
 					<Calendar size={16} />

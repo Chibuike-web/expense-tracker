@@ -101,7 +101,7 @@ export function ChangePasswordDialog({ open, onOpenChange, onUpdated }: ChangePa
 						/>
 					</DialogBody>
 					<DialogFooter>
-						<DialogClose render={<Button variant="ghost" size="sm" type="button" />}>Cancel</DialogClose>
+						<DialogClose render={<Button variant="secondary" size="sm" type="button" />}>Cancel</DialogClose>
 						<Button size="sm" type="submit">
 							Update password
 						</Button>

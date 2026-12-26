@@ -16,7 +16,7 @@ import {
 const styles = stylex.create({
 	trigger: {
 		alignItems: "center",
-		backgroundColor: color.button,
+		backgroundColor: "transparent",
 		borderColor: { default: color.lineInput, ":hover": color.lineStrong },
 		borderRadius: radius.full,
 		borderStyle: "solid",
