@@ -1,6 +1,6 @@
 import { Toast } from "@base-ui/react/toast";
 import * as stylex from "@stylexjs/stylex";
-import { Check, CircleAlert } from "lucide-react";
+import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import {
 	color,
@@ -53,16 +53,16 @@ const styles = stylex.create({
 	swiping: { transition: "none" },
 	icon: {
 		alignItems: "center",
-		backgroundColor: color.positiveSoft,
+		backgroundColor: color.positiveFill,
 		borderRadius: radius.full,
-		color: color.positive,
+		color: color.onAccent,
 		display: "inline-flex",
 		flexShrink: 0,
 		height: 18,
 		justifyContent: "center",
 		width: 18,
 	},
-	iconError: { backgroundColor: color.negativeSoft, color: color.negative },
+	iconError: { backgroundColor: color.negativeFill },
 	text: { display: "flex", flexDirection: "column", minWidth: 0 },
 	title: {
 		color: color.ink,
@@ -118,7 +118,7 @@ function ToastList() {
 			}
 		>
 			<span {...stylex.props(styles.icon, toast.type === "error" && styles.iconError)}>
-				{toast.type === "error" ? <CircleAlert size={11} /> : <Check size={11} />}
+				{toast.type === "error" ? <X size={11} strokeWidth={3} /> : <Check size={11} strokeWidth={3} />}
 			</span>
 			<div {...stylex.props(styles.text)}>
 				<Toast.Title {...stylex.props(styles.title)} />

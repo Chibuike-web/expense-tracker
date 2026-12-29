@@ -54,6 +54,7 @@ export const color = stylex.defineVars({
 	overlay: "light-dark(oklch(17.8% 0.006 271 / 24%), oklch(0% 0 0 / 60%))",
 
 	positive: "light-dark(oklch(55.9% 0.131 156), oklch(73% 0.15 157))",
+	positiveFill: "oklch(55.9% 0.131 156)",
 	positiveSoft: "light-dark(oklch(96.5% 0.02 165), oklch(28% 0.05 157))",
 	positiveBorder: "light-dark(oklch(87.6% 0.06 163), oklch(42% 0.08 157))",
 	warning: "light-dark(oklch(55.5% 0.122 64.4), oklch(75% 0.14 76))",
