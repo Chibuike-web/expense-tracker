@@ -6,7 +6,7 @@ const styles = stylex.create({
 	field: { display: "flex", flexDirection: "column", gap: space.xs, minWidth: 0 },
 	label: { color: color.inkSoft, fontSize: font.sizeBase },
 	input: {
-		backgroundColor: color.surface,
+		backgroundColor: "transparent",
 		borderColor: { default: color.lineInput, ":focus": color.accentBorder },
 		borderRadius: radius.full,
 		borderStyle: "solid",

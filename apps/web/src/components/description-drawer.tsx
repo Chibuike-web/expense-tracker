@@ -14,8 +14,8 @@ const styles = stylex.create({
 		paddingInline: space.md,
 	},
 	input: {
-		backgroundColor: color.surface,
-		borderColor: { default: color.lineStrong, ":focus": color.accentBorder },
+		backgroundColor: "transparent",
+		borderColor: { default: color.lineInput, ":focus": color.accentBorder },
 		borderRadius: radius.lg,
 		borderStyle: "solid",
 		borderWidth: 1,

@@ -17,7 +17,7 @@ const styles = stylex.create({
 	trigger: {
 		alignItems: "center",
 		backgroundColor: "transparent",
-		borderColor: { default: color.lineInput, ":hover": color.lineStrong },
+		borderColor: { default: color.lineInput, ":hover": color.lineInputHover },
 		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,
@@ -43,7 +43,7 @@ const styles = stylex.create({
 			outlineWidth: 2,
 		},
 	},
-	triggerOpen: { borderColor: color.lineStrong },
+	triggerOpen: { borderColor: color.lineInputHover },
 	triggerIcon: { color: color.inkSoft, display: "inline-flex" },
 	value: { flex: 1, textAlign: "start" },
 	placeholder: { color: color.inkFaint },

@@ -37,7 +37,8 @@ export const color = stylex.defineVars({
 	line: "light-dark(oklch(94.4% 0.003 286), oklch(28.5% 0 0))",
 	lineSoft: "light-dark(oklch(96.2% 0.003 286), oklch(26% 0 0))",
 	lineStrong: "light-dark(oklch(89.8% 0.004 271), oklch(34.8% 0 0))",
-	lineInput: "light-dark(oklch(92.2% 0 0), oklch(32.1% 0 0))",
+	lineInput: "light-dark(oklch(92.2% 0 0), oklch(41% 0 0))",
+	lineInputHover: "light-dark(oklch(89.8% 0.004 271), oklch(50% 0 0))",
 
 	accent: "light-dark(oklch(57.39% 0.2343 260.56), oklch(57% 0.16 259))",
 	accentText: "light-dark(oklch(57.39% 0.2343 260.56), oklch(74% 0.1 257))",

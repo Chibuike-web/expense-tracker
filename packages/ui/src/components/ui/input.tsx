@@ -13,10 +13,10 @@ import {
 
 const styles = stylex.create({
 	base: {
-		backgroundColor: color.surface,
+		backgroundColor: "transparent",
 		borderColor: {
 			default: color.lineInput,
-			":hover": { default: color.lineStrong, ":focus-visible": color.accentBorder },
+			":hover": { default: color.lineInputHover, ":focus-visible": color.accentBorder },
 			":focus-visible": color.accentBorder,
 		},
 		borderRadius: radius.md,
