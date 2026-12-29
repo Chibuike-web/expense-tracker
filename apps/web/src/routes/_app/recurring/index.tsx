@@ -156,7 +156,7 @@ const styles = stylex.create({
 	},
 	search: {
 		alignItems: "center",
-		backgroundColor: color.surfaceSunken,
+		backgroundColor: color.surfaceMuted,
 		borderColor: { default: color.line, ":focus-within": color.accentBorder },
 		borderRadius: radius.full,
 		borderStyle: "solid",
