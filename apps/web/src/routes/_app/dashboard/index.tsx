@@ -168,6 +168,7 @@ const styles = stylex.create({
 		gridTemplateColumns: "10px 1fr auto",
 	},
 	legendDot: { borderRadius: radius.full, height: 8, width: 8 },
+	otherDot: { backgroundColor: color.inkFaint },
 	legendLabel: { color: color.inkSoft },
 	legendAmount: {
 		color: color.ink,
@@ -326,6 +327,17 @@ function Dashboard() {
 	const todayX = chart.width - Math.max(slot / 2, 20);
 	const secondWeek = view === "daily" ? 7 : 1;
 
+	const biggestFirst = [...categorySpend].sort((a, b) => b.amount - a.amount);
+	let shownCategories = biggestFirst;
+	if (biggestFirst.length > 5) {
+		const others = biggestFirst.slice(4);
+		const otherAmount = others.reduce((sum, item) => sum + item.amount, 0);
+		shownCategories = [
+			...biggestFirst.slice(0, 4),
+			{ label: "Other", amount: otherAmount, dot: styles.otherDot },
+		];
+	}
+
 	return (
 		<>
 			<header {...stylex.props(styles.header)}>
@@ -470,7 +482,7 @@ function Dashboard() {
 					<article {...stylex.props(styles.card, styles.categoryCard)}>
 						<h2 {...stylex.props(styles.cardTitle, styles.categoryTitle)}>By category</h2>
 						<div {...stylex.props(styles.split)} aria-hidden="true">
-							{categorySpend.map((item) => (
+							{shownCategories.map((item) => (
 								<i
 									{...stylex.props(styles.splitPart, item.dot)}
 									key={item.label}
@@ -479,7 +491,7 @@ function Dashboard() {
 							))}
 						</div>
 						<div {...stylex.props(styles.legend)}>
-							{categorySpend.map((item) => (
+							{shownCategories.map((item) => (
 								<div {...stylex.props(styles.legendRow)} key={item.label}>
 									<span {...stylex.props(styles.legendDot, item.dot)} />
 									<span {...stylex.props(styles.legendLabel)}>{item.label}</span>
