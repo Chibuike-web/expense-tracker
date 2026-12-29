@@ -301,7 +301,7 @@ const styles = stylex.create({
 		minWidth: size.controlSm,
 		transition: `background-color ${motion.fast}`,
 	},
-	pagerCurrent: { backgroundColor: color.accentSoft, color: color.accentInk },
+	pagerCurrent: { backgroundColor: color.buttonSecondaryHover },
 	pagerDisabled: { cursor: "not-allowed", opacity: 0.35 },
 });
 

@@ -7,7 +7,7 @@ const fontFamily =
 	'"Inter Variable", Inter, "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
 const baseFontSize = "14px";
 const defaultTracking = "-0.02em";
-const sidebarLogo = "light-dark(oklch(60.5% 0.186 257.6), oklch(65% 0.12 257))";
+const sidebarLogo = "light-dark(oklch(60.5% 0.16 257.6), oklch(65% 0.145 257))";
 const surface = "light-dark(oklch(100% 0 0), oklch(20.9% 0 0))";
 
 export const color = stylex.defineVars({
@@ -40,17 +40,17 @@ export const color = stylex.defineVars({
 	lineInput: "light-dark(oklch(92.2% 0 0), oklch(41% 0 0))",
 	lineInputHover: "light-dark(oklch(89.8% 0.004 271), oklch(50% 0 0))",
 
-	accent: "light-dark(oklch(57.39% 0.2343 260.56), oklch(57% 0.16 259))",
-	accentText: "light-dark(oklch(57.39% 0.2343 260.56), oklch(74% 0.1 257))",
-	accentTextHover: "light-dark(oklch(50% 0.207 260.8), oklch(81% 0.075 256))",
-	accentHover: "light-dark(oklch(50% 0.207 260.8), oklch(51% 0.15 259))",
+	accent: "oklch(57% 0.2 260)",
+	accentText: "light-dark(oklch(57% 0.2 260), oklch(73% 0.13 257))",
+	accentTextHover: "light-dark(oklch(50% 0.18 260), oklch(80% 0.095 256))",
+	accentHover: "oklch(50% 0.18 260)",
 	accentLight: "oklch(68.8% 0.166 256.2)",
-	accentSoft: "light-dark(oklch(96.6% 0.016 263), oklch(27.5% 0.045 262))",
-	accentBorder: "light-dark(oklch(82.9% 0.085 261), oklch(45% 0.08 259))",
-	accentRing: "light-dark(oklch(57.39% 0.2343 260.56 / 14%), oklch(70% 0.115 258 / 28%))",
-	accentInk: "light-dark(oklch(51.6% 0.197 259.5), oklch(77% 0.09 256))",
+	accentSoft: "light-dark(oklch(96.6% 0.016 263), oklch(27.5% 0.06 262))",
+	accentBorder: "light-dark(oklch(82.9% 0.075 261), oklch(45% 0.1 259))",
+	accentRing: "light-dark(oklch(57% 0.2 260 / 14%), oklch(70% 0.145 258 / 28%))",
+	accentInk: "light-dark(oklch(51.6% 0.17 259.5), oklch(76% 0.115 256))",
 	onAccent: "oklch(100% 0 0)",
-	focusOutline: "light-dark(oklch(57.39% 0.2343 260.56 / 55%), oklch(70% 0.115 258 / 70%))",
+	focusOutline: "light-dark(oklch(57% 0.2 260 / 55%), oklch(70% 0.145 258 / 70%))",
 	overlay: "light-dark(oklch(17.8% 0.006 271 / 24%), oklch(0% 0 0 / 60%))",
 
 	positive: "light-dark(oklch(55.9% 0.131 156), oklch(73% 0.15 157))",
@@ -87,13 +87,13 @@ export const color = stylex.defineVars({
 
 export const shadow = stylex.defineVars({
 	card: "0 1px 2px light-dark(oklch(17.8% 0.006 271 / 4%), oklch(0% 0 0 / 30%))",
-	button: "inset 0 1px 0 oklch(100% 0 0 / 18%), 0 1px 2px light-dark(oklch(57.39% 0.2343 260.56 / 24%), oklch(0% 0 0 / 30%))",
+	button: "inset 0 1px 0 oklch(100% 0 0 / 18%), 0 1px 2px light-dark(oklch(57% 0.2 260 / 24%), oklch(0% 0 0 / 30%))",
 	chip: "0 2px 10px light-dark(oklch(29.3% 0.094 265 / 8%), oklch(0% 0 0 / 40%))",
 	tab: "0 1px 2px light-dark(oklch(17.8% 0.006 271 / 8%), oklch(0% 0 0 / 40%))",
 	raised:
 		"0 1px 2px light-dark(oklch(17.8% 0.006 271 / 5%), oklch(0% 0 0 / 40%)), 0 8px 24px light-dark(oklch(17.8% 0.006 271 / 8%), oklch(0% 0 0 / 40%))",
 	menu: "0 12px 28px light-dark(oklch(20.9% 0.017 264 / 14%), oklch(0% 0 0 / 50%))",
-	focusRing: "0 0 0 3px light-dark(oklch(57.39% 0.2343 260.56 / 14%), oklch(70% 0.115 258 / 28%))",
+	focusRing: "0 0 0 3px light-dark(oklch(57% 0.2 260 / 14%), oklch(70% 0.145 258 / 28%))",
 	window:
 		"0 1px 1px light-dark(oklch(17.8% 0.006 271 / 4%), oklch(0% 0 0 / 30%)), 0 12px 40px light-dark(oklch(17.8% 0.006 271 / 8%), oklch(0% 0 0 / 50%))",
 });
@@ -200,8 +200,8 @@ export const globals = stylex.defineVars({
 	"--font-size": baseFontSize,
 	"--tracking": defaultTracking,
 	"--page-background": surface,
-	"--selection": "light-dark(oklch(57.39% 0.2343 260.56 / 16%), oklch(69.3% 0.11 258.8 / 30%))",
+	"--selection": "light-dark(oklch(57% 0.2 260 / 16%), oklch(69.3% 0.14 258.8 / 30%))",
 	"--scrollbar-thumb": "light-dark(oklch(17.8% 0.006 271 / 20%), oklch(100% 0 0 / 22%))",
-	"--focus-outline": "light-dark(oklch(57.39% 0.2343 260.56 / 55%), oklch(69.3% 0.11 258.8 / 70%))",
+	"--focus-outline": "light-dark(oklch(57% 0.2 260 / 55%), oklch(69.3% 0.14 258.8 / 70%))",
 	"--sidebar-accent": sidebarLogo,
 });

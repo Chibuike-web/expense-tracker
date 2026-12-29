@@ -66,7 +66,7 @@ const styles = stylex.create({
 		justifyContent: "center",
 	},
 	cell: { display: "flex", justifyContent: "center" },
-	band: { backgroundColor: color.accentSoft },
+	band: { backgroundColor: color.buttonSecondary },
 	roundStart: { borderEndStartRadius: radius.full, borderStartStartRadius: radius.full },
 	roundEnd: { borderEndEndRadius: radius.full, borderStartEndRadius: radius.full },
 	day: {
