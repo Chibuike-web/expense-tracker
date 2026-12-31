@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Agentation } from "agentation";
 import { NotFound } from "./components/not-found";
+import { PageError } from "./components/page-error";
 import { routeTree } from "./routeTree.gen";
 import "@fontsource-variable/inter";
 import "./styles.css";
@@ -18,6 +19,7 @@ const queryClient = new QueryClient({
 const router = createRouter({
 	routeTree,
 	context: { queryClient },
+	defaultErrorComponent: PageError,
 	defaultNotFoundComponent: NotFound,
 	defaultPreload: "intent",
 });
