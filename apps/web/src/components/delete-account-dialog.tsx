@@ -1,23 +1,22 @@
 import {
+	AlertDialog,
 	Button,
-	Dialog,
 	DialogBody,
 	DialogClose,
 	DialogContent,
+	DialogDescription,
 	DialogFooter,
-	DialogHeader,
 	DialogTitle,
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
-import { X } from "lucide-react";
 import { useState } from "react";
 import { TextField } from "./text-field";
-import { color, font, space } from "../tokens.stylex";
+import { font, space } from "../tokens.stylex";
 
 const styles = stylex.create({
 	content: { width: 420 },
-	body: { display: "flex", flexDirection: "column", gap: space.md, padding: space.md },
-	copy: { color: color.inkSoft, fontSize: font.sizeBase, lineHeight: font.leadingNormal },
+	body: { gap: space.xs, padding: space.md, paddingBlockEnd: 0 },
+	copy: { lineHeight: font.leadingNormal, marginBlockEnd: space.xs },
 });
 
 type DeleteAccountDialogProps = {
@@ -30,7 +29,7 @@ export function DeleteAccountDialog({ open, onOpenChange, onDelete }: DeleteAcco
 	const [typed, setTyped] = useState("");
 
 	return (
-		<Dialog
+		<AlertDialog
 			open={open}
 			onOpenChange={(value) => {
 				onOpenChange(value);
@@ -47,17 +46,12 @@ export function DeleteAccountDialog({ open, onOpenChange, onDelete }: DeleteAcco
 						setTyped("");
 					}}
 				>
-					<DialogHeader>
-						<DialogTitle>Delete account</DialogTitle>
-						<DialogClose render={<Button variant="ghost" size="iconSm" aria-label="Close" />}>
-							<X size={14} />
-						</DialogClose>
-					</DialogHeader>
 					<DialogBody sx={styles.body}>
-						<p {...stylex.props(styles.copy)}>
+						<DialogTitle>Delete account</DialogTitle>
+						<DialogDescription sx={styles.copy}>
 							This permanently deletes your account, your ledger and its 24 expenses, budgets and
 							categories, and it can't be undone.
-						</p>
+						</DialogDescription>
 						<TextField autoFocus label="Type DELETE to confirm" value={typed} onChange={setTyped} />
 					</DialogBody>
 					<DialogFooter>
@@ -68,6 +62,6 @@ export function DeleteAccountDialog({ open, onOpenChange, onDelete }: DeleteAcco
 					</DialogFooter>
 				</form>
 			</DialogContent>
-		</Dialog>
+		</AlertDialog>
 	);
 }
