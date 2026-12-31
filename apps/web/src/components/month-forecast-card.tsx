@@ -44,7 +44,7 @@ const styles = stylex.create({
 	bar: { backgroundColor: color.accent, width: "70%" },
 	coming: { backgroundColor: color.accentBorder },
 	overBudget: { backgroundColor: color.tagAmber },
-	open: { backgroundColor: color.ink },
+	open: { backgroundColor: `color-mix(in oklch, ${color.ink} 6%, transparent)` },
 	axis: {
 		color: color.inkFaint,
 		display: "flex",
@@ -149,7 +149,7 @@ export function MonthForecastCard({
 							disableHoverablePopup
 						>
 							<TooltipTrigger
-								sx={styles.day}
+								sx={[styles.day, day.label === openDay && styles.open]}
 								closeOnClick={false}
 								onClick={() => setOpenDay(day.label)}
 								tabIndex={index === today - 1 ? 0 : -1}
@@ -160,7 +160,6 @@ export function MonthForecastCard({
 										styles.bar,
 										index >= today && styles.coming,
 										day.isOver && styles.overBudget,
-										day.label === openDay && styles.open,
 									)}
 									style={{ height: `${(day.total / tallest) * 100}%` }}
 								/>

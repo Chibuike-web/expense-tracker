@@ -50,7 +50,7 @@ const styles = stylex.create({
 		gap: space.md,
 		gridTemplateColumns: {
 			default: "minmax(0, 1fr) 340px",
-			"@media (max-width: 1020px)": "1fr",
+			"@container (max-width: 880px)": "1fr",
 		},
 	},
 	card: {
@@ -71,7 +71,7 @@ const styles = stylex.create({
 		fontVariantNumeric: "tabular-nums",
 		fontWeight: font.weightSemibold,
 	},
-	meter: { height: 28, marginTop: space.xl },
+	meter: { marginTop: space.xl },
 	meterFill: { backgroundColor: color.accent },
 	stats: {
 		borderTopColor: color.line,
@@ -121,8 +121,7 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 	},
 	limitOf: { color: color.inkFaint, fontSize: font.sizeSm, fontWeight: font.weightRegular },
-	bar: { height: 18, marginBlock: space.xs },
-	barOver: { backgroundColor: color.negative },
+	bar: { marginBlock: space.xs },
 	limitFoot: { fontSize: font.sizeSm, fontVariantNumeric: "tabular-nums" },
 	footMuted: { color: color.inkFaint },
 	footOver: { color: color.negative },
@@ -290,7 +289,8 @@ function BudgetsPage() {
 								</div>
 								<BudgetBar
 									label="Spent so far"
-									percent={usedPercent}
+									spent={spent}
+									limit={budget}
 									note={`${naira.format(paceGap)} ${ahead ? "ahead of" : "behind"} pace`}
 									noteSx={ahead && styles.statWarning}
 									fillSx={styles.meterFill}
@@ -343,13 +343,24 @@ function BudgetsPage() {
 							{byUse.map((row) => {
 								const percent = Math.round((row.spent / row.limit) * 100);
 								const isOver = row.spent > row.limit;
-								const isNear = !isOver && percent >= 90;
+								const left = naira.format(Math.abs(row.limit - row.spent));
+
+								let status = `${left} left`;
+								let statusStyle: stylex.StyleXStyles = styles.footMuted;
+								if (percent >= 90) {
+									status = `Near limit · ${left} left`;
+									statusStyle = styles.footNear;
+								}
+								if (isOver) {
+									status = `Over by ${left}`;
+									statusStyle = styles.footOver;
+								}
 
 								return (
 									<div {...stylex.props(styles.limit)} key={row.label}>
 										<div {...stylex.props(styles.limitHead)}>
 											<span {...stylex.props(styles.limitName)}>
-												<span {...stylex.props(styles.dot, isOver ? styles.barOver : row.dot)} />
+												<span {...stylex.props(styles.dot, row.dot)} />
 												{row.label}
 											</span>
 											<strong {...stylex.props(styles.limitAmount)}>
@@ -359,27 +370,17 @@ function BudgetsPage() {
 										</div>
 										<BudgetBar
 											label={row.label}
-											percent={percent}
+											spent={row.spent}
+											limit={row.limit}
 											note={
 												isOver
 													? "Nothing left to spend"
 													: `${naira.format(Math.floor((row.limit - row.spent) / daysLeft))} a day until Aug ${monthDays}`
 											}
-											fillSx={isOver ? styles.barOver : row.dot}
+											fillSx={row.dot}
 											sx={styles.bar}
 										/>
-										<span
-											{...stylex.props(
-												styles.limitFoot,
-												isOver ? styles.footOver : isNear ? styles.footNear : styles.footMuted,
-											)}
-										>
-											{isOver
-												? `Over by ${naira.format(row.spent - row.limit)}`
-												: isNear
-													? `Near limit · ${naira.format(row.limit - row.spent)} left`
-													: `${naira.format(row.limit - row.spent)} left`}
-										</span>
+										<span {...stylex.props(styles.limitFoot, statusStyle)}>{status}</span>
 									</div>
 								);
 							})}
