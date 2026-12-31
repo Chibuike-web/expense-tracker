@@ -1,15 +1,18 @@
-import { Button } from "@expensetracker/ui";
+import { Button, Tab, Tabs, TooltipProvider } from "@expensetracker/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Activity, Gauge, PiggyBank, Plus, Receipt } from "lucide-react";
-import { useState, useTransition } from "react";
+import { Gauge, PiggyBank, Plus, Receipt } from "lucide-react";
+import { format } from "date-fns";
+import { type KeyboardEvent, useState, useTransition } from "react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
 import { PeriodPicker } from "../../../components/period-picker";
+import { SpendingColumn } from "../../../components/spending-column";
+import { CategoryTile } from "../../../components/category-tile";
 import { categoryDot } from "../../../categories";
 import { useMeasure } from "../../../hooks/use-measure";
 import { type DateRange, type Period, periodRange } from "../../../utils/date-ranges";
-import { page } from "../../../ui-styles";
-import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
+import { page, table } from "../../../ui-styles";
+import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
@@ -52,8 +55,7 @@ const styles = stylex.create({
 		display: "grid",
 		gap: 1,
 		gridTemplateColumns: {
-			default: "repeat(4, 1fr)",
-			"@media (max-width: 920px)": "repeat(2, 1fr)",
+			default: "repeat(3, 1fr)",
 			"@media (max-width: 560px)": "1fr",
 		},
 		overflow: "hidden",
@@ -85,14 +87,12 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
 	},
-	tileNote: { color: color.inkSoft, fontSize: font.sizeSm, fontWeight: font.weightRegular },
-	tilePositive: { color: color.positive },
 	columns: {
 		display: "grid",
 		gap: space.md,
 		gridTemplateColumns: {
 			default: "minmax(0, 1fr) 340px",
-			"@media (max-width: 1020px)": "1fr",
+			"@container (max-width: 880px)": "1fr",
 		},
 		marginTop: space.md,
 	},
@@ -116,32 +116,9 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 	},
 	categoryTitle: { lineHeight: size.controlLg },
-	tabs: {
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.full,
-		display: "flex",
-		gap: space.xxxs,
-		padding: space.xxxs,
-	},
-	tab: {
-		backgroundColor: "transparent",
-		borderRadius: radius.full,
-		borderWidth: 0,
-		color: color.inkSoft,
-		cursor: "pointer",
-		fontFamily: "inherit",
-		fontSize: font.sizeBase,
-		fontWeight: font.weightMedium,
-		height: size.controlMd,
-		paddingInline: space.sm,
-	},
-	tabActive: {
-		backgroundColor: color.surfaceSelected,
-		boxShadow: shadow.tab,
-		color: color.ink,
-	},
 	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
-	chartFrame: { height: 180, marginTop: space.xl },
+	chartFrame: { height: 180, marginTop: space.xl, position: "relative" },
+	chartColumns: { bottom: 0, display: "flex", left: 48, position: "absolute", right: 0, top: 0 },
 	chart: { display: "block", height: "100%", overflow: "visible", width: "100%" },
 	chartBar: { fill: color.accent },
 	chartHatch: { stroke: color.surface, strokeWidth: 2 },
@@ -185,72 +162,34 @@ const styles = stylex.create({
 		textDecorationLine: { default: "none", ":hover": "underline" },
 	},
 	ledger: {
-		borderColor: color.line,
-		borderRadius: radius.lg,
-		borderStyle: "solid",
-		borderWidth: 1,
-		fontVariantNumeric: "tabular-nums",
 		display: { default: "block", "@media (max-width: 720px)": "none" },
+		fontVariantNumeric: "tabular-nums",
 		marginTop: space.sm,
-		overflowX: "auto",
-		scrollbarWidth: "none",
 	},
-	ledgerInner: { minWidth: 640 },
+	ledgerInner: { minWidth: 760 },
 	list: {
-		borderColor: color.line,
-		borderRadius: radius.lg,
-		borderStyle: "solid",
-		borderWidth: 1,
 		display: { default: "none", "@media (max-width: 720px)": "block" },
 		listStyle: "none",
-		marginTop: space.sm,
-		overflow: "hidden",
+		marginTop: space.xs,
 		padding: 0,
 	},
 	listItem: {
 		alignItems: "center",
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: { default: 1, ":last-child": 0 },
 		display: "flex",
-		gap: space.md,
-		justifyContent: "space-between",
+		gap: space.sm,
 		paddingBlock: space.sm,
-		paddingInline: space.md,
 	},
-	listText: { display: "flex", flexDirection: "column", gap: space.xxs, minWidth: 0 },
-	listMeta: {
-		alignItems: "center",
-		color: color.inkSoft,
-		display: "flex",
-		gap: space.xs,
-	},
+	listText: { display: "flex", flex: 1, flexDirection: "column", gap: space.xxs, minWidth: 0 },
+	listMeta: { color: color.inkSoft },
 	row: {
 		alignItems: "center",
-		columnGap: space.xl,
+		columnGap: space.md,
 		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr) 100px 130px 120px",
-		paddingInline: space.lg,
+		gridTemplateColumns: "32px minmax(0, 1fr) minmax(0, 1.2fr) 104px 88px 112px",
+		paddingInline: space.md,
 	},
-	head: {
-		backgroundColor: color.surfaceSunken,
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: 1,
-		color: color.inkSoft,
-		fontSize: font.sizeSm,
-		fontWeight: font.weightMedium,
-		minHeight: 40,
-	},
+	headExpense: { gridColumn: "1 / 3" },
 	headAmount: { textAlign: "right" },
-	line: {
-		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: { default: 1, ":last-child": 0 },
-		minHeight: 52,
-		transition: `background-color ${motion.fast}`,
-	},
 	name: {
 		color: color.ink,
 		fontWeight: font.weightMedium,
@@ -264,13 +203,7 @@ const styles = stylex.create({
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
 	},
-	date: { color: color.inkSoft, whiteSpace: "nowrap" },
-	category: {
-		alignItems: "center",
-		color: color.inkSoft,
-		display: "inline-flex",
-		gap: space.xs,
-	},
+	soft: { color: color.inkSoft, whiteSpace: "nowrap" },
 	amount: {
 		color: color.ink,
 		fontWeight: font.weightSemibold,
@@ -285,6 +218,7 @@ export const Route = createFileRoute("/_app/dashboard/")({
 
 const dailySpend = [23, 4.8, 29, 7.7, 20, 25, 16.8, 8, 8.5, 15, 13.5, 185.5, 9.2, 24, 38.5];
 const weeklySpend = [126.3, 263.7, 38.5];
+const today = dailySpend.length;
 
 const categorySpend = [
 	{ label: "Housing", amount: 180000, dot: categoryDot.purple },
@@ -295,11 +229,11 @@ const categorySpend = [
 ];
 
 const recent = [
-	{ name: "Green Basket Market", detail: "Weekly groceries", date: "Aug 15", category: "Food", dot: categoryDot.green, amount: 38500 },
-	{ name: "Northside Fuel", detail: "Fuel top-up", date: "Aug 14", category: "Transport", dot: categoryDot.amber, amount: 24000 },
-	{ name: "CityRide", detail: "Trip to Victoria Island", date: "Aug 13", category: "Transport", dot: categoryDot.amber, amount: 6200 },
-	{ name: "The Daily Grind", detail: "Coffee", date: "Aug 13", category: "Food", dot: categoryDot.green, amount: 3000 },
-	{ name: "Urban Apartments", detail: "August rent", date: "Aug 12", category: "Housing", dot: categoryDot.purple, amount: 180000 },
+	{ name: "Green Basket Market", detail: "Weekly groceries", date: "Aug 15", category: "Food", amount: 38500 },
+	{ name: "Northside Fuel", detail: "Fuel top-up", date: "Aug 14", category: "Transport", amount: 24000 },
+	{ name: "CityRide", detail: "Trip to Victoria Island", date: "Aug 13", category: "Transport", amount: 6200 },
+	{ name: "The Daily Grind", detail: "Coffee", date: "Aug 13", category: "Food", amount: 3000 },
+	{ name: "Urban Apartments", detail: "August rent", date: "Aug 12", category: "Housing", amount: 180000 },
 ];
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -317,6 +251,7 @@ function Dashboard() {
 	});
 	const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
 	const [view, setView] = useState<"daily" | "weekly">("daily");
+	const [openColumn, setOpenColumn] = useState<string | null>(null);
 	const [isPending, startView] = useTransition();
 	const [chartRef, chart] = useMeasure<HTMLDivElement>();
 
@@ -326,6 +261,30 @@ function Dashboard() {
 	const barWidth = slot * (view === "daily" ? 0.7 : 0.5);
 	const todayX = chart.width - Math.max(slot / 2, 20);
 	const secondWeek = view === "daily" ? 7 : 1;
+
+	const columns = values.map((value, index) => {
+		let firstDay = index + 1;
+		let lastDay = firstDay;
+		let title = format(new Date(2026, 7, firstDay), "EEE, MMM d");
+		if (view === "weekly") {
+			firstDay = index * 7 + 1;
+			lastDay = Math.min(firstDay + 6, today);
+			title = `Aug ${firstDay} – ${lastDay}`;
+		}
+		if (firstDay === today) title = "Today so far";
+		return { title, firstDay, lastDay, total: Math.round(value * 1000) };
+	});
+
+	function changeOpenColumn(title: string, open: boolean) {
+		if (open) setOpenColumn(title);
+		else setOpenColumn((current) => (current === title ? null : current));
+	}
+
+	function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+		const column = document.activeElement;
+		if (event.key === "ArrowLeft") (column?.previousElementSibling as HTMLElement | null)?.focus();
+		if (event.key === "ArrowRight") (column?.nextElementSibling as HTMLElement | null)?.focus();
+	}
 
 	const biggestFirst = [...categorySpend].sort((a, b) => b.amount - a.amount);
 	let shownCategories = biggestFirst;
@@ -363,10 +322,7 @@ function Dashboard() {
 							Spent
 							<Receipt size={15} />
 						</span>
-						<strong {...stylex.props(styles.tileValue)}>
-							₦428,500
-							<span {...stylex.props(styles.tileNote, styles.tilePositive)}>↘ 8.4% vs. July</span>
-						</strong>
+						<strong {...stylex.props(styles.tileValue)}>₦428,500</strong>
 					</div>
 					<div {...stylex.props(styles.tile)}>
 						<span {...stylex.props(styles.tileLabel)}>
@@ -374,13 +330,6 @@ function Dashboard() {
 							<PiggyBank size={15} />
 						</span>
 						<strong {...stylex.props(styles.tileValue)}>₦221,500</strong>
-					</div>
-					<div {...stylex.props(styles.tile)}>
-						<span {...stylex.props(styles.tileLabel)}>
-							Daily average
-							<Activity size={15} />
-						</span>
-						<strong {...stylex.props(styles.tileValue)}>₦28,567</strong>
 					</div>
 					<div {...stylex.props(styles.tile)}>
 						<span {...stylex.props(styles.tileLabel)}>
@@ -397,26 +346,10 @@ function Dashboard() {
 							<h2 {...stylex.props(styles.cardTitle)} id="spending-title">
 								Spending
 							</h2>
-							<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Chart interval">
-								<button
-									{...stylex.props(styles.tab, view === "daily" && styles.tabActive)}
-									role="tab"
-									aria-selected={view === "daily"}
-									type="button"
-									onClick={() => startView(() => setView("daily"))}
-								>
-									Daily
-								</button>
-								<button
-									{...stylex.props(styles.tab, view === "weekly" && styles.tabActive)}
-									role="tab"
-									aria-selected={view === "weekly"}
-									type="button"
-									onClick={() => startView(() => setView("weekly"))}
-								>
-									Weekly
-								</button>
-							</div>
+							<Tabs aria-label="Chart interval" value={view} onValueChange={(next) => startView(() => setView(next))}>
+								<Tab value="daily">Daily</Tab>
+								<Tab value="weekly">Weekly</Tab>
+							</Tabs>
 						</div>
 
 						<div {...stylex.props(styles.chartFrame)} ref={chartRef}>
@@ -476,6 +409,25 @@ function Dashboard() {
 									</text>
 								</svg>
 							)}
+							<TooltipProvider delay={0}>
+								<div
+									{...stylex.props(styles.chartColumns)}
+									role="group"
+									aria-label="Spending by period"
+									onKeyDown={moveFocus}
+								>
+									{columns.map((column, index) => (
+										<SpendingColumn
+											{...column}
+											key={column.title}
+											open={openColumn === column.title}
+											onOpenChange={(open) => changeOpenColumn(column.title, open)}
+											side={index < columns.length / 2 ? "right" : "left"}
+											tabIndex={index === columns.length - 1 ? 0 : -1}
+										/>
+									))}
+								</div>
+							</TooltipProvider>
 						</div>
 					</article>
 
@@ -509,24 +461,22 @@ function Dashboard() {
 							View all
 						</Link>
 					</div>
-					<div {...stylex.props(styles.ledger)} role="table" aria-label="Recent expenses">
+					<div {...stylex.props(styles.ledger, table.scroller)} role="table" aria-label="Recent expenses">
 						<div {...stylex.props(styles.ledgerInner)}>
-							<div {...stylex.props(styles.row, styles.head)} role="row">
-								<span>Expense</span>
+							<div {...stylex.props(styles.row, table.head)} role="row">
+								<span {...stylex.props(styles.headExpense)}>Expense</span>
 								<span>Description</span>
-								<span>Date</span>
 								<span>Category</span>
+								<span>Date</span>
 								<span {...stylex.props(styles.headAmount)}>Amount</span>
 							</div>
 							{recent.map((item) => (
-								<div {...stylex.props(styles.row, styles.line)} key={item.name} role="row">
+								<div {...stylex.props(styles.row, table.line)} key={item.name} role="row">
+									<CategoryTile category={item.category} />
 									<strong {...stylex.props(styles.name)}>{item.name}</strong>
 									<span {...stylex.props(styles.detail)}>{item.detail}</span>
-									<span {...stylex.props(styles.date)}>{item.date}</span>
-									<span {...stylex.props(styles.category)}>
-										<span {...stylex.props(styles.legendDot, item.dot)} />
-										{item.category}
-									</span>
+									<span {...stylex.props(styles.soft)}>{item.category}</span>
+									<span {...stylex.props(styles.soft)}>{item.date}</span>
 									<strong {...stylex.props(styles.amount)}>{naira.format(item.amount)}</strong>
 								</div>
 							))}
@@ -535,10 +485,10 @@ function Dashboard() {
 					<ul {...stylex.props(styles.list)} aria-label="Recent expenses">
 						{recent.map((item) => (
 							<li {...stylex.props(styles.listItem)} key={item.name}>
+								<CategoryTile category={item.category} />
 								<div {...stylex.props(styles.listText)}>
 									<strong {...stylex.props(styles.name)}>{item.name}</strong>
 									<span {...stylex.props(styles.listMeta)}>
-										<span {...stylex.props(styles.legendDot, item.dot)} />
 										{item.category} · {item.date}
 									</span>
 								</div>
