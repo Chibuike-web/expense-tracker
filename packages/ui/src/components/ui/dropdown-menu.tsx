@@ -1,5 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import * as stylex from "@stylexjs/stylex";
+import { Check, ChevronRight } from "lucide-react";
 import type { ComponentPropsWithRef } from "react";
 import {
 	color,
@@ -73,6 +74,8 @@ const styles = stylex.create({
 		":focus": { outlineStyle: "none" },
 		":disabled": { cursor: "not-allowed", opacity: 0.5 },
 	},
+	itemOpen: { backgroundColor: color.surfaceMuted, color: color.ink },
+	itemEnd: { display: "inline-flex", marginInlineStart: "auto" },
 	destructive: {
 		backgroundColor: {
 			default: "transparent",
@@ -90,6 +93,7 @@ const styles = stylex.create({
 });
 
 export const DropdownMenu = Menu.Root;
+export const DropdownMenuSub = Menu.SubmenuRoot;
 
 type TriggerProps = Omit<ComponentPropsWithRef<typeof Menu.Trigger>, "className" | "style"> & {
 	sx?: stylex.StyleXStyles;
@@ -190,6 +194,41 @@ export function DropdownMenuItem({ variant = "default", sx, ...props }: ItemProp
 			{...props}
 			{...stylex.props(styles.item, variant === "destructive" && styles.destructive, sx)}
 		/>
+	);
+}
+
+type SubTriggerProps = Omit<ComponentPropsWithRef<typeof Menu.SubmenuTrigger>, "className" | "style">;
+
+export function DropdownMenuSubTrigger({ children, ...props }: SubTriggerProps) {
+	return (
+		<Menu.SubmenuTrigger
+			{...props}
+			className={({ open }) => stylex.props(styles.item, open && styles.itemOpen).className}
+		>
+			{children}
+			<span {...stylex.props(styles.itemEnd)}>
+				<ChevronRight size={16} />
+			</span>
+		</Menu.SubmenuTrigger>
+	);
+}
+
+type RadioGroupProps = Omit<ComponentPropsWithRef<typeof Menu.RadioGroup>, "className" | "style">;
+
+export function DropdownMenuRadioGroup(props: RadioGroupProps) {
+	return <Menu.RadioGroup {...props} {...stylex.props(styles.group)} />;
+}
+
+type RadioItemProps = Omit<ComponentPropsWithRef<typeof Menu.RadioItem>, "className" | "style">;
+
+export function DropdownMenuRadioItem({ children, ...props }: RadioItemProps) {
+	return (
+		<Menu.RadioItem {...props} {...stylex.props(styles.item)}>
+			{children}
+			<Menu.RadioItemIndicator {...stylex.props(styles.itemEnd)}>
+				<Check size={16} />
+			</Menu.RadioItemIndicator>
+		</Menu.RadioItem>
 	);
 }
 

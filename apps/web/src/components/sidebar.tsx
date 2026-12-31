@@ -15,12 +15,13 @@ import {
 import { Link } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChartNoAxesColumnIncreasing, CircleHelp, Command, Gauge, LayoutGrid, LogOut, MoreHorizontal, PanelLeftClose, PanelRightClose, Plus, Receipt, Repeat, Search, Settings, UserRound, Wallet } from "lucide-react";
+import { Bell, ChartNoAxesColumnIncreasing, CircleHelp, Command, Gauge, LayoutGrid, LogOut, MoreHorizontal, PanelLeftClose, PanelRightClose, Plus, Receipt, Repeat, Search, Settings, Wallet } from "lucide-react";
 import { categories } from "../categories";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { color, font, motion as motionTokens, radius, size, space } from "../tokens.stylex";
 import { NewCategoryPopover } from "./new-category-popover";
 import { SearchPopover } from "./search-command";
+import { ThemeMenu } from "./theme-menu";
 import { motion } from "motion/react";
 
 const styles = stylex.create({
@@ -725,18 +726,13 @@ export function Sidebar() {
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
-							<DropdownMenuItem>
-								<span {...stylex.props(styles.icon)}>
-									<UserRound size={16} />
-								</span>
-								Profile
-							</DropdownMenuItem>
 							<DropdownMenuItem render={<Link to="/settings" />}>
 								<span {...stylex.props(styles.icon)}>
 									<Settings size={16} />
 								</span>
 								Settings
 							</DropdownMenuItem>
+							<ThemeMenu />
 							<DropdownMenuItem>
 								<span {...stylex.props(styles.icon)}>
 									<CircleHelp size={16} />
