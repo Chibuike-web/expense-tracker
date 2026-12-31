@@ -147,10 +147,12 @@ const styles = stylex.create({
 		lineHeight: font.lineMd,
 		paddingInlineEnd: 6,
 		paddingInlineStart: space.insetMd,
+		position: "relative",
 		transition: `padding ${motionTokens.slow}`,
 		width: "100%",
 		":active": { transform: null },
 	},
+	searchSurface: { inset: 0, pointerEvents: "none", position: "absolute" },
 	searchLabel: {
 		flex: 1,
 		fontWeight: font.weightMedium,
@@ -489,44 +491,25 @@ export function Sidebar() {
 													data-sidebar-search
 													type="button"
 													aria-label="Search"
-													render={
-														<motion.button layoutId="search-surface" style={{ borderRadius: 16 }} />
-													}
 												>
 													<motion.span
-														{...stylex.props(styles.icon)}
-														data-sidebar-icon
-														layoutId="search-icon"
-														layout="position"
-													>
+														{...stylex.props(styles.searchSurface)}
+														layoutId="search-surface"
+														style={{ borderRadius: 16 }}
+													/>
+													<span {...stylex.props(styles.icon)} data-sidebar-icon>
 														<Search size={16} />
-													</motion.span>
-													<motion.span
-														{...stylex.props(styles.searchLabel)}
-														layoutId="search-label"
-														layout="position"
-													>
-														Search....
-													</motion.span>
-													<motion.span
-														initial={false}
-														animate={
-															searchOpen
-																? { opacity: 0, filter: "blur(4px)" }
-																: { opacity: 1, filter: "blur(0px)" }
-														}
-														layout="position"
-													>
-														<kbd {...stylex.props(styles.kbd)} aria-hidden="true">
-															{isMacOS ? (
-																<>
-																	<Command size={12} />K
-																</>
-															) : (
-																"Ctrl+K"
-															)}
-														</kbd>
-													</motion.span>
+													</span>
+													<span {...stylex.props(styles.searchLabel)}>Search....</span>
+													<kbd {...stylex.props(styles.kbd)} aria-hidden="true">
+														{isMacOS ? (
+															<>
+																<Command size={12} />K
+															</>
+														) : (
+															"Ctrl+K"
+														)}
+													</kbd>
 												</Button>
 											}
 										/>
