@@ -4,6 +4,15 @@ import { Check, Minus } from "lucide-react";
 import type { ComponentPropsWithRef } from "react";
 import { color } from "../../../../../apps/web/src/tokens.stylex";
 
+const drawCheck = stylex.keyframes({
+	from: { animationTimingFunction: "ease-out", clipPath: "inset(0 85% 0 0)" },
+	"30%, 42%": {
+		animationTimingFunction: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+		clipPath: "inset(0 63% 0 0)",
+	},
+	to: { clipPath: "inset(0)" },
+});
+
 const styles = stylex.create({
 	box: {
 		alignItems: "center",
@@ -28,6 +37,7 @@ const styles = stylex.create({
 	},
 	filled: { backgroundColor: color.accent, borderColor: color.accent },
 	indicator: { display: "inline-flex" },
+	tick: { animationDuration: "200ms", animationName: drawCheck },
 });
 
 type CheckboxProps = Omit<
@@ -46,7 +56,7 @@ export function Checkbox({ indeterminate = false, sx, ...props }: CheckboxProps)
 			}
 			indeterminate={indeterminate}
 		>
-			<BaseCheckbox.Indicator {...stylex.props(styles.indicator)}>
+			<BaseCheckbox.Indicator {...stylex.props(styles.indicator, !indeterminate && styles.tick)}>
 				{indeterminate ? <Minus size={12} strokeWidth={3} /> : <Check size={12} strokeWidth={3} />}
 			</BaseCheckbox.Indicator>
 		</BaseCheckbox.Root>
