@@ -18,12 +18,13 @@ import {
 	SelectValue,
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
-import { Banknote, Calendar, ListFilter, X } from "lucide-react";
+import { Calendar, ListFilter, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { categories } from "../categories";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { color, font, size, space } from "../tokens.stylex";
 import { sheet } from "../ui-styles";
+import { AmountField } from "./amount-field";
 import { CategoryDrawer } from "./category-drawer";
 
 const styles = stylex.create({
@@ -57,10 +58,6 @@ const styles = stylex.create({
 		padding: 0,
 		"::placeholder": { color: color.inkFaint },
 	},
-	amount: {
-		fontSize: { default: font.sizeLg, "@media (max-width: 720px)": font.sizeXl },
-		fontVariantNumeric: "tabular-nums",
-	},
 	description: {
 		fieldSizing: "content",
 		// iOS zooms the page when a focused field is smaller than 16px.
@@ -68,19 +65,6 @@ const styles = stylex.create({
 		marginBlockStart: space.md,
 		minHeight: "4lh",
 		resize: "none",
-	},
-	quickAmounts: { display: "flex", flexWrap: "wrap", gap: space.xs, marginBlockStart: space.sm },
-	quickAmount: {
-		color: {
-			default: color.inkFaint,
-			":hover": { default: null, "@media (hover: hover)": color.inkSoft },
-			":active": color.inkSoft,
-		},
-		fontVariantNumeric: "tabular-nums",
-		fontWeight: font.weightRegular,
-		minHeight: size.controlLg,
-		paddingInlineStart: space.xs,
-		paddingInlineEnd: space.insetSm,
 	},
 	pills: { display: "flex", flexWrap: "wrap", gap: space.xs, marginBlockStart: space.xxl },
 	screenHeader: {
@@ -119,8 +103,6 @@ const styles = stylex.create({
 	footer: { gap: space.xs, paddingBlockStart: 0 },
 });
 
-const quickAmounts = ["₦5,000", "₦10,000", "₦25,000"];
-
 type AddExpenseDialogProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -132,28 +114,7 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 
 	const fields = (
 		<>
-			<input
-				{...stylex.props(styles.bare, styles.amount)}
-				ref={amountRef}
-				aria-label="Amount"
-				placeholder="Enter amount"
-				inputMode="decimal"
-				autoComplete="off"
-			/>
-			<div {...stylex.props(styles.quickAmounts)}>
-				{quickAmounts.map((amount) => (
-					<Button
-						key={amount}
-						variant="tertiary"
-						size="sm"
-						sx={styles.quickAmount}
-						type="button"
-					>
-						<Banknote size={16} />
-						{amount}
-					</Button>
-				))}
-			</div>
+			<AmountField inputRef={amountRef} />
 			<textarea
 				{...stylex.props(styles.bare, styles.description)}
 				aria-label="Description"
