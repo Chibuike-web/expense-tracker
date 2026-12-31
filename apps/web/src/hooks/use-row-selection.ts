@@ -6,7 +6,10 @@ export function useRowSelection<Id>(visibleIds: Id[]) {
 	const someSelected = !allSelected && visibleIds.some((id) => selected.includes(id));
 
 	function toggleAll() {
-		setSelected(allSelected ? [] : visibleIds);
+		setSelected((previous) => {
+			const others = previous.filter((id) => !visibleIds.includes(id));
+			return allSelected ? others : [...others, ...visibleIds];
+		});
 	}
 
 	function toggleRow(id: Id) {
@@ -15,5 +18,9 @@ export function useRowSelection<Id>(visibleIds: Id[]) {
 		);
 	}
 
-	return { selected, allSelected, someSelected, toggleAll, toggleRow };
+	function clear() {
+		setSelected([]);
+	}
+
+	return { selected, allSelected, someSelected, toggleAll, toggleRow, clear };
 }

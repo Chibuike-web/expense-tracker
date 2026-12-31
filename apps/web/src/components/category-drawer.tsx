@@ -1,5 +1,4 @@
 import * as stylex from "@stylexjs/stylex";
-import { ListFilter } from "lucide-react";
 import type { ReactElement } from "react";
 import { categories } from "../categories";
 import { radius } from "../tokens.stylex";
@@ -14,35 +13,21 @@ type CategoryDrawerProps = {
 	trigger: ReactElement;
 	value: string;
 	onChange: (category: string) => void;
-	showAll?: boolean;
 };
 
-export function CategoryDrawer({ title, trigger, value, onChange, showAll }: CategoryDrawerProps) {
+export function CategoryDrawer({ title, trigger, value, onChange }: CategoryDrawerProps) {
 	return (
 		<MenuDrawer title={title} trigger={trigger}>
-			{showAll && (
+			{categories.map((category) => (
 				<MenuDrawerItem
-					icon={<ListFilter size={16} />}
-					selected={value === ""}
-					onClick={() => onChange("")}
+					key={category.label}
+					icon={<span {...stylex.props(styles.dot, category.dot)} />}
+					selected={value === category.label}
+					onClick={() => onChange(category.label)}
 				>
-					All categories
+					{category.label}
 				</MenuDrawerItem>
-			)}
-			{categories.map((option) => {
-				const category = option.label.toLowerCase();
-
-				return (
-					<MenuDrawerItem
-						key={category}
-						icon={<span {...stylex.props(styles.dot, option.dot)} />}
-						selected={value === category}
-						onClick={() => onChange(category)}
-					>
-						{option.label}
-					</MenuDrawerItem>
-				);
-			})}
+			))}
 		</MenuDrawer>
 	);
 }

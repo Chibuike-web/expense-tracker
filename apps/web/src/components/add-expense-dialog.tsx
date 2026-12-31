@@ -252,8 +252,7 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 
 // Lives inside the drawer popup, which unmounts on close, so every open starts with no category.
 function CategoryPill() {
-	const [value, setValue] = useState("");
-	const selected = categories.find((category) => category.label.toLowerCase() === value);
+	const [category, setCategory] = useState("");
 
 	return (
 		<CategoryDrawer
@@ -261,11 +260,11 @@ function CategoryPill() {
 			trigger={
 				<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
 					<ListFilter size={16} />
-					{selected?.label ?? "Add category"}
+					{category || "Add category"}
 				</Button>
 			}
-			value={value}
-			onChange={setValue}
+			value={category}
+			onChange={setCategory}
 		/>
 	);
 }

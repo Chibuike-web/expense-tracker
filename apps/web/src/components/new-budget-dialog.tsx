@@ -96,11 +96,8 @@ export function NewBudgetDialog({ open, onOpenChange, onCreate }: NewBudgetDialo
 											<ChevronDown size={16} />
 										</Button>
 									}
-									value={category.toLowerCase()}
-									onChange={(value) => {
-										const next = categories.find((option) => option.label.toLowerCase() === value);
-										if (next) setCategory(next.label);
-									}}
+									value={category}
+									onChange={setCategory}
 								/>
 							) : (
 								<Select value={category} onValueChange={(value) => value && setCategory(value)}>

@@ -42,13 +42,14 @@ export function PopoverTrigger({ sx, ...props }: TriggerProps) {
 
 type PositionerProps = ComponentPropsWithRef<typeof BasePopover.Positioner>;
 type ContentProps = Omit<ComponentPropsWithRef<typeof BasePopover.Popup>, "className" | "style"> &
-	Pick<PositionerProps, "align" | "alignOffset" | "collisionPadding" | "side" | "sideOffset"> & {
+	Pick<PositionerProps, "align" | "alignOffset" | "anchor" | "collisionPadding" | "side" | "sideOffset"> & {
 		sx?: stylex.StyleXStyles;
 	};
 
 export function PopoverContent({
 	align = "center",
 	alignOffset,
+	anchor,
 	children,
 	collisionPadding = 12,
 	side = "bottom",
@@ -62,6 +63,7 @@ export function PopoverContent({
 				{...stylex.props(styles.positioner)}
 				align={align}
 				alignOffset={alignOffset}
+				anchor={anchor}
 				collisionPadding={collisionPadding}
 				side={side}
 				sideOffset={sideOffset}

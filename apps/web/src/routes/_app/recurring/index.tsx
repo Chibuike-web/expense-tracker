@@ -1,46 +1,44 @@
 import {
+	AlertDialog,
 	Button,
 	Checkbox,
-	Dialog,
 	DialogBody,
 	DialogClose,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
-	DialogHeader,
 	DialogTitle,
+	Tab,
+	Tabs,
+	useToast,
 } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { format } from "date-fns";
 import {
-	CalendarClock,
-	Calendar,
-	ChartPie,
-	CircleCheck,
 	CirclePause,
 	CirclePlay,
 	CircleStop,
 	Pencil,
 	Plus,
 	Repeat,
-	Search,
-	X,
 } from "lucide-react";
 import { useDeferredValue, useState, useTransition } from "react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
+import { BulkBar } from "../../../components/bulk-bar";
 import { CategoryFilter } from "../../../components/category-filter";
+import { CategoryTile } from "../../../components/category-tile";
 import { DescriptionDrawer } from "../../../components/description-drawer";
 import { EditableCategory } from "../../../components/editable-category";
 import { EditableDate } from "../../../components/editable-date";
 import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
-import { FilterPill } from "../../../components/filter-pill";
+import { ExpandingSearch } from "../../../components/expanding-search";
 import { type RowAction, RowActions } from "../../../components/row-actions";
 import { useMediaQuery } from "../../../hooks/use-media-query";
 import { useRowSelection } from "../../../hooks/use-row-selection";
-import { page, tag } from "../../../ui-styles";
-import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
+import { page, table } from "../../../ui-styles";
+import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
@@ -65,186 +63,51 @@ const styles = stylex.create({
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
 	},
-	strip: {
-		backgroundColor: color.line,
-		borderColor: color.line,
-		borderRadius: radius.lg,
-		borderStyle: "solid",
-		borderWidth: 1,
-		display: "grid",
-		gap: 1,
-		gridTemplateColumns: {
-			default: "repeat(4, 1fr)",
-			"@media (max-width: 920px)": "repeat(2, 1fr)",
-			"@media (max-width: 560px)": "1fr",
-		},
-		overflow: "hidden",
-	},
-	tile: {
-		backgroundColor: color.surface,
-		display: "flex",
-		flexDirection: "column",
-		paddingBlock: space.md,
-		paddingInline: space.lg,
-	},
-	tileLabel: {
+	controls: { alignItems: "flex-start", display: "flex", flexWrap: "wrap", gap: space.sm },
+	filters: {
 		alignItems: "center",
-		color: color.inkSoft,
 		display: "flex",
-		fontSize: font.sizeSm,
-		justifyContent: "space-between",
-		lineHeight: font.leadingTight,
-		marginBottom: space.xs,
-	},
-	tileValue: {
-		alignItems: "baseline",
-		color: color.ink,
-		columnGap: space.xs,
-		display: "flex",
+		flexBasis: { default: 320, "@media (max-width: 720px)": "100%" },
+		flexGrow: 1,
 		flexWrap: "wrap",
-		fontSize: font.sizeXl,
-		fontVariantNumeric: "tabular-nums",
-		fontWeight: font.weightSemibold,
-		lineHeight: font.leadingTight,
-	},
-	tileNote: { color: color.inkSoft, fontSize: font.sizeSm, fontWeight: font.weightRegular },
-	controls: {
-		alignItems: "center",
-		display: "flex",
-		flexWrap: "wrap",
-		gap: space.md,
-		justifyContent: "space-between",
-		marginTop: space.xl,
-	},
-	tabs: {
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.full,
-		display: "flex",
-		gap: space.xxxs,
-		padding: space.xxxs,
-		width: { default: "auto", "@media (max-width: 720px)": "100%" },
-	},
-	tab: {
-		alignItems: "center",
-		backgroundColor: "transparent",
-		borderRadius: radius.full,
-		borderWidth: 0,
-		color: color.inkFaint,
-		cursor: "pointer",
-		display: "inline-flex",
-		flexBasis: { default: "auto", "@media (max-width: 720px)": 0 },
-		flexGrow: { default: 0, "@media (max-width: 720px)": 1 },
-		fontFamily: "inherit",
-		fontSize: font.sizeBase,
-		fontWeight: font.weightMedium,
-		gap: 6,
-		height: size.controlMd,
-		justifyContent: "center",
-		paddingInline: space.sm,
-	},
-	tabActive: {
-		backgroundColor: color.surfaceSelected,
-		boxShadow: shadow.tab,
-		color: color.ink,
+		gap: space.xs,
+		justifyContent: { default: "flex-end", "@media (max-width: 720px)": "flex-start" },
 	},
 	tabCount: { color: color.inkFaint, fontVariantNumeric: "tabular-nums" },
-	finders: {
-		alignItems: "center",
-		display: "flex",
-		gap: space.xs,
-		width: { default: "auto", "@media (max-width: 720px)": "100%" },
-	},
-	search: {
-		alignItems: "center",
-		backgroundColor: color.surfaceMuted,
-		borderColor: { default: color.line, ":focus-within": color.accentBorder },
-		borderRadius: radius.full,
-		borderStyle: "solid",
-		borderWidth: 1,
-		boxShadow: { default: "none", ":focus-within": shadow.focusRing },
-		color: color.inkFaint,
-		display: "inline-flex",
-		gap: space.xs,
-		height: size.controlLg,
-		minWidth: 0,
-		paddingInline: space.sm,
-		width: { default: 240, "@media (max-width: 720px)": "100%" },
-	},
-	searchInput: {
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		color: color.ink,
-		flex: 1,
-		fontFamily: "inherit",
-		fontSize: font.sizeBase,
-		minWidth: 0,
-		outlineStyle: "none",
-		"::placeholder": { color: color.inkFaint },
-	},
-	ledger: {
-		borderColor: color.line,
-		borderRadius: radius.lg,
-		borderStyle: "solid",
-		borderWidth: 1,
-		fontVariantNumeric: "tabular-nums",
-		marginTop: space.sm,
-		overflow: "hidden",
-	},
+	ledger: { fontVariantNumeric: "tabular-nums", marginTop: space.md },
+	ledgerInner: { minWidth: { default: 860, "@media (max-width: 720px)": 0 } },
 	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
 	row: {
 		alignItems: "center",
-		columnGap: { default: space.md, "@container (max-width: 880px)": space.sm },
+		columnGap: { default: space.md, "@media (max-width: 720px)": space.sm },
 		display: "grid",
 		gridTemplateColumns: {
-			default: "16px minmax(0, 1fr) minmax(0, 1fr) 104px 80px 96px 88px 96px 28px",
-			"@container (max-width: 880px)": "16px max-content max-content minmax(0, 1fr) max-content 28px",
+			default: "16px 32px minmax(0, 1.2fr) minmax(0, 1fr) 88px 80px 104px 96px 28px",
+			"@media (max-width: 720px)": "16px 32px minmax(0, 1fr) max-content 28px",
 		},
-		paddingInline: { default: space.lg, "@container (max-width: 880px)": space.md },
+		paddingInline: { default: space.md, "@media (max-width: 720px)": space.sm },
 	},
-	wideOnly: { display: { default: "inline", "@container (max-width: 880px)": "none" } },
-	head: {
-		backgroundColor: color.surfaceSunken,
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: 1,
-		color: color.inkSoft,
-		fontSize: font.sizeSm,
-		fontWeight: font.weightMedium,
-		minHeight: 40,
-	},
-	line: {
-		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: { default: 1, ":last-child": 0 },
-		minHeight: 56,
-		paddingBlock: { default: 0, "@container (max-width: 880px)": space.xxs },
-	},
-	lineGrey: { backgroundColor: color.surfaceMuted },
-	headExpense: { gridColumn: { default: "auto", "@container (max-width: 880px)": "2 / 5" } },
+	wideOnly: { display: { default: "inline", "@media (max-width: 720px)": "none" } },
+	line: { paddingBlock: { default: 0, "@media (max-width: 720px)": space.xxs } },
+	headExpense: { gridColumn: "2 / 4" },
 	headAmount: { textAlign: "right" },
-	name: {
-		color: color.ink,
-		fontWeight: font.weightMedium,
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "2 / 5" },
+	select: { gridRow: { default: "auto", "@media (max-width: 720px)": "1 / 3" } },
+	tile: { gridRow: { default: "auto", "@media (max-width: 720px)": "1 / 3" } },
+	nameCell: {
+		alignItems: "center",
+		display: "flex",
+		gap: space.xs,
+		minWidth: 0,
 	},
+	name: { color: color.ink, fontWeight: font.weightMedium },
+	pausedIcon: { color: color.warning, display: "inline-flex", flexShrink: 0 },
 	soft: { color: color.inkSoft, whiteSpace: "nowrap" },
-	frequency: {
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "3" },
-		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
-	},
-	next: {
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "4" },
-		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
-	},
-	status: {
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "5" },
-		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
-		justifySelf: { default: "start", "@container (max-width: 880px)": "end" },
-	},
-	category: {
-		gridColumn: { default: "auto", "@container (max-width: 880px)": "2" },
-		gridRow: { default: "auto", "@container (max-width: 880px)": "2" },
+	details: {
+		alignItems: "center",
+		display: { default: "contents", "@media (max-width: 720px)": "flex" },
+		gap: space.sm,
+		gridColumn: "3 / -1",
+		gridRow: 2,
 	},
 	amount: {
 		color: color.ink,
@@ -274,7 +137,7 @@ const styles = stylex.create({
 	emptyTitle: { color: color.ink, fontWeight: font.weightSemibold },
 	emptyCopy: { color: color.inkFaint, maxWidth: 420 },
 	dialog: { width: 420 },
-	dialogBody: { padding: space.md },
+	dialogBody: { gap: space.xs, padding: space.md, paddingBlockEnd: 0 },
 	dialogText: { color: color.inkSoft, lineHeight: font.leadingNormal },
 });
 
@@ -304,17 +167,17 @@ const naira = new Intl.NumberFormat("en-NG", {
 });
 
 type Filter = "all" | "active" | "paused";
-type Confirm = { kind: "pause" | "stop"; item: Recurring } | null;
+type Confirm = { kind: "pause" | "stop"; items: Recurring[] } | null;
 
 export const Route = createFileRoute("/_app/recurring/")({
-	validateSearch: (search): { category?: string } => ({
-		category: typeof search.category === "string" ? search.category : undefined,
+	validateSearch: (search): { category?: string[] } => ({
+		category: Array.isArray(search.category) ? search.category.map(String) : undefined,
 	}),
 	component: RecurringPage,
 });
 
 function RecurringPage() {
-	const { category } = Route.useSearch();
+	const { category = [] } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const [items, setItems] = useState(initial);
 	const [filter, setFilter] = useState<Filter>("all");
@@ -328,23 +191,28 @@ function RecurringPage() {
 	const [isPending, startFilter] = useTransition();
 	const deferredQuery = useDeferredValue(query);
 
-	const active = items.filter((item) => !item.paused);
-	const monthlyTotal = active.reduce((sum, item) => sum + item.amount, 0);
-	const [nextPayment] = [...active].sort((left, right) => left.nextDate.getTime() - right.nextDate.getTime());
-	const dueNext = active.filter((item) => item.nextDate.getMonth() === 8);
-
-	const inCategory = items.filter(
-		(item) => !category || item.category.toLowerCase() === category.toLowerCase(),
-	);
+	const inCategory = items.filter((item) => category.length === 0 || category.includes(item.category));
 	const visible = inCategory
 		.filter((item) => filter === "all" || (filter === "paused") === item.paused)
 		.filter((item) =>
 			`${item.name} ${item.description}`.toLowerCase().includes(deferredQuery.trim().toLowerCase()),
 		);
 
-	const { selected, allSelected, someSelected, toggleAll, toggleRow } = useRowSelection(
+	const { selected, allSelected, someSelected, toggleAll, toggleRow, clear } = useRowSelection(
 		visible.map((item) => item.id),
 	);
+	const chosen = visible.filter((item) => selected.includes(item.id));
+	const chosenActive = chosen.filter((item) => !item.paused);
+	const toast = useToast();
+
+	const confirmItems = confirm?.items ?? [];
+	let confirmName = `${confirmItems.length} expenses`;
+	let pauseText = `${confirmName} won't be added until you resume them. Nothing is deleted.`;
+	if (confirmItems.length === 1) {
+		const [item] = confirmItems;
+		confirmName = item.name;
+		pauseText = `${item.name} won't be added on ${format(item.nextDate, "MMM d")} or after until you resume it. Nothing is deleted.`;
+	}
 
 	const tabs: { id: Filter; label: string; count: number }[] = [
 		{ id: "all", label: "All", count: inCategory.length },
@@ -352,9 +220,9 @@ function RecurringPage() {
 		{ id: "paused", label: "Paused", count: inCategory.filter((item) => item.paused).length },
 	];
 
-	function changeCategory(value: string) {
+	function changeCategory(next: string[]) {
 		startFilter(() => {
-			navigate({ search: { category: value || undefined } });
+			navigate({ search: { category: next }, resetScroll: false });
 		});
 	}
 
@@ -380,20 +248,14 @@ function RecurringPage() {
 			actions.push({
 				label: "Pause",
 				icon: <CirclePause size={16} />,
-				onClick: () => {
-					setConfirm({ kind: "pause", item });
-					setConfirmOpen(true);
-				},
+				onClick: () => askConfirm("pause", [item]),
 			});
 		}
 		actions.push({
 			label: "Stop",
 			icon: <CircleStop size={16} />,
 			destructive: true,
-			onClick: () => {
-				setConfirm({ kind: "stop", item });
-				setConfirmOpen(true);
-			},
+			onClick: () => askConfirm("stop", [item]),
 		});
 		return actions;
 	}
@@ -402,10 +264,30 @@ function RecurringPage() {
 		setItems((previous) => previous.map((item) => (item.id === id ? { ...item, ...changes } : item)));
 	}
 
+	function askConfirm(kind: "pause" | "stop", chosenItems: Recurring[]) {
+		setConfirm({ kind, items: chosenItems });
+		setConfirmOpen(true);
+	}
+
+	function moveChosen(next: string) {
+		for (const item of chosen) updateItem(item.id, { category: next });
+		toast.add({ title: `${chosen.length} ${chosen.length === 1 ? "expense" : "expenses"} moved to ${next}` });
+		clear();
+	}
+
+	function resumeChosen() {
+		for (const item of chosen) updateItem(item.id, { paused: false });
+		clear();
+	}
+
 	function applyConfirm() {
 		if (!confirm) return;
-		if (confirm.kind === "pause") updateItem(confirm.item.id, { paused: true });
-		else setItems((previous) => previous.filter((item) => item.id !== confirm.item.id));
+		if (confirm.kind === "pause") {
+			for (const item of confirm.items) updateItem(item.id, { paused: true });
+		} else {
+			setItems((previous) => previous.filter((item) => !confirm.items.includes(item)));
+		}
+		clear();
 		setConfirmOpen(false);
 	}
 
@@ -431,83 +313,23 @@ function RecurringPage() {
 					</section>
 				) : (
 					<>
-						<section {...stylex.props(styles.strip)} aria-label="Recurring summary">
-							<div {...stylex.props(styles.tile)}>
-								<span {...stylex.props(styles.tileLabel)}>
-									Monthly total
-									<Repeat size={15} />
-								</span>
-								<strong {...stylex.props(styles.tileValue)}>{naira.format(monthlyTotal)}</strong>
-							</div>
-							<div {...stylex.props(styles.tile)}>
-								<span {...stylex.props(styles.tileLabel)}>
-									Next payment
-									<CalendarClock size={15} />
-								</span>
-								<strong {...stylex.props(styles.tileValue)}>
-									{nextPayment ? naira.format(nextPayment.amount) : "—"}
-									{nextPayment && (
-										<span {...stylex.props(styles.tileNote)}>
-											{nextPayment.name}, {format(nextPayment.nextDate, "MMM d")}
-										</span>
-									)}
-								</strong>
-							</div>
-							<div {...stylex.props(styles.tile)}>
-								<span {...stylex.props(styles.tileLabel)}>
-									Due in September
-									<Calendar size={15} />
-								</span>
-								<strong {...stylex.props(styles.tileValue)}>
-									{naira.format(dueNext.reduce((sum, item) => sum + item.amount, 0))}
-								</strong>
-							</div>
-							<div {...stylex.props(styles.tile)}>
-								<span {...stylex.props(styles.tileLabel)}>
-									Share of August spending
-									<ChartPie size={15} />
-								</span>
-								<strong {...stylex.props(styles.tileValue)}>
-									{Math.round((monthlyTotal / 428500) * 100)}%
-								</strong>
-							</div>
-						</section>
-
 						<div {...stylex.props(styles.controls)}>
-							<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Recurring filter">
+							<Tabs aria-label="Recurring filter" fillOnMobile value={filter} onValueChange={(next) => startFilter(() => setFilter(next))}>
 								{tabs.map((tab) => (
-									<button
-										{...stylex.props(styles.tab, filter === tab.id && styles.tabActive)}
-										aria-selected={filter === tab.id}
-										key={tab.id}
-										role="tab"
-										type="button"
-										onClick={() => startFilter(() => setFilter(tab.id))}
-									>
+									<Tab key={tab.id} value={tab.id}>
 										{tab.label} <span {...stylex.props(styles.tabCount)}>{tab.count}</span>
-									</button>
+									</Tab>
 								))}
-							</div>
-							<div {...stylex.props(styles.finders)}>
-								<label {...stylex.props(styles.search)}>
-									<Search size={15} />
-									<input
-										{...stylex.props(styles.searchInput)}
-										aria-label="Search recurring"
-										placeholder="Search recurring"
-										value={query}
-										onChange={(event) => setQuery(event.target.value)}
-									/>
-								</label>
-								<CategoryFilter value={category?.toLowerCase() ?? ""} onChange={changeCategory} />
+							</Tabs>
+							<div {...stylex.props(styles.filters)} role="group" aria-label="Filters">
+								<CategoryFilter selected={category} onChange={changeCategory} />
+								<ExpandingSearch label="Search recurring" value={query} onChange={setQuery} />
 							</div>
 						</div>
 
-						{category && <FilterPill category={category} onRemove={() => changeCategory("")} />}
-
-						<div {...stylex.props(styles.ledger)} role="table" aria-label="Recurring expenses">
-							<div {...stylex.props((isPending || query !== deferredQuery) && styles.pending)}>
-								<div {...stylex.props(styles.row, styles.head)} role="row">
+						<div {...stylex.props(styles.ledger, table.scroller)} role="table" aria-label="Recurring expenses">
+							<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
+								<div {...stylex.props(styles.row, table.head)} role="row">
 									<Checkbox
 										aria-label="Select all recurring expenses"
 										checked={allSelected}
@@ -519,7 +341,6 @@ function RecurringPage() {
 									<span {...stylex.props(styles.wideOnly)}>Category</span>
 									<span {...stylex.props(styles.wideOnly)}>Frequency</span>
 									<span {...stylex.props(styles.wideOnly)}>Next payment</span>
-									<span {...stylex.props(styles.wideOnly)}>Status</span>
 									<span {...stylex.props(styles.headAmount)}>Amount</span>
 									<span />
 								</div>
@@ -535,8 +356,9 @@ function RecurringPage() {
 									<div
 										{...stylex.props(
 											styles.row,
+											table.line,
 											styles.line,
-											selected.includes(item.id) && styles.lineGrey,
+											selected.includes(item.id) && table.lineSelected,
 										)}
 										key={item.id}
 										role="row"
@@ -545,47 +367,45 @@ function RecurringPage() {
 											aria-label={`Select ${item.name}`}
 											checked={selected.includes(item.id)}
 											onCheckedChange={() => toggleRow(item.id)}
+											sx={styles.select}
 										/>
-										<EditableText
-											label="Name"
-											value={item.name}
-											onSave={(name) => updateItem(item.id, { name })}
-											sx={styles.name}
-										/>
+										<CategoryTile category={item.category} sx={styles.tile} />
+										<span {...stylex.props(styles.nameCell)}>
+											<EditableText
+												label="Name"
+												value={item.name}
+												onSave={(name) => updateItem(item.id, { name })}
+												sx={styles.name}
+											/>
+											{item.paused && (
+												<span {...stylex.props(styles.pausedIcon)} role="img" aria-label="Paused">
+													<CirclePause size={16} />
+												</span>
+											)}
+										</span>
 										<EditableDescription
 											label={`Description of ${item.name}`}
 											value={item.description}
 											onSave={(description) => updateItem(item.id, { description })}
 											sx={styles.wideOnly}
 										/>
-										<EditableCategory
-											label={`Category of ${item.name}`}
-											value={item.category}
-											onChange={(next) => updateItem(item.id, { category: next })}
-											sx={styles.category}
-										/>
-										<span {...stylex.props(styles.soft, styles.frequency)}>{item.frequency}</span>
-										{item.paused ? (
-											<span {...stylex.props(styles.soft, styles.next)}>—</span>
-										) : (
-											<EditableDate
-												label={`Next payment of ${item.name}`}
-												value={item.nextDate}
-												onChange={(nextDate) => updateItem(item.id, { nextDate })}
-												sx={styles.next}
+										<div {...stylex.props(styles.details)}>
+											<EditableCategory
+												label={`Category of ${item.name}`}
+												value={item.category}
+												onChange={(next) => updateItem(item.id, { category: next })}
 											/>
-										)}
-										<span {...stylex.props(styles.status, !item.paused && styles.wideOnly)}>
+											<span {...stylex.props(styles.soft)}>{item.frequency}</span>
 											{item.paused ? (
-												<span {...stylex.props(tag.base, tag.pill, tag.warning)}>
-													<CirclePause size={13} /> Paused
-												</span>
+												<span {...stylex.props(styles.soft)}>—</span>
 											) : (
-												<span {...stylex.props(tag.base, tag.pill, tag.positive)}>
-													<CircleCheck size={13} /> Active
-												</span>
+												<EditableDate
+													label={`Next payment of ${item.name}`}
+													value={item.nextDate}
+													onChange={(nextDate) => updateItem(item.id, { nextDate })}
+												/>
 											)}
-										</span>
+										</div>
 										<EditableText
 											label={`Amount of ${item.name}`}
 											value={naira.format(item.amount)}
@@ -613,21 +433,16 @@ function RecurringPage() {
 					/>
 				)}
 
-				<Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+				<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
 					<DialogContent sx={styles.dialog}>
-						<DialogHeader>
-							<DialogTitle>
-								{confirm?.kind === "stop" ? "Stop" : "Pause"} {confirm?.item.name}?
-							</DialogTitle>
-							<DialogClose render={<Button variant="ghost" size="iconSm" aria-label="Close" />}>
-								<X size={14} />
-							</DialogClose>
-						</DialogHeader>
 						<DialogBody sx={styles.dialogBody}>
+							<DialogTitle>
+								{confirm?.kind === "stop" ? "Stop" : "Pause"} {confirmName}?
+							</DialogTitle>
 							<DialogDescription sx={styles.dialogText}>
 								{confirm?.kind === "stop"
-									? `${confirm.item.name} will stop repeating and be removed from this list. Expenses already added are kept.`
-									: `${confirm?.item.name} won't be added on ${confirm && format(confirm.item.nextDate, "MMM d")} or after until you resume it. Nothing is deleted.`}
+									? `${confirmName} will stop repeating and be removed from this list. Expenses already added are kept.`
+									: pauseText}
 							</DialogDescription>
 						</DialogBody>
 						<DialogFooter>
@@ -642,8 +457,26 @@ function RecurringPage() {
 							</Button>
 						</DialogFooter>
 					</DialogContent>
-				</Dialog>
+				</AlertDialog>
 			</div>
+			{chosen.length > 0 && (
+				<BulkBar
+					items={chosen}
+					actions={[
+						chosenActive.length > 0
+							? { label: "Pause", icon: <CirclePause size={16} />, onClick: () => askConfirm("pause", chosenActive) }
+							: { label: "Resume", icon: <CirclePlay size={16} />, onClick: resumeChosen },
+						{
+							label: "Stop",
+							icon: <CircleStop size={16} />,
+							destructive: true,
+							onClick: () => askConfirm("stop", chosen),
+						},
+					]}
+					onCategoryChange={moveChosen}
+					onClear={clear}
+				/>
+			)}
 		</>
 	);
 }

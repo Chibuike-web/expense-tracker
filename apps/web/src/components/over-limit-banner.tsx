@@ -83,7 +83,7 @@ export function OverLimitBanner({ category, overBy, unassigned, onRaise }: OverL
 				</span>
 			</div>
 			<div {...stylex.props(styles.actions)}>
-				<Link {...stylex.props(styles.link, styles.action)} search={{ category, page: 1 }} to="/expenses">
+				<Link {...stylex.props(styles.link, styles.action)} search={{ category: [category], page: 1 }} to="/expenses">
 					See expenses
 				</Link>
 				<Button variant="secondary" size="sm" sx={styles.action} type="button" onClick={onRaise}>

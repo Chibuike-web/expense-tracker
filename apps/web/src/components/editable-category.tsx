@@ -20,14 +20,6 @@ type EditableCategoryProps = {
 
 export function EditableCategory({ label, value, onChange, sx }: EditableCategoryProps) {
 	const isMobile = useMediaQuery("(max-width: 720px)");
-	const selected = categories.find((option) => option.label === value);
-
-	const content = (
-		<>
-			<span {...stylex.props(styles.dot, selected?.dot)} />
-			{value}
-		</>
-	);
 
 	if (isMobile) {
 		return (
@@ -35,14 +27,11 @@ export function EditableCategory({ label, value, onChange, sx }: EditableCategor
 				title="Category"
 				trigger={
 					<Button variant="ghost" sx={[cell.editable, sx]} type="button" aria-label={label}>
-						{content}
+						{value}
 					</Button>
 				}
-				value={value.toLowerCase()}
-				onChange={(category) => {
-					const next = categories.find((option) => option.label.toLowerCase() === category);
-					if (next) onChange(next.label);
-				}}
+				value={value}
+				onChange={onChange}
 			/>
 		);
 	}
@@ -50,7 +39,7 @@ export function EditableCategory({ label, value, onChange, sx }: EditableCategor
 	return (
 		<Select modal={false} value={value} onValueChange={(category) => category && onChange(category)}>
 			<SelectTrigger chevron={false} aria-label={label} sx={[cell.editable, sx]}>
-				{content}
+				{value}
 			</SelectTrigger>
 			<SelectContent sx={styles.menu}>
 				{categories.map((option) => (

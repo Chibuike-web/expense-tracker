@@ -22,7 +22,7 @@ const styles = stylex.create({
 		minWidth: 0,
 		overflowY: { default: "auto", "@media (max-width: 720px)": "visible" },
 	},
-	main: { containerType: "inline-size", flex: 1 },
+	main: { containerType: "inline-size", display: "flex", flex: 1, flexDirection: "column" },
 	mobileTopbar: {
 		alignItems: "center",
 		backgroundColor: color.surface,
