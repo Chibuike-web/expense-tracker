@@ -23,6 +23,7 @@ import { EditableCategory } from "../../../components/editable-category";
 import { EditableDate } from "../../../components/editable-date";
 import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
+import { EmptyState } from "../../../components/empty-state";
 import { ExpandingSearch } from "../../../components/expanding-search";
 import { OptionFilter } from "../../../components/option-filter";
 import type { RowAction } from "../../../components/row-actions";
@@ -122,16 +123,6 @@ const styles = stylex.create({
 		justifySelf: "end",
 		textAlign: "right",
 	},
-	empty: {
-		alignItems: "center",
-		display: "flex",
-		flexDirection: "column",
-		gap: space.xs,
-		paddingBlock: space.xxl,
-		textAlign: "center",
-	},
-	emptyTitle: { color: color.ink, fontWeight: font.weightSemibold },
-	emptyCopy: { color: color.inkFaint },
 });
 
 type View = "all" | "recurring" | "review";
@@ -314,171 +305,185 @@ function Expenses() {
 		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Expenses</h1>
-				<div {...stylex.props(styles.actions)}>
-					<Button variant="tertiary" size="sm" type="button">
-						<Download size={16} /> Export
-					</Button>
-					<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
-						<Plus size={16} /> Add expense
-					</Button>
-					<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
-				</div>
+				{rows.length > 0 && (
+					<div {...stylex.props(styles.actions)}>
+						<Button variant="tertiary" size="sm" type="button">
+							<Download size={16} /> Export
+						</Button>
+						<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
+							<Plus size={16} /> Add expense
+						</Button>
+					</div>
+				)}
+				<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
 			</header>
-			<div {...stylex.props(page.root)}>
-				<div {...stylex.props(styles.controls)}>
-					<Tabs aria-label="Expense views" fillOnMobile value={view} onValueChange={changeView}>
-						<Tab value="all">All</Tab>
-						<Tab value="recurring">Recurring</Tab>
-						<Tab value="review">Needs review</Tab>
-					</Tabs>
-					<div {...stylex.props(styles.filters)} role="group" aria-label="Filters">
-						<CategoryFilter selected={category} onChange={(next) => changeFilters({ category: next })} />
-						<DateFilter
-							from={firstDay}
-							to={lastDay}
-							defaultMonth={max(expenses.map((expense) => expense.date))}
-							onChange={(start, end) =>
-								changeFilters({
-									from: formatISO(start, { representation: "date" }),
-									to: formatISO(end, { representation: "date" }),
-								})
+			<div {...stylex.props(page.root, rows.length === 0 && page.fill)}>
+				{rows.length === 0 ? (
+					<div {...stylex.props(page.fill)} ref={ledgerRef}>
+						<EmptyState
+							illustration="receipt"
+							title="No expenses yet"
+							copy="Add an expense to see it here."
+							action={
+								<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
+									<Plus size={16} /> Add expense
+								</Button>
 							}
-							onClear={() => changeFilters({ from: undefined, to: undefined })}
 						/>
-						<OptionFilter
-							label="Amount"
-							options={amountRanges}
-							selected={amount}
-							onChange={(next) => changeFilters({ amount: next })}
-						/>
-						{isFiltered && (
-							<Button
-								variant="ghost"
-								type="button"
-								sx={styles.clearFilters}
-								onClick={() =>
-									changeFilters({ amount: undefined, category: undefined, from: undefined, to: undefined })
-								}
-							>
-								Clear
-							</Button>
-						)}
-						<ExpandingSearch label="Search expenses" value={query} onChange={changeQuery} />
 					</div>
-				</div>
-
-				<div {...stylex.props(styles.ledger)} ref={ledgerRef} role="table" aria-label="Expenses">
-					<div {...stylex.props(table.scroller)}>
-						<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
-							<div {...stylex.props(styles.row, table.head)} role="row">
-								<Checkbox
-									aria-label="Select all expenses"
-									checked={allSelected}
-									indeterminate={someSelected}
-									onCheckedChange={toggleAll}
+				) : (
+					<>
+						<div {...stylex.props(styles.controls)}>
+							<Tabs aria-label="Expense views" fillOnMobile value={view} onValueChange={changeView}>
+								<Tab value="all">All</Tab>
+								<Tab value="recurring">Recurring</Tab>
+								<Tab value="review">Needs review</Tab>
+							</Tabs>
+							<div {...stylex.props(styles.filters)} role="group" aria-label="Filters">
+								<CategoryFilter selected={category} onChange={(next) => changeFilters({ category: next })} />
+								<DateFilter
+									from={firstDay}
+									to={lastDay}
+									defaultMonth={max(expenses.map((expense) => expense.date))}
+									onChange={(start, end) =>
+										changeFilters({
+											from: formatISO(start, { representation: "date" }),
+											to: formatISO(end, { representation: "date" }),
+										})
+									}
+									onClear={() => changeFilters({ from: undefined, to: undefined })}
 								/>
-								<span {...stylex.props(styles.headExpense)} role="columnheader">Expense</span>
-								<span {...stylex.props(styles.description)} role="columnheader">Description</span>
-								<span {...stylex.props(styles.headCategory)} role="columnheader">Category</span>
-								<span {...stylex.props(styles.headDate)} role="columnheader" aria-sort={sort.key === "date" ? ariaSort : undefined}>
-									<button
-										{...stylex.props(styles.sortButton, sort.key === "date" && styles.sortActive)}
+								<OptionFilter
+									label="Amount"
+									options={amountRanges}
+									selected={amount}
+									onChange={(next) => changeFilters({ amount: next })}
+								/>
+								{isFiltered && (
+									<Button
+										variant="ghost"
 										type="button"
-										onClick={() => toggleSort("date")}
+										sx={styles.clearFilters}
+										onClick={() =>
+											changeFilters({ amount: undefined, category: undefined, from: undefined, to: undefined })
+										}
 									>
-										Date
-										{sort.key === "date" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
-									</button>
-								</span>
-								<span {...stylex.props(styles.headAmount)} role="columnheader" aria-sort={sort.key === "amount" ? ariaSort : undefined}>
-									<button
-										{...stylex.props(styles.sortButton, sort.key === "amount" && styles.sortActive)}
-										type="button"
-										onClick={() => toggleSort("amount")}
-									>
-										Amount
-										{sort.key === "amount" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
-									</button>
-								</span>
+										Clear
+									</Button>
+								)}
+								<ExpandingSearch label="Search expenses" value={query} onChange={changeQuery} />
 							</div>
-
-							{visible.length === 0 && (
-								<div {...stylex.props(styles.empty)}>
-									<strong {...stylex.props(styles.emptyTitle)}>{rows.length === 0 ? "No expenses yet" : "No expenses found"}</strong>
-									<span {...stylex.props(styles.emptyCopy)}>
-										{rows.length === 0 ? "Add an expense to see it here." : "Try a different search or filter."}
-									</span>
-								</div>
-							)}
-
-							{pageRows.map((expense) => (
-								<div
-									{...stylex.props(
-										styles.row,
-										table.line,
-										styles.line,
-										selected.includes(expense.id) && table.lineSelected,
-									)}
-									key={expense.id}
-									role="row"
-								>
-									<Checkbox
-										aria-label={`Select ${expense.name}`}
-										checked={selected.includes(expense.id)}
-										onCheckedChange={() => toggleRow(expense.id)}
-										sx={styles.select}
-									/>
-									<CategoryTile category={expense.category} sx={styles.tile} />
-									<EditableText
-										label="Name"
-										value={expense.name}
-										onSave={(name) => updateRow(expense.id, { name })}
-										sx={styles.name}
-									/>
-									<EditableDescription
-										label={`Description of ${expense.name}`}
-										value={expense.description}
-										onSave={(description) => updateRow(expense.id, { description })}
-										sx={styles.description}
-									/>
-									<EditableCategory
-										label={`Category of ${expense.name}`}
-										value={expense.category}
-										onChange={(next) => updateRow(expense.id, { category: next })}
-										sx={styles.category}
-									/>
-									<EditableDate
-										label={`Date of ${expense.name}`}
-										value={expense.date}
-										onChange={(date) => updateRow(expense.id, { date })}
-										sx={styles.date}
-									/>
-									<EditableText
-										label={`Amount of ${expense.name}`}
-										value={naira.format(expense.amount)}
-										onSave={(text) => {
-											const amount = Number(text.replace(/[^\d.]/g, ""));
-											if (amount > 0) updateRow(expense.id, { amount });
-										}}
-										inputMode="decimal"
-										sx={styles.amount}
-									/>
-								</div>
-							))}
 						</div>
-					</div>
-					{visible.length > 0 && (
-						<TableFooter
-							rowCount={visible.length}
-							page={currentPage}
-							limit={limit}
-							onPageChange={changePage}
-							onLimitChange={(next) =>
-								navigate({ search: (previous) => ({ ...previous, page: 1, limit: next }), resetScroll: false })
-							}
-						/>
-					)}
-				</div>
+
+						<div {...stylex.props(styles.ledger)} ref={ledgerRef} role="table" aria-label="Expenses">
+							<div {...stylex.props(table.scroller)}>
+								<div {...stylex.props(styles.ledgerInner, (isPending || query !== deferredQuery) && styles.pending)}>
+									<div {...stylex.props(styles.row, table.head)} role="row">
+										<Checkbox
+											aria-label="Select all expenses"
+											checked={allSelected}
+											indeterminate={someSelected}
+											onCheckedChange={toggleAll}
+										/>
+										<span {...stylex.props(styles.headExpense)} role="columnheader">Expense</span>
+										<span {...stylex.props(styles.description)} role="columnheader">Description</span>
+										<span {...stylex.props(styles.headCategory)} role="columnheader">Category</span>
+										<span {...stylex.props(styles.headDate)} role="columnheader" aria-sort={sort.key === "date" ? ariaSort : undefined}>
+											<button
+												{...stylex.props(styles.sortButton, sort.key === "date" && styles.sortActive)}
+												type="button"
+												onClick={() => toggleSort("date")}
+											>
+												Date
+												{sort.key === "date" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
+											</button>
+										</span>
+										<span {...stylex.props(styles.headAmount)} role="columnheader" aria-sort={sort.key === "amount" ? ariaSort : undefined}>
+											<button
+												{...stylex.props(styles.sortButton, sort.key === "amount" && styles.sortActive)}
+												type="button"
+												onClick={() => toggleSort("amount")}
+											>
+												Amount
+												{sort.key === "amount" ? <SortArrow size={14} /> : <ChevronsUpDown {...stylex.props(styles.sortGlyph)} size={14} />}
+											</button>
+										</span>
+									</div>
+
+									{visible.length === 0 && (
+										<EmptyState illustration="search" title="No expenses found" copy="Try a different search or filter." />
+									)}
+
+									{pageRows.map((expense) => (
+										<div
+											{...stylex.props(
+												styles.row,
+												table.line,
+												styles.line,
+												selected.includes(expense.id) && table.lineSelected,
+											)}
+											key={expense.id}
+											role="row"
+										>
+											<Checkbox
+												aria-label={`Select ${expense.name}`}
+												checked={selected.includes(expense.id)}
+												onCheckedChange={() => toggleRow(expense.id)}
+												sx={styles.select}
+											/>
+											<CategoryTile category={expense.category} sx={styles.tile} />
+											<EditableText
+												label="Name"
+												value={expense.name}
+												onSave={(name) => updateRow(expense.id, { name })}
+												sx={styles.name}
+											/>
+											<EditableDescription
+												label={`Description of ${expense.name}`}
+												value={expense.description}
+												onSave={(description) => updateRow(expense.id, { description })}
+												sx={styles.description}
+											/>
+											<EditableCategory
+												label={`Category of ${expense.name}`}
+												value={expense.category}
+												onChange={(next) => updateRow(expense.id, { category: next })}
+												sx={styles.category}
+											/>
+											<EditableDate
+												label={`Date of ${expense.name}`}
+												value={expense.date}
+												onChange={(date) => updateRow(expense.id, { date })}
+												sx={styles.date}
+											/>
+											<EditableText
+												label={`Amount of ${expense.name}`}
+												value={naira.format(expense.amount)}
+												onSave={(text) => {
+													const amount = Number(text.replace(/[^\d.]/g, ""));
+													if (amount > 0) updateRow(expense.id, { amount });
+												}}
+												inputMode="decimal"
+												sx={styles.amount}
+											/>
+										</div>
+									))}
+								</div>
+							</div>
+							{visible.length > 0 && (
+								<TableFooter
+									rowCount={visible.length}
+									page={currentPage}
+									limit={limit}
+									onPageChange={changePage}
+									onLimitChange={(next) =>
+										navigate({ search: (previous) => ({ ...previous, page: 1, limit: next }), resetScroll: false })
+									}
+								/>
+							)}
+						</div>
+					</>
+				)}
 
 				{describing && (
 					<DescriptionDrawer

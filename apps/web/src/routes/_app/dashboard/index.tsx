@@ -5,10 +5,12 @@ import { Gauge, PiggyBank, Plus, Receipt } from "lucide-react";
 import { format } from "date-fns";
 import { type KeyboardEvent, useState, useTransition } from "react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
+import { EmptyState } from "../../../components/empty-state";
 import { PeriodPicker } from "../../../components/period-picker";
 import { SpendingColumn } from "../../../components/spending-column";
 import { CategoryTile } from "../../../components/category-tile";
 import { categoryDot } from "../../../categories";
+import { expenses } from "../../../expenses";
 import { useMeasure } from "../../../hooks/use-measure";
 import { type DateRange, type Period, periodRange } from "../../../utils/date-ranges";
 import { page, table } from "../../../ui-styles";
@@ -295,6 +297,29 @@ function Dashboard() {
 			...biggestFirst.slice(0, 4),
 			{ label: "Other", amount: otherAmount, dot: styles.otherDot },
 		];
+	}
+
+	if (expenses.length === 0) {
+		return (
+			<>
+				<header {...stylex.props(styles.header)}>
+					<h1 {...stylex.props(styles.title)}>Overview</h1>
+					<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
+				</header>
+				<div {...stylex.props(page.root, page.fill)}>
+					<EmptyState
+						illustration="wallet"
+						title="No expenses yet"
+						copy="Add your first expense and Ledgerly starts tracking where your money goes."
+						action={
+							<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
+								<Plus size={16} /> Add expense
+							</Button>
+						}
+					/>
+				</div>
+			</>
+		);
 	}
 
 	return (

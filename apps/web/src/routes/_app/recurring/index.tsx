@@ -21,7 +21,6 @@ import {
 	CircleStop,
 	Pencil,
 	Plus,
-	Repeat,
 } from "lucide-react";
 import { useDeferredValue, useState, useTransition } from "react";
 import { AddExpenseDialog } from "../../../components/add-expense-dialog";
@@ -33,6 +32,7 @@ import { EditableCategory } from "../../../components/editable-category";
 import { EditableDate } from "../../../components/editable-date";
 import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
+import { EmptyState } from "../../../components/empty-state";
 import { ExpandingSearch } from "../../../components/expanding-search";
 import { type RowAction, RowActions } from "../../../components/row-actions";
 import { useMediaQuery } from "../../../hooks/use-media-query";
@@ -115,27 +115,6 @@ const styles = stylex.create({
 		justifySelf: "end",
 		textAlign: "right",
 	},
-	empty: {
-		alignItems: "center",
-		display: "flex",
-		flexDirection: "column",
-		gap: space.xs,
-		paddingBlock: space.xxl,
-		textAlign: "center",
-	},
-	emptyIcon: {
-		alignItems: "center",
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.md,
-		color: color.inkSoft,
-		display: "inline-flex",
-		height: size.controlLg,
-		justifyContent: "center",
-		marginBottom: space.xs,
-		width: size.controlLg,
-	},
-	emptyTitle: { color: color.ink, fontWeight: font.weightSemibold },
-	emptyCopy: { color: color.inkFaint, maxWidth: 420 },
 	dialog: { width: 420 },
 	dialogBody: { gap: space.xs, padding: space.md, paddingBlockEnd: 0 },
 	dialogText: { color: color.inkSoft, lineHeight: font.leadingNormal },
@@ -295,22 +274,25 @@ function RecurringPage() {
 		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Recurring</h1>
-				<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
-					<Plus size={16} /> Add expense
-				</Button>
+				{items.length > 0 && (
+					<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
+						<Plus size={16} /> Add expense
+					</Button>
+				)}
 				<AddExpenseDialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen} />
 			</header>
-			<div {...stylex.props(page.root)}>
+			<div {...stylex.props(page.root, items.length === 0 && page.fill)}>
 				{items.length === 0 ? (
-					<section {...stylex.props(styles.empty)}>
-						<span {...stylex.props(styles.emptyIcon)}>
-							<Repeat size={18} />
-						</span>
-						<strong {...stylex.props(styles.emptyTitle)}>No recurring expenses yet</strong>
-						<p {...stylex.props(styles.emptyCopy)}>
-							Recurring expenses will appear here once you mark an expense as repeating.
-						</p>
-					</section>
+					<EmptyState
+						illustration="calendar"
+						title="No recurring expenses yet"
+						copy="Recurring expenses will appear here once you mark an expense as repeating."
+						action={
+							<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
+								<Plus size={16} /> Add expense
+							</Button>
+						}
+					/>
 				) : (
 					<>
 						<div {...stylex.props(styles.controls)}>
@@ -346,10 +328,7 @@ function RecurringPage() {
 								</div>
 
 								{visible.length === 0 && (
-									<div {...stylex.props(styles.empty)}>
-										<strong {...stylex.props(styles.emptyTitle)}>No recurring expenses found</strong>
-										<span {...stylex.props(styles.emptyCopy)}>Try a different search or filter.</span>
-									</div>
+									<EmptyState illustration="search" title="No recurring expenses found" copy="Try a different search or filter." />
 								)}
 
 								{visible.map((item) => (

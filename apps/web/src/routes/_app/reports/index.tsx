@@ -3,10 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { Download } from "lucide-react";
 import { useState, useTransition } from "react";
+import { EmptyState } from "../../../components/empty-state";
 import { MonthHoverCard, type MonthReason } from "../../../components/month-hover-card";
 import { PeriodPicker } from "../../../components/period-picker";
 import { ProgressBar } from "../../../components/progress-bar";
 import { categoryDot } from "../../../categories";
+import { expenses } from "../../../expenses";
 import { useMeasure } from "../../../hooks/use-measure";
 import { type DateRange, type Period, periodRange } from "../../../utils/date-ranges";
 import { page, table } from "../../../ui-styles";
@@ -240,6 +242,23 @@ function ReportsPage() {
 	function changeOpenMonth(month: string, open: boolean) {
 		if (open) setOpenMonth(month);
 		else setOpenMonth((current) => (current === month ? null : current));
+	}
+
+	if (expenses.length === 0) {
+		return (
+			<>
+				<header {...stylex.props(styles.header)}>
+					<h1 {...stylex.props(styles.title)}>Reports</h1>
+				</header>
+				<div {...stylex.props(page.root, page.fill)}>
+					<EmptyState
+						illustration="chart"
+						title="Reports are coming soon"
+						copy="Once you have a few months of expenses, trends and breakdowns will show up here."
+					/>
+				</div>
+			</>
+		);
 	}
 
 	return (

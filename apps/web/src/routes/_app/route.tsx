@@ -19,6 +19,7 @@ const styles = stylex.create({
 		display: "flex",
 		flex: 1,
 		flexDirection: "column",
+		minHeight: { default: null, "@media (max-width: 720px)": "100dvh" },
 		minWidth: 0,
 		overflowY: { default: "auto", "@media (max-width: 720px)": "visible" },
 	},

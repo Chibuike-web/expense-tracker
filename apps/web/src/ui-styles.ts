@@ -24,6 +24,7 @@ export const page = stylex.create({
 		},
 		width: "100%",
 	},
+	fill: { display: "flex", flex: 1, flexDirection: "column" },
 	withoutBottomNav: {
 		paddingBlockEnd: {
 			default: space.xl,

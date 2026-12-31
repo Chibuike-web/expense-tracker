@@ -5,6 +5,7 @@ import { Gauge, Plus } from "lucide-react";
 import { useState } from "react";
 import { BudgetBar } from "../../../components/budget-bar";
 import { EditLimitsDialog } from "../../../components/edit-limits-dialog";
+import { EmptyState } from "../../../components/empty-state";
 import { MonthForecastCard } from "../../../components/month-forecast-card";
 import { NewBudgetDialog } from "../../../components/new-budget-dialog";
 import { OverLimitBanner } from "../../../components/over-limit-banner";
@@ -126,27 +127,6 @@ const styles = stylex.create({
 	footMuted: { color: color.inkFaint },
 	footOver: { color: color.negative },
 	footNear: { color: color.warning },
-	empty: {
-		alignItems: "center",
-		display: "flex",
-		flexDirection: "column",
-		gap: space.xs,
-		paddingBlock: space.xxxl,
-		textAlign: "center",
-	},
-	emptyIcon: {
-		alignItems: "center",
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.md,
-		color: color.inkSoft,
-		display: "inline-flex",
-		height: size.controlLg,
-		justifyContent: "center",
-		marginBottom: space.xs,
-		width: size.controlLg,
-	},
-	emptyTitle: { color: color.ink, fontWeight: font.weightSemibold },
-	emptyCopy: { color: color.inkFaint, maxWidth: 420 },
 });
 
 const budget = 650000;
@@ -217,19 +197,21 @@ function BudgetsPage() {
 		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Budgets</h1>
-				<div {...stylex.props(styles.actions)}>
-					<PeriodPicker
-						value={selection.period}
-						range={selection.range}
-						onPeriodChange={(period) => setSelection({ period, range: periodRange(period) })}
-						onRangeApply={(range) => setSelection({ period: "custom", range })}
-					/>
-					<Button size="sm" type="button" onClick={() => setNewOpen(true)}>
-						<Plus size={16} /> New budget
-					</Button>
-				</div>
+				{rows.length > 0 && (
+					<div {...stylex.props(styles.actions)}>
+						<PeriodPicker
+							value={selection.period}
+							range={selection.range}
+							onPeriodChange={(period) => setSelection({ period, range: periodRange(period) })}
+							onRangeApply={(range) => setSelection({ period: "custom", range })}
+						/>
+						<Button size="sm" type="button" onClick={() => setNewOpen(true)}>
+							<Plus size={16} /> New budget
+						</Button>
+					</div>
+				)}
 			</header>
-			<div {...stylex.props(page.root)}>
+			<div {...stylex.props(page.root, rows.length === 0 && page.fill)}>
 				<NewBudgetDialog
 					open={newOpen}
 					onOpenChange={setNewOpen}
@@ -245,18 +227,16 @@ function BudgetsPage() {
 				/>
 
 				{rows.length === 0 ? (
-					<section {...stylex.props(styles.empty)}>
-						<span {...stylex.props(styles.emptyIcon)}>
-							<Gauge size={18} />
-						</span>
-						<strong {...stylex.props(styles.emptyTitle)}>No budgets yet</strong>
-						<p {...stylex.props(styles.emptyCopy)}>
-							Set a monthly limit for a category to track how much room you have left.
-						</p>
-						<Button size="sm" type="button" onClick={() => setNewOpen(true)}>
-							<Plus size={16} /> New budget
-						</Button>
-					</section>
+					<EmptyState
+						illustration="coins"
+						title="No budgets yet"
+						copy="Set a monthly limit for a category to track how much room you have left."
+						action={
+							<Button size="sm" type="button" onClick={() => setNewOpen(true)}>
+								<Plus size={16} /> New budget
+							</Button>
+						}
+					/>
 				) : (
 					<>
 						{over && (

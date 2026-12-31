@@ -1,9 +1,10 @@
 import { Button, Tab, Tabs } from "@expensetracker/ui";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Bell, CalendarClock, ChartColumn, ChartPie, CheckCheck, Repeat2, TriangleAlert } from "lucide-react";
+import { CalendarClock, ChartColumn, ChartPie, CheckCheck, Repeat2, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState, useTransition } from "react";
+import { EmptyState } from "../../../components/empty-state";
 import { page } from "../../../ui-styles";
 import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
 
@@ -107,27 +108,6 @@ const styles = stylex.create({
 		width: 8,
 	},
 	dotRead: { visibility: "hidden" },
-	empty: {
-		alignItems: "center",
-		display: "flex",
-		flexDirection: "column",
-		gap: space.xs,
-		paddingBlock: space.xxxl,
-		textAlign: "center",
-	},
-	emptyIcon: {
-		alignItems: "center",
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.md,
-		color: color.inkSoft,
-		display: "inline-flex",
-		height: size.controlLg,
-		justifyContent: "center",
-		marginBottom: space.xs,
-		width: size.controlLg,
-	},
-	emptyTitle: { color: color.ink, fontWeight: font.weightSemibold },
-	emptyCopy: { color: color.inkFaint },
 });
 
 type Notification = {
@@ -240,34 +220,36 @@ function InboxPage() {
 		<>
 			<header {...stylex.props(styles.header)}>
 				<h1 {...stylex.props(styles.title)}>Inbox</h1>
-				<Button
-					variant="tertiary"
-					size="sm"
-					type="button"
-					disabled={unread === 0}
-					onClick={() => setItems((previous) => previous.map((item) => ({ ...item, read: true })))}
-				>
-					<CheckCheck size={16} />
-					Mark all as read
-				</Button>
+				{items.length > 0 && (
+					<Button
+						variant="tertiary"
+						size="sm"
+						type="button"
+						disabled={unread === 0}
+						onClick={() => setItems((previous) => previous.map((item) => ({ ...item, read: true })))}
+					>
+						<CheckCheck size={16} />
+						Mark all as read
+					</Button>
+				)}
 			</header>
-			<div {...stylex.props(page.root, page.withoutBottomNav)}>
-				<Tabs aria-label="Inbox filter" fillOnMobile value={filter} onValueChange={(next) => startFilter(() => setFilter(next))}>
-					{tabs.map((tab) => (
-						<Tab key={tab.id} value={tab.id}>
-							{tab.label} <span {...stylex.props(styles.tabCount)}>{tab.count}</span>
-						</Tab>
-					))}
-				</Tabs>
+			<div {...stylex.props(page.root, page.withoutBottomNav, visible.length === 0 && page.fill)}>
+				{items.length > 0 && (
+					<Tabs aria-label="Inbox filter" fillOnMobile value={filter} onValueChange={(next) => startFilter(() => setFilter(next))}>
+						{tabs.map((tab) => (
+							<Tab key={tab.id} value={tab.id}>
+								{tab.label} <span {...stylex.props(styles.tabCount)}>{tab.count}</span>
+							</Tab>
+						))}
+					</Tabs>
+				)}
 
 				{visible.length === 0 && (
-					<section {...stylex.props(styles.empty, isPending && styles.pending)}>
-						<span {...stylex.props(styles.emptyIcon)}>
-							<Bell size={18} />
-						</span>
-						<strong {...stylex.props(styles.emptyTitle)}>You're all caught up</strong>
-						<p {...stylex.props(styles.emptyCopy)}>New alerts and updates will appear here.</p>
-					</section>
+					<EmptyState
+						illustration="envelope"
+						title="You're all caught up"
+						copy="New alerts and updates will appear here."
+					/>
 				)}
 
 				{groups.map((group) => {
