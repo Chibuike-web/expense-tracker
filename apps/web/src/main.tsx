@@ -36,13 +36,14 @@ if (!rootElement) {
 	throw new Error("Root element was not found");
 }
 
-await router.load();
-
-createRoot(rootElement).render(
-	<StrictMode>
-		<QueryClientProvider client={queryClient}>
-			<RouterProvider router={router} />
-			{import.meta.env.DEV && <Agentation />}
-		</QueryClientProvider>
-	</StrictMode>,
-);
+// A top-level await here stops the built app: page chunks import this file and wait for it to finish.
+void router.load().then(() => {
+	createRoot(rootElement).render(
+		<StrictMode>
+			<QueryClientProvider client={queryClient}>
+				<RouterProvider router={router} />
+				{import.meta.env.DEV && <Agentation />}
+			</QueryClientProvider>
+		</StrictMode>,
+	);
+});
