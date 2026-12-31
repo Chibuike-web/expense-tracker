@@ -87,7 +87,6 @@ const styles = stylex.create({
 		minHeight: 68,
 		paddingBlock: space.sm,
 		paddingInline: space.lg,
-		transition: `background-color ${motion.fast}`,
 	},
 	tile: {
 		alignItems: "center",

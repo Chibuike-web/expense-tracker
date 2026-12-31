@@ -21,7 +21,6 @@ const styles = stylex.create({
 		cursor: "pointer",
 		display: "flex",
 		textAlign: "left",
-		transition: `background-color ${motion.fast}`,
 		width: "100%",
 		":focus-visible": {
 			outlineColor: color.accentRing,

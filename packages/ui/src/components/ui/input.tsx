@@ -4,7 +4,6 @@ import type { ComponentPropsWithRef } from "react";
 import {
 	color,
 	font,
-	motion,
 	radius,
 	shadow,
 	size,
@@ -26,10 +25,6 @@ const styles = stylex.create({
 		minWidth: 0,
 		outline: "none",
 		paddingInline: space.sm,
-		transition: {
-			default: `border-color ${motion.fast}, box-shadow ${motion.fast}`,
-			"@media (prefers-reduced-motion: reduce)": "none",
-		},
 		width: "100%",
 		"::placeholder": { color: color.inkFaint },
 		":disabled": { cursor: "not-allowed", opacity: 0.5 },

@@ -56,10 +56,6 @@ const styles = stylex.create({
 		paddingInline: space.sm,
 		position: "relative",
 		textDecoration: "none",
-		transition: {
-			default: `color ${motionTokens.fast}`,
-			"@media (prefers-reduced-motion: reduce)": "none",
-		},
 		whiteSpace: "nowrap",
 		":focus-visible": {
 			outlineColor: color.focusOutline,

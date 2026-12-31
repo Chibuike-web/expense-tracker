@@ -30,10 +30,6 @@ const styles = stylex.create({
 		gap: space.xs,
 		height: size.controlLg,
 		paddingInline: space.md,
-		transition: {
-			default: `border-color ${motion.fast}`,
-			"@media (prefers-reduced-motion: reduce)": "none",
-		},
 		whiteSpace: "nowrap",
 		":disabled": { cursor: "not-allowed", opacity: 0.5 },
 		":focus-visible": {

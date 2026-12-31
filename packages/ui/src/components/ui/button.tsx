@@ -23,7 +23,7 @@ const styles = stylex.create({
 		gap: space.xxs,
 		justifyContent: "center",
 		transition: {
-			default: `background-color ${motion.fast}, border-color ${motion.fast}, color ${motion.fast}, transform ${motion.press}`,
+			default: `transform ${motion.press}`,
 			"@media (prefers-reduced-motion: reduce)": "none",
 		},
 		whiteSpace: "nowrap",
@@ -115,7 +115,7 @@ const styles = stylex.create({
 		fontWeight: "inherit",
 		gap: "normal",
 		transition: {
-			default: `background-color ${motion.fast}, border-color ${motion.fast}, color ${motion.fast}, transform ${motion.press}`,
+			default: `transform ${motion.press}`,
 			"@media (prefers-reduced-motion: reduce)": "none",
 		},
 		// Small targets need a deeper press than text buttons for the feedback to register.
@@ -136,7 +136,7 @@ const styles = stylex.create({
 			":active": color.ink,
 		},
 		transition: {
-			default: `background-color ${motion.fast}, color ${motion.fast}, transform ${motion.press}`,
+			default: `transform ${motion.press}`,
 			"@media (prefers-reduced-motion: reduce)": "none",
 		},
 	},

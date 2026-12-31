@@ -2,7 +2,7 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import * as stylex from "@stylexjs/stylex";
 import { Check, Minus } from "lucide-react";
 import type { ComponentPropsWithRef } from "react";
-import { color, motion } from "../../../../../apps/web/src/tokens.stylex";
+import { color } from "../../../../../apps/web/src/tokens.stylex";
 
 const styles = stylex.create({
 	box: {
@@ -23,7 +23,6 @@ const styles = stylex.create({
 		outlineStyle: { default: "none", ":focus-visible": "solid" },
 		outlineWidth: 2,
 		position: "relative",
-		transition: `background-color ${motion.fast}, border-color ${motion.fast}`,
 		width: 16,
 		"::after": { content: "''", inset: -10, position: "absolute" },
 	},

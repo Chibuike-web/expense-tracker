@@ -100,7 +100,6 @@ const styles = stylex.create({
 		flexShrink: 0,
 		justifyContent: "center",
 		padding: 0,
-		transition: `background-color ${motionTokens.fast}, color ${motionTokens.fast}`,
 	},
 
 	expandButton: {
@@ -114,7 +113,7 @@ const styles = stylex.create({
 			default: "scale(0.5)",
 			[stylex.when.ancestor(":hover")]: "scale(1)",
 		},
-		transition: `background-color ${motionTokens.fast}, color ${motionTokens.fast}, opacity ${motionTokens.fast}, transform ${motionTokens.fast}, filter ${motionTokens.fast}`,
+		transition: `opacity ${motionTokens.fast}, transform ${motionTokens.fast}, filter ${motionTokens.fast}`,
 	},
 	section: {
 		overflowX: "hidden",
@@ -144,7 +143,7 @@ const styles = stylex.create({
 		lineHeight: font.lineMd,
 		paddingInlineEnd: 6,
 		paddingInlineStart: space.insetMd,
-		transition: `background-color ${motionTokens.fast}, padding ${motionTokens.slow}`,
+		transition: `padding ${motionTokens.slow}`,
 		width: "100%",
 		":active": { transform: null },
 	},
@@ -212,7 +211,7 @@ const styles = stylex.create({
 		height: size.controlMd,
 		lineHeight: font.lineMd,
 		paddingInline: space.insetMd,
-		transition: `background-color ${motionTokens.fast}, color ${motionTokens.fast}, padding ${motionTokens.slow}`,
+		transition: `padding ${motionTokens.slow}`,
 		whiteSpace: "nowrap",
 	},
 	itemActive: { backgroundColor: color.sidebarActive, color: color.ink },
@@ -269,7 +268,7 @@ const styles = stylex.create({
 		paddingInlineEnd: space.insetMd,
 		paddingInlineStart: space.xs,
 		color: { default: color.inkSoft, ":hover": color.ink },
-		transition: `background-color ${motionTokens.fast}, color ${motionTokens.fast}, padding ${motionTokens.slow}, width ${motionTokens.slow}`,
+		transition: `padding ${motionTokens.slow}, width ${motionTokens.slow}`,
 		width: "100%",
 	},
 

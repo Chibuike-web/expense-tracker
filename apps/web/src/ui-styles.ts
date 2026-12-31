@@ -44,7 +44,7 @@ export const btn = stylex.create({
 		justifyContent: "center",
 		minHeight: size.controlLg,
 		paddingInline: space.md,
-		transition: `background-color ${motion.fast}, border-color ${motion.fast}, color ${motion.fast}, transform ${motion.fast}`,
+		transition: `transform ${motion.fast}`,
 		whiteSpace: "nowrap",
 		":active": { transform: "translateY(0.5px)" },
 	},
@@ -371,7 +371,6 @@ export const field = stylex.create({
 		gap: space.xs,
 		minHeight: size.controlMd,
 		paddingInline: space.sm,
-		transition: `border-color ${motion.fast}, box-shadow ${motion.fast}, background-color ${motion.fast}`,
 		width: { default: 240, "@media (max-width: 720px)": "100%" },
 		":focus-within": {
 			backgroundColor: color.surface,
@@ -409,7 +408,6 @@ export const field = stylex.create({
 		outlineStyle: { default: "none", ":has(:focus-visible)": "solid" },
 		outlineWidth: 2,
 		paddingInline: space.sm,
-		transition: `background-color ${motion.fast}, border-color ${motion.fast}`,
 		whiteSpace: "nowrap",
 	},
 	bareSelect: {
