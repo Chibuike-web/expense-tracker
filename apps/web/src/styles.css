@@ -95,6 +95,12 @@
 	}
 }
 
+@keyframes sidebar-label {
+	from {
+		opacity: 0;
+	}
+}
+
 @layer sidebar-state {
 	a[aria-current="page"] [data-sidebar-icon] {
 		color: var(--sidebar-accent);
@@ -129,6 +135,10 @@
 	html[data-sidebar="collapsed"] [data-sidebar-user] {
 		padding-inline: 4px;
 		width: 32px;
+	}
+
+	[data-sidebar-content] {
+		animation: sidebar-label 220ms ease;
 	}
 
 	html[data-sidebar="collapsed"] [data-sidebar-content] {

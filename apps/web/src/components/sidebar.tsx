@@ -348,6 +348,7 @@ const unreadCount = 3;
 
 export function Sidebar() {
 	const isMacOS = /mac/i.test(navigator.platform);
+	const collapseShortcut = isMacOS ? "⌘B" : "Ctrl+B";
 	const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 	const [newCategoryOpen, setNewCategoryOpen] = useState(false);
 	const [searchOpen, setSearchOpen] = useState(false);
@@ -375,15 +376,21 @@ export function Sidebar() {
 
 	useEffect(() => {
 		if (isMobile) return;
-		const toggleSearch = (event: KeyboardEvent) => {
-			if (event.key !== "k" || !(event.metaKey || event.ctrlKey)) return;
-			event.preventDefault();
-			setSearchOpen((open) => !open);
+		const runShortcut = (event: KeyboardEvent) => {
+			if (event.repeat || !(event.metaKey || event.ctrlKey)) return;
+			if (event.key === "k") {
+				event.preventDefault();
+				setSearchOpen((open) => !open);
+			}
+			if (event.key === "b") {
+				event.preventDefault();
+				toggleSidebar();
+			}
 		};
 
-		window.addEventListener("keydown", toggleSearch);
-		return () => window.removeEventListener("keydown", toggleSearch);
-	}, [isMobile]);
+		window.addEventListener("keydown", runShortcut);
+		return () => window.removeEventListener("keydown", runShortcut);
+	}, [isMobile, isTablet, collapsed]);
 
 	useEffect(() => {
 		document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "expanded";
@@ -433,7 +440,7 @@ export function Sidebar() {
 								}
 							/>
 							<TooltipContent side="right" sideOffset={16}>
-								Expand sidebar
+								Expand sidebar ({collapseShortcut})
 							</TooltipContent>
 						</Tooltip>
 					</div>
@@ -442,6 +449,7 @@ export function Sidebar() {
 						size="iconSm"
 						sx={styles.collapseButton}
 						aria-label="Toggle sidebar"
+						title={`Collapse sidebar (${collapseShortcut})`}
 						type="button"
 						onClick={toggleSidebar}
 						data-collapsed
