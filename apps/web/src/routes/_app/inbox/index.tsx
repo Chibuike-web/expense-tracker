@@ -59,7 +59,7 @@ const styles = stylex.create({
 	},
 	tile: {
 		alignItems: "center",
-		background: `linear-gradient(180deg, color-mix(in srgb, currentColor 6%, ${color.surface}), color-mix(in srgb, currentColor 16%, ${color.surface}))`,
+		backgroundImage: `linear-gradient(180deg, color-mix(in srgb, currentColor 6%, ${color.surface}), color-mix(in srgb, currentColor 16%, ${color.surface}))`,
 		borderRadius: radius.md,
 		boxShadow:
 			"inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent), inset 0 1px 0 light-dark(oklch(100% 0 0 / 90%), oklch(100% 0 0 / 8%)), 0 1px 2px color-mix(in srgb, currentColor 18%, transparent)",
