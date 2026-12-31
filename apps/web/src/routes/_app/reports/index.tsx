@@ -1,15 +1,15 @@
-import { Button, Checkbox, Tooltip, TooltipProvider, TooltipTrigger } from "@expensetracker/ui";
+import { Button, Tab, Tabs, Tooltip, TooltipProvider, TooltipTrigger } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Activity, CircleCheck, Download, Receipt, TrendingUp } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState, useTransition } from "react";
 import { MonthHoverCard, type MonthReason } from "../../../components/month-hover-card";
 import { PeriodPicker } from "../../../components/period-picker";
+import { ProgressBar } from "../../../components/progress-bar";
 import { categoryDot } from "../../../categories";
 import { useMeasure } from "../../../hooks/use-measure";
-import { useRowSelection } from "../../../hooks/use-row-selection";
 import { type DateRange, type Period, periodRange } from "../../../utils/date-ranges";
-import { page } from "../../../ui-styles";
+import { page, table } from "../../../ui-styles";
 import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
@@ -43,58 +43,13 @@ const styles = stylex.create({
 		maxWidth: "100%",
 		width: { default: "max-content", "@container (max-width: 560px)": "100%" },
 	},
-	strip: {
-		backgroundColor: color.line,
-		borderColor: color.line,
-		borderRadius: radius.lg,
-		borderStyle: "solid",
-		borderWidth: 1,
-		display: "grid",
-		gap: 1,
-		gridTemplateColumns: {
-			default: "repeat(4, 1fr)",
-			"@media (max-width: 920px)": "repeat(2, 1fr)",
-			"@media (max-width: 560px)": "1fr",
-		},
-		overflow: "hidden",
-	},
-	tile: {
-		backgroundColor: color.surface,
-		display: "flex",
-		flexDirection: "column",
-		paddingBlock: space.md,
-		paddingInline: space.lg,
-	},
-	tileLabel: {
-		alignItems: "center",
-		color: color.inkSoft,
-		display: "flex",
-		fontSize: font.sizeSm,
-		justifyContent: "space-between",
-		lineHeight: font.leadingTight,
-		marginBottom: space.xs,
-	},
-	tileValue: {
-		alignItems: "baseline",
-		color: color.ink,
-		columnGap: space.xs,
-		display: "flex",
-		flexWrap: "wrap",
-		fontSize: font.sizeXl,
-		fontVariantNumeric: "tabular-nums",
-		fontWeight: font.weightSemibold,
-		lineHeight: font.leadingTight,
-	},
-	tileNote: { color: color.inkSoft, fontSize: font.sizeSm, fontWeight: font.weightRegular },
-	positive: { color: color.positive },
 	columns: {
 		display: "grid",
 		gap: space.md,
 		gridTemplateColumns: {
 			default: "minmax(0, 1fr) 340px",
-			"@media (max-width: 1020px)": "1fr",
+			"@container (max-width: 880px)": "1fr",
 		},
-		marginTop: space.md,
 	},
 	card: {
 		borderColor: color.line,
@@ -103,35 +58,12 @@ const styles = stylex.create({
 		borderWidth: 1,
 		padding: space.lg,
 	},
+	chartCard: { display: "flex", flexDirection: "column" },
 	cardHeader: { alignItems: "center", display: "flex", flexWrap: "wrap", gap: space.md, justifyContent: "space-between" },
 	cardTitle: { color: color.ink, fontSize: font.sizeBase, fontWeight: font.weightSemibold },
 	cardSubtitle: { color: color.inkFaint, fontSize: font.sizeSm, marginTop: space.xxs },
-	tabs: {
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.full,
-		display: "flex",
-		gap: space.xxxs,
-		padding: space.xxxs,
-	},
-	tab: {
-		backgroundColor: "transparent",
-		borderRadius: radius.full,
-		borderWidth: 0,
-		color: color.inkFaint,
-		cursor: "pointer",
-		fontFamily: "inherit",
-		fontSize: font.sizeBase,
-		fontWeight: font.weightMedium,
-		height: size.controlMd,
-		paddingInline: space.sm,
-	},
-	tabActive: {
-		backgroundColor: color.surfaceSelected,
-		boxShadow: shadow.tab,
-		color: color.ink,
-	},
-	chartFrame: { marginTop: space.md, position: "relative" },
-	chart: { display: "block", overflow: "visible", width: "100%" },
+	chartFrame: { flex: 1, marginTop: space.md, minHeight: 236, position: "relative" },
+	chart: { inset: 0, overflow: "visible", position: "absolute", width: "100%" },
 	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
 	baseline: { stroke: color.line },
 	grid: { stroke: color.lineSoft },
@@ -169,24 +101,22 @@ const styles = stylex.create({
 	keyDot: { borderRadius: 2, height: 8, width: 8 },
 	keySpent: { backgroundColor: color.accent },
 	keyOver: { backgroundColor: color.negative },
-	ranks: { display: "flex", flexDirection: "column", gap: space.xxs, marginTop: space.md },
+	ranks: { display: "flex", flexDirection: "column", gap: space.sm, marginTop: space.md },
 	rank: {
 		alignItems: "center",
 		columnGap: space.sm,
 		display: "grid",
 		fontVariantNumeric: "tabular-nums",
 		gridTemplateColumns: "1fr auto 56px",
-		height: 40,
-		position: "relative",
+		rowGap: 6,
 	},
-	rankBar: { borderRadius: 2, bottom: 0, height: 4, left: 0, position: "absolute" },
+	rankBar: { gridColumn: "1 / -1" },
 	rankLabel: { alignItems: "center", display: "inline-flex", gap: space.xs },
 	rankAmount: { color: color.ink, fontWeight: font.weightSemibold },
 	rankDelta: { fontSize: font.sizeSm, textAlign: "right" },
 	up: { color: color.negative },
 	down: { color: color.positive },
 	flat: { color: color.inkFaint },
-	dot: { borderRadius: radius.full, height: 8, width: 8 },
 	insight: {
 		borderTopColor: color.lineSoft,
 		borderTopStyle: "solid",
@@ -199,63 +129,26 @@ const styles = stylex.create({
 	},
 	insightStrong: { color: color.ink, fontWeight: font.weightSemibold },
 	months: { marginTop: space.xl },
-	ledger: {
-		borderColor: color.line,
-		borderRadius: radius.lg,
-		borderStyle: "solid",
-		borderWidth: 1,
-		fontVariantNumeric: "tabular-nums",
-		marginTop: space.sm,
-		overflow: "hidden",
-	},
+	ledger: { fontVariantNumeric: "tabular-nums", marginTop: space.sm },
+	ledgerInner: { minWidth: { default: 680, "@media (max-width: 720px)": 0 } },
 	row: {
 		alignItems: "center",
-		columnGap: { default: space.xl, "@container (max-width: 760px)": space.sm },
+		columnGap: { default: space.xl, "@media (max-width: 720px)": space.sm },
 		display: "grid",
 		gridTemplateColumns: {
-			default: "16px 120px minmax(0, 1fr) 100px 100px 130px",
-			"@container (max-width: 760px)": "16px minmax(0, 1fr) max-content",
+			default: "120px minmax(0, 1fr) 176px 120px",
+			"@media (max-width: 720px)": "minmax(0, 1fr) max-content",
 		},
-		paddingInline: { default: space.lg, "@container (max-width: 760px)": space.md },
+		paddingInline: { default: space.md, "@media (max-width: 720px)": space.sm },
 	},
-	wideOnly: { display: { default: "inline", "@container (max-width: 760px)": "none" } },
-	head: {
-		backgroundColor: color.surfaceSunken,
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: 1,
-		color: color.inkSoft,
-		fontSize: font.sizeSm,
-		fontWeight: font.weightMedium,
-		minHeight: 40,
-	},
-	line: {
-		backgroundColor: { default: color.surface, ":hover": color.surfaceHover },
-		borderBottomColor: color.line,
-		borderBottomStyle: "solid",
-		borderBottomWidth: { default: 1, ":last-child": 0 },
-		minHeight: 52,
-		paddingBlock: { default: 0, "@container (max-width: 760px)": space.sm },
-		rowGap: space.xxs,
-	},
-	lineGrey: { backgroundColor: color.surfaceMuted },
+	wideOnly: { display: { default: "inline", "@media (max-width: 720px)": "none" } },
+	line: { paddingBlock: { default: 0, "@media (max-width: 720px)": space.sm }, rowGap: space.xxs },
 	right: { textAlign: "right" },
 	monthName: { color: color.ink, fontWeight: font.weightMedium },
-	change: {
-		alignItems: "center",
-		color: color.inkSoft,
-		display: "inline-flex",
-		gap: space.xs,
-		gridColumn: { default: "auto", "@container (max-width: 760px)": "2" },
-		gridRow: { default: "auto", "@container (max-width: 760px)": "2" },
-	},
-	spent: {
-		color: color.ink,
-		fontWeight: font.weightSemibold,
-		gridColumn: { default: "auto", "@container (max-width: 760px)": "3" },
-	},
-	difference: { gridColumn: { default: "auto", "@container (max-width: 760px)": "3" } },
-	budgetCell: { color: color.inkFaint },
+	budgetBar: { gridRow: { default: "auto", "@media (max-width: 720px)": "2" } },
+	spent: { color: color.ink, fontWeight: font.weightSemibold },
+	difference: { color: color.inkSoft },
+	budget: { color: color.inkFaint, fontWeight: font.weightRegular },
 });
 
 type MonthData = {
@@ -294,11 +187,11 @@ const partName = {
 };
 
 const topCategories = [
-	{ label: "Housing", amount: 1080000, delta: "0%", trend: "flat", share: 100, dot: categoryDot.purple },
-	{ label: "Food", amount: 552000, delta: "+12%", trend: "up", share: 51, dot: categoryDot.green },
-	{ label: "Transport", amount: 386000, delta: "−4%", trend: "down", share: 36, dot: categoryDot.amber },
-	{ label: "Lifestyle", amount: 305900, delta: "+9%", trend: "up", share: 28, dot: categoryDot.pink },
-	{ label: "Utilities", amount: 290500, delta: "+3%", trend: "up", share: 27, dot: categoryDot.blue },
+	{ label: "Housing", amount: 1080000, delta: "0%", trend: "flat", dot: categoryDot.purple },
+	{ label: "Food", amount: 552000, delta: "+12%", trend: "up", dot: categoryDot.green },
+	{ label: "Transport", amount: 386000, delta: "−4%", trend: "down", dot: categoryDot.amber },
+	{ label: "Lifestyle", amount: 305900, delta: "+9%", trend: "up", dot: categoryDot.pink },
+	{ label: "Utilities", amount: 290500, delta: "+3%", trend: "up", dot: categoryDot.blue },
 ] as const;
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -322,9 +215,6 @@ function biggestChanges(month: MonthData): MonthReason[] {
 		}));
 }
 
-const chartHeight = 210;
-const chartScale = 170 / 500000;
-
 type Selection = { period: Period | "custom"; range: DateRange };
 
 export const Route = createFileRoute("/_app/reports/")({
@@ -340,10 +230,9 @@ function ReportsPage() {
 	const [openMonth, setOpenMonth] = useState<string | null>(null);
 	const [isPending, startView] = useTransition();
 	const [chartRef, chart] = useMeasure<HTMLDivElement>();
-	const { selected, allSelected, someSelected, toggleAll, toggleRow } = useRowSelection(
-		months.map((month) => month.label),
-	);
 
+	const chartHeight = chart.height - 26;
+	const chartScale = (chartHeight - 20) / 550000;
 	const amountY = (value: number) => chartHeight - value * chartScale;
 	const slot = (chart.width - 52) / months.length;
 	const barWidth = Math.min(slot * 0.6, 56);
@@ -370,74 +259,21 @@ function ReportsPage() {
 				</div>
 			</header>
 			<div {...stylex.props(page.root)}>
-				<section {...stylex.props(styles.strip)} aria-label="Key figures">
-					<div {...stylex.props(styles.tile)}>
-						<span {...stylex.props(styles.tileLabel)}>
-							Spent in 6 months
-							<Receipt size={15} />
-						</span>
-						<strong {...stylex.props(styles.tileValue)}>₦2,614,400</strong>
-					</div>
-					<div {...stylex.props(styles.tile)}>
-						<span {...stylex.props(styles.tileLabel)}>
-							Monthly average
-							<Activity size={15} />
-						</span>
-						<strong {...stylex.props(styles.tileValue)}>
-							₦435,700
-							<span {...stylex.props(styles.tileNote)}>↗ 5.2% vs. Sep – Feb</span>
-						</strong>
-					</div>
-					<div {...stylex.props(styles.tile)}>
-						<span {...stylex.props(styles.tileLabel)}>
-							Highest month
-							<TrendingUp size={15} />
-						</span>
-						<strong {...stylex.props(styles.tileValue)}>
-							₦548,600
-							<span {...stylex.props(styles.tileNote)}>March</span>
-						</strong>
-					</div>
-					<div {...stylex.props(styles.tile)}>
-						<span {...stylex.props(styles.tileLabel)}>
-							Months on budget
-							<CircleCheck size={15} />
-						</span>
-						<strong {...stylex.props(styles.tileValue)}>5 of 6</strong>
-					</div>
-				</section>
-
 				<section {...stylex.props(styles.columns)}>
-					<article {...stylex.props(styles.card)}>
+					<article {...stylex.props(styles.card, styles.chartCard)}>
 						<div {...stylex.props(styles.cardHeader)}>
 							<h2 {...stylex.props(styles.cardTitle)}>Monthly spending</h2>
-							<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Chart view">
-								<button
-									{...stylex.props(styles.tab, view === "total" && styles.tabActive)}
-									aria-selected={view === "total"}
-									role="tab"
-									type="button"
-									onClick={() => startView(() => setView("total"))}
-								>
-									Total
-								</button>
-								<button
-									{...stylex.props(styles.tab, view === "category" && styles.tabActive)}
-									aria-selected={view === "category"}
-									role="tab"
-									type="button"
-									onClick={() => startView(() => setView("category"))}
-								>
-									By category
-								</button>
-							</div>
+							<Tabs aria-label="Chart view" value={view} onValueChange={(next) => startView(() => setView(next))}>
+								<Tab value="total">Total</Tab>
+								<Tab value="category">By category</Tab>
+							</Tabs>
 						</div>
 
 						<div {...stylex.props(styles.chartFrame)} ref={chartRef}>
 							{chart.width > 0 && (
 								<svg
 									{...stylex.props(styles.chart, isPending && styles.pending)}
-									height="236"
+									height={chart.height}
 									role="img"
 									aria-label="Spending per month"
 								>
@@ -505,7 +341,7 @@ function ReportsPage() {
 											{...stylex.props(month.now ? styles.monthNow : styles.monthLabel)}
 											key={month.label}
 											x={52 + index * slot + slot / 2}
-											y="232"
+											y={chart.height - 4}
 											textAnchor="middle"
 										>
 											{month.now && slot > 72 ? `${month.label} so far` : month.label}
@@ -589,20 +425,13 @@ function ReportsPage() {
 						<div {...stylex.props(styles.ranks)}>
 							{topCategories.map((item) => (
 								<div {...stylex.props(styles.rank)} key={item.label}>
-									<span {...stylex.props(styles.rankBar, item.dot)} style={{ width: `${item.share}%` }} />
 									<span {...stylex.props(styles.rankLabel)}>
 										<i {...stylex.props(styles.keyDot, item.dot)} />
 										{item.label}
 									</span>
 									<strong {...stylex.props(styles.rankAmount)}>{naira.format(item.amount)}</strong>
-									<span
-										{...stylex.props(
-											styles.rankDelta,
-											item.trend === "up" ? styles.up : item.trend === "down" ? styles.down : styles.flat,
-										)}
-									>
-										{item.delta}
-									</span>
+									<span {...stylex.props(styles.rankDelta, styles[item.trend])}>{item.delta}</span>
+									<ProgressBar value={item.amount} max={topCategories[0].amount} fillSx={item.dot} sx={styles.rankBar} />
 								</div>
 							))}
 						</div>
@@ -615,55 +444,35 @@ function ReportsPage() {
 
 				<section {...stylex.props(styles.months)}>
 					<h2 {...stylex.props(styles.cardTitle)}>Month by month</h2>
-					<div {...stylex.props(styles.ledger)} role="table" aria-label="Month by month">
-						<div {...stylex.props(styles.row, styles.head)} role="row">
-							<Checkbox
-								aria-label="Select all months"
-								checked={allSelected}
-								indeterminate={someSelected}
-								onCheckedChange={toggleAll}
-							/>
-							<span>Month</span>
-							<span {...stylex.props(styles.wideOnly)}>Biggest change</span>
-							<span {...stylex.props(styles.right)}>Spent</span>
-							<span {...stylex.props(styles.right, styles.wideOnly)}>Budget</span>
-							<span {...stylex.props(styles.right, styles.wideOnly)}>Difference</span>
+					<div {...stylex.props(styles.ledger, table.scroller)} role="table" aria-label="Month by month">
+						<div {...stylex.props(styles.ledgerInner)}>
+							<div {...stylex.props(styles.row, table.head)} role="row">
+								<span>Month</span>
+								<span {...stylex.props(styles.wideOnly)}>Budget used</span>
+								<span {...stylex.props(styles.right)}>Spent</span>
+								<span {...stylex.props(styles.right, styles.wideOnly)}>Difference</span>
+							</div>
+							{[...months].reverse().map((month) => {
+								const difference = month.budget - month.total;
+								const over = difference < 0;
+								let status = "under";
+								if (month.now) status = "left";
+								if (over) status = "over";
+								return (
+									<div {...stylex.props(styles.row, table.line, styles.line)} key={month.label} role="row">
+										<span {...stylex.props(styles.monthName)}>{month.long}</span>
+										<ProgressBar value={month.total} max={month.budget} fillSx={styles.keySpent} sx={styles.budgetBar} />
+										<strong {...stylex.props(styles.right, styles.spent)}>
+											{naira.format(month.total)}
+											<span {...stylex.props(styles.budget, styles.wideOnly)}> of {naira.format(month.budget)}</span>
+										</strong>
+										<span {...stylex.props(styles.right, styles.difference, over && styles.up)}>
+											{naira.format(Math.abs(difference))} {status}
+										</span>
+									</div>
+								);
+							})}
 						</div>
-						{[...months].reverse().map((month) => {
-							const difference = month.budget - month.total;
-							const over = difference < 0;
-							const [change] = biggestChanges(month);
-							let status = "under";
-							if (month.now) status = "left";
-							if (over) status = "over";
-							return (
-								<div
-									{...stylex.props(
-										styles.row,
-										styles.line,
-										selected.includes(month.label) && styles.lineGrey,
-									)}
-									key={month.label}
-									role="row"
-								>
-									<Checkbox
-										aria-label={`Select ${month.long}`}
-										checked={selected.includes(month.label)}
-										onCheckedChange={() => toggleRow(month.label)}
-									/>
-									<span {...stylex.props(styles.monthName)}>{month.long}</span>
-									<span {...stylex.props(styles.change)}>
-										<i {...stylex.props(styles.dot, change.dot)} />
-										{change.name} {change.amount}
-									</span>
-									<strong {...stylex.props(styles.right, styles.spent)}>{naira.format(month.total)}</strong>
-									<span {...stylex.props(styles.right, styles.budgetCell, styles.wideOnly)}>{naira.format(month.budget)}</span>
-									<span {...stylex.props(styles.right, styles.difference, over ? styles.up : styles.positive)}>
-										{naira.format(Math.abs(difference))} {status}
-									</span>
-								</div>
-							);
-						})}
 					</div>
 				</section>
 			</div>
