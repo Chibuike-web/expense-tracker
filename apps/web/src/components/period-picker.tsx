@@ -10,12 +10,16 @@ import { Calendar, ChevronDown, ChevronRight } from "lucide-react";
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 import { useMediaQuery } from "../hooks/use-media-query";
+import { color } from "../tokens.stylex";
 import { type DateRange, type Period, formatRange, periods } from "../utils/date-ranges";
 import { DateRangeDialog } from "./date-range-dialog";
 import { MenuDrawer, MenuDrawerItem } from "./menu-drawer";
 
 const styles = stylex.create({
-	trigger: { minWidth: 0 },
+	trigger: {
+		backgroundColor: { default: "transparent", ":hover": color.surfaceMuted },
+		minWidth: 0,
+	},
 	triggerValue: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
 });
 

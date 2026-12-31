@@ -7,7 +7,7 @@ import { cell } from "../ui-styles";
 const styles = stylex.create({
 	trigger: {
 		backgroundColor: { default: "transparent", ":hover": color.surface },
-		borderColor: { default: "transparent", ":hover": color.lineStrong },
+		borderColor: { default: "transparent", ":hover": color.line },
 		cursor: "text",
 		justifySelf: "stretch",
 		outlineColor: color.focusOutline,
@@ -20,7 +20,7 @@ const styles = stylex.create({
 	},
 	empty: { color: color.inkFaint },
 	popup: {
-		borderColor: color.lineStrong,
+		borderColor: color.line,
 		borderRadius: radius.lg,
 		boxShadow: shadow.menu,
 		display: "flex",
@@ -41,7 +41,6 @@ const styles = stylex.create({
 		paddingBlock: 6,
 		paddingInline: 7,
 		resize: "none",
-		scrollbarWidth: "thin",
 	},
 });
 

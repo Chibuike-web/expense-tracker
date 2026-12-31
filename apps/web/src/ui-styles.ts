@@ -54,7 +54,7 @@ export const btn = stylex.create({
 	},
 	secondary: {
 		backgroundColor: { default: color.button, ":hover": color.buttonHover },
-		borderColor: { default: color.line, ":hover": color.lineStrong },
+		borderColor: color.line,
 		borderStyle: "solid",
 		borderWidth: 1,
 		color: color.ink,
@@ -345,7 +345,7 @@ export const field = stylex.create({
 	},
 	drawerTrigger: {
 		backgroundColor: "transparent",
-		borderColor: color.lineInput,
+		borderColor: color.line,
 		color: color.inkSoft,
 		justifyContent: "space-between",
 		paddingInline: space.md,
@@ -392,7 +392,7 @@ export const field = stylex.create({
 	pillSelect: {
 		alignItems: "center",
 		backgroundColor: { default: color.button, ":hover": color.buttonHover },
-		borderColor: { default: color.line, ":hover": color.lineStrong },
+		borderColor: color.line,
 		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,

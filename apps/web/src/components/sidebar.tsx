@@ -26,7 +26,7 @@ import { motion } from "motion/react";
 const styles = stylex.create({
 	sidebar: {
 		backgroundColor: color.sidebar,
-		borderRightColor: color.sidebarLine,
+		borderRightColor: color.line,
 		borderRightStyle: "solid",
 		borderRightWidth: 1,
 		color: color.ink,
@@ -336,7 +336,7 @@ const styles = stylex.create({
 		flexShrink: 0,
 		display: "flex",
 		alignItems: "center",
-		borderTopColor: color.sidebarLine,
+		borderTopColor: color.line,
 		borderTopStyle: "solid",
 		borderTopWidth: 1,
 		paddingInline: space.xs,

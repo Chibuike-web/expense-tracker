@@ -15,7 +15,7 @@ const styles = stylex.create({
 	},
 	input: {
 		backgroundColor: "transparent",
-		borderColor: { default: color.lineInput, ":focus": color.accentBorder },
+		borderColor: { default: color.line, ":focus": color.accentBorder },
 		borderRadius: radius.lg,
 		borderStyle: "solid",
 		borderWidth: 1,

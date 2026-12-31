@@ -17,7 +17,7 @@ const styles = stylex.create({
 	trigger: {
 		alignItems: "center",
 		backgroundColor: "transparent",
-		borderColor: { default: color.lineInput, ":hover": color.lineInputHover },
+		borderColor: color.line,
 		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,
@@ -43,7 +43,6 @@ const styles = stylex.create({
 			outlineWidth: 2,
 		},
 	},
-	triggerOpen: { borderColor: color.lineInputHover },
 	triggerIcon: { color: color.inkSoft, display: "inline-flex" },
 	value: { flex: 1, textAlign: "start" },
 	placeholder: { color: color.inkFaint },
@@ -141,9 +140,7 @@ export function SelectTrigger({ icon, chevron = true, children, sx, ...props }: 
 	return (
 		<SelectPrimitive.Trigger
 			{...props}
-			className={({ open }) =>
-				stylex.props(styles.trigger, open && styles.triggerOpen, sx).className
-			}
+			{...stylex.props(styles.trigger, sx)}
 		>
 			{icon ? <span {...stylex.props(styles.triggerIcon)}>{icon}</span> : null}
 			{children}

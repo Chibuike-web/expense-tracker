@@ -7,7 +7,7 @@ const styles = stylex.create({
 	label: { color: color.inkSoft, fontSize: font.sizeBase },
 	input: {
 		backgroundColor: "transparent",
-		borderColor: { default: color.lineInput, ":focus": color.accentBorder },
+		borderColor: { default: color.line, ":focus": color.accentBorder },
 		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,

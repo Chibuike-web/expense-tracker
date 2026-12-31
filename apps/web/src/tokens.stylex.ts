@@ -25,7 +25,6 @@ export const color = stylex.defineVars({
 	iconChipHover: "light-dark(oklch(94.4% 0.003 286), oklch(37.1% 0 0))",
 	sidebar: "light-dark(oklch(100% 0 0), oklch(20.9% 0 0))",
 	sidebarMuted: "light-dark(oklch(55.6% 0 0), oklch(71.2% 0 0))",
-	sidebarLine: "light-dark(oklch(92.2% 0 0), oklch(28.5% 0 0))",
 	sidebarHover: "light-dark(oklch(97.3% 0.002 248), oklch(25.6% 0 0))",
 	sidebarActive: "light-dark(oklch(94.8% 0.003 248), oklch(28.1% 0 0))",
 	sidebarLogo,
@@ -34,11 +33,9 @@ export const color = stylex.defineVars({
 	inkSoft: "light-dark(oklch(48.4% 0.012 262), oklch(71.2% 0 0))",
 	inkFaint: "light-dark(oklch(65.1% 0.011 253), oklch(65% 0 0))",
 
-	line: "light-dark(oklch(94.4% 0.003 286), oklch(28.5% 0 0))",
+	line: "light-dark(oklch(94.4% 0.003 286), oklch(100% 0 0 / 8%))",
 	lineSoft: "light-dark(oklch(96.2% 0.003 286), oklch(26% 0 0))",
 	lineStrong: "light-dark(oklch(89.8% 0.004 271), oklch(34.8% 0 0))",
-	lineInput: "light-dark(oklch(92.2% 0 0), oklch(41% 0 0))",
-	lineInputHover: "light-dark(oklch(89.8% 0.004 271), oklch(50% 0 0))",
 
 	accent: "oklch(57% 0.2 260)",
 	accentText: "light-dark(oklch(57% 0.2 260), oklch(73% 0.13 257))",
@@ -202,7 +199,7 @@ export const globals = stylex.defineVars({
 	"--tracking": defaultTracking,
 	"--page-background": surface,
 	"--selection": "light-dark(oklch(57% 0.2 260 / 16%), oklch(69.3% 0.14 258.8 / 30%))",
-	"--scrollbar-thumb": "light-dark(oklch(17.8% 0.006 271 / 20%), oklch(100% 0 0 / 22%))",
+	"--scrollbar-thumb": "light-dark(oklch(17.8% 0.006 271 / 30%), oklch(100% 0 0 / 32%))",
 	"--focus-outline": "light-dark(oklch(57% 0.2 260 / 55%), oklch(69.3% 0.14 258.8 / 70%))",
 	"--sidebar-accent": sidebarLogo,
 });

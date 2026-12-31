@@ -14,11 +14,7 @@ import {
 const styles = stylex.create({
 	base: {
 		backgroundColor: "transparent",
-		borderColor: {
-			default: color.lineInput,
-			":hover": { default: color.lineInputHover, ":focus-visible": color.accentBorder },
-			":focus-visible": color.accentBorder,
-		},
+		borderColor: { default: color.line, ":focus-visible": color.accentBorder },
 		borderRadius: radius.md,
 		borderStyle: "solid",
 		borderWidth: 1,
@@ -39,7 +35,7 @@ const styles = stylex.create({
 		":disabled": { cursor: "not-allowed", opacity: 0.5 },
 	},
 	invalid: {
-		borderColor: { default: color.negative, ":hover": color.negative, ":focus-visible": color.negative },
+		borderColor: color.negative,
 		boxShadow: { default: "none", ":focus-visible": `0 0 0 3px ${color.negativeSoft}` },
 	},
 });

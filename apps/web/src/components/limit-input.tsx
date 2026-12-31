@@ -4,7 +4,7 @@ import { color, font, radius, shadow, size, space } from "../tokens.stylex";
 const styles = stylex.create({
 	input: {
 		backgroundColor: "transparent",
-		borderColor: { default: color.lineInput, ":focus": color.accentBorder },
+		borderColor: { default: color.line, ":focus": color.accentBorder },
 		borderRadius: radius.full,
 		borderStyle: "solid",
 		borderWidth: 1,

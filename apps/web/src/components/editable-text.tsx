@@ -5,7 +5,7 @@ import { cell } from "../ui-styles";
 const styles = stylex.create({
 	input: {
 		backgroundColor: { default: "transparent", ":hover": color.surface, ":focus": color.surface },
-		borderColor: { default: "transparent", ":hover": color.lineStrong, ":focus": color.accentBorder },
+		borderColor: { default: "transparent", ":hover": color.line, ":focus": color.accentBorder },
 		boxShadow: { default: "none", ":focus": shadow.focusRing },
 		cursor: "text",
 		fieldSizing: "content",

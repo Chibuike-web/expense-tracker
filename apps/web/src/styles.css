@@ -20,6 +20,7 @@
 		box-sizing: border-box;
 		/* Per element: an inherited em value would freeze to the root's pixel size. */
 		letter-spacing: var(--tracking);
+		scrollbar-width: thin;
 	}
 	html {
 		min-width: 320px;

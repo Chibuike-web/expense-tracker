@@ -69,7 +69,7 @@ const styles = stylex.create({
 			default: "transparent",
 			":hover": color.surfaceMuted,
 		},
-		borderColor: color.lineStrong,
+		borderColor: color.line,
 		borderStyle: "solid",
 		borderWidth: 1,
 		color: color.ink,
