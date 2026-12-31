@@ -1,11 +1,11 @@
-import { Button } from "@expensetracker/ui";
+import { Button, Tab, Tabs } from "@expensetracker/ui";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { Bell, CalendarClock, ChartColumn, ChartPie, CheckCheck, Repeat2, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState, useTransition } from "react";
 import { page } from "../../../ui-styles";
-import { color, font, motion, radius, shadow, size, space } from "../../../tokens.stylex";
+import { color, font, motion, radius, size, space } from "../../../tokens.stylex";
 
 const styles = stylex.create({
 	header: {
@@ -29,37 +29,6 @@ const styles = stylex.create({
 		fontSize: font.sizeHeading,
 		fontWeight: font.weightSemibold,
 		lineHeight: font.leadingTight,
-	},
-	tabs: {
-		backgroundColor: color.surfaceMuted,
-		borderRadius: radius.full,
-		display: "inline-flex",
-		gap: space.xxxs,
-		padding: space.xxxs,
-		width: { default: "auto", "@media (max-width: 720px)": "100%" },
-	},
-	tab: {
-		alignItems: "center",
-		backgroundColor: "transparent",
-		borderRadius: radius.full,
-		borderWidth: 0,
-		color: color.inkFaint,
-		cursor: "pointer",
-		display: "inline-flex",
-		flexBasis: { default: "auto", "@media (max-width: 720px)": 0 },
-		flexGrow: { default: 0, "@media (max-width: 720px)": 1 },
-		fontFamily: "inherit",
-		fontSize: font.sizeBase,
-		fontWeight: font.weightMedium,
-		gap: 6,
-		height: size.controlMd,
-		justifyContent: "center",
-		paddingInline: space.sm,
-	},
-	tabActive: {
-		backgroundColor: color.surfaceSelected,
-		boxShadow: shadow.tab,
-		color: color.ink,
 	},
 	tabCount: { color: color.inkFaint, fontVariantNumeric: "tabular-nums" },
 	pending: { opacity: 0.6, transition: `opacity ${motion.fast}` },
@@ -283,20 +252,13 @@ function InboxPage() {
 				</Button>
 			</header>
 			<div {...stylex.props(page.root, page.withoutBottomNav)}>
-				<div {...stylex.props(styles.tabs)} role="tablist" aria-label="Inbox filter">
+				<Tabs aria-label="Inbox filter" fillOnMobile value={filter} onValueChange={(next) => startFilter(() => setFilter(next))}>
 					{tabs.map((tab) => (
-						<button
-							{...stylex.props(styles.tab, filter === tab.id && styles.tabActive)}
-							aria-selected={filter === tab.id}
-							key={tab.id}
-							role="tab"
-							type="button"
-							onClick={() => startFilter(() => setFilter(tab.id))}
-						>
+						<Tab key={tab.id} value={tab.id}>
 							{tab.label} <span {...stylex.props(styles.tabCount)}>{tab.count}</span>
-						</button>
+						</Tab>
 					))}
-				</div>
+				</Tabs>
 
 				{visible.length === 0 && (
 					<section {...stylex.props(styles.empty, isPending && styles.pending)}>
