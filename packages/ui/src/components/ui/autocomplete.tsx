@@ -1,9 +1,36 @@
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef } from "react";
-import { color, font } from "../../../../../apps/web/src/tokens.stylex";
+import {
+	color,
+	font,
+	layer,
+	motion,
+	radius,
+	shadow,
+	space,
+} from "../../../../../apps/web/src/tokens.stylex";
 
 const styles = stylex.create({
+	positioner: { zIndex: layer.popup },
+	popup: {
+		backgroundColor: color.surfaceRaised,
+		borderColor: color.line,
+		borderRadius: radius.xxl,
+		borderStyle: "solid",
+		borderWidth: 1,
+		boxShadow: shadow.menu,
+		color: color.ink,
+		fontSize: font.sizeBase,
+		maxHeight: "min(320px, var(--available-height))",
+		overflowY: "auto",
+		overscrollBehavior: "contain",
+		padding: space.xxs,
+		transformOrigin: "var(--transform-origin)",
+		transition: `opacity ${motion.fast}, transform ${motion.fast}`,
+		width: "var(--anchor-width)",
+	},
+	popupHidden: { opacity: 0, transform: "scale(0.96)" },
 	input: {
 		backgroundColor: "transparent",
 		borderWidth: 0,
@@ -37,6 +64,35 @@ type InputProps = Omit<ComponentPropsWithRef<typeof BaseAutocomplete.Input>, "cl
 
 export function AutocompleteInput({ sx, ...props }: InputProps) {
 	return <BaseAutocomplete.Input {...props} {...stylex.props(styles.input, sx)} />;
+}
+
+type PopupProps = Omit<ComponentPropsWithRef<typeof BaseAutocomplete.Popup>, "className" | "style"> &
+	Pick<ComponentPropsWithRef<typeof BaseAutocomplete.Positioner>, "anchor"> & {
+		sx?: stylex.StyleXStyles;
+	};
+
+export function AutocompletePopup({ anchor, sx, ...props }: PopupProps) {
+	return (
+		<BaseAutocomplete.Portal>
+			<BaseAutocomplete.Positioner
+				{...stylex.props(styles.positioner)}
+				align="start"
+				anchor={anchor}
+				sideOffset={6}
+			>
+				<BaseAutocomplete.Popup
+					{...props}
+					className={({ transitionStatus }) =>
+						stylex.props(
+							styles.popup,
+							(transitionStatus === "starting" || transitionStatus === "ending") && styles.popupHidden,
+							sx,
+						).className
+					}
+				/>
+			</BaseAutocomplete.Positioner>
+		</BaseAutocomplete.Portal>
+	);
 }
 
 type ListProps = Omit<ComponentPropsWithRef<typeof BaseAutocomplete.List>, "className" | "style"> & {

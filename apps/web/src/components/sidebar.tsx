@@ -12,17 +12,20 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@expensetracker/ui";
-import { Link } from "@tanstack/react-router";
+import { Link, linkOptions, useLocation } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChartNoAxesColumnIncreasing, CircleHelp, Command, Gauge, LayoutGrid, LogOut, MoreHorizontal, PanelLeftClose, PanelRightClose, Plus, Receipt, Repeat, Search, Settings, Wallet } from "lucide-react";
+import { Bell, ChevronLeft, CircleHelp, Command, LogOut, MoreHorizontal, PanelLeftClose, PanelRightClose, Plus, Search, Settings, Wallet } from "lucide-react";
 import { categories } from "../categories";
+import { motion } from "motion/react";
 import { useMediaQuery } from "../hooks/use-media-query";
+import { mainPages } from "../main-pages";
+import { settingsPages } from "../settings-pages";
 import { color, font, motion as motionTokens, radius, size, space } from "../tokens.stylex";
 import { NewCategoryPopover } from "./new-category-popover";
 import { SearchPopover } from "./search-command";
+import { SettingsSearch } from "./settings/settings-search";
 import { ThemeMenu } from "./theme-menu";
-import { motion } from "motion/react";
 
 const styles = stylex.create({
 	sidebar: {
@@ -346,9 +349,16 @@ const styles = stylex.create({
 
 const unreadCount = 3;
 
+const settingsLinks = [
+	{ label: "Back to app", icon: ChevronLeft, link: linkOptions({ to: "/dashboard" }) },
+	...settingsPages,
+];
+
 export function Sidebar() {
 	const isMacOS = /mac/i.test(navigator.platform);
 	const collapseShortcut = isMacOS ? "⌘B" : "Ctrl+B";
+	const inSettings = useLocation({ select: (location) => location.pathname.startsWith("/settings") });
+	const links = inSettings ? settingsLinks : mainPages;
 	const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 	const [newCategoryOpen, setNewCategoryOpen] = useState(false);
 	const [searchOpen, setSearchOpen] = useState(false);
@@ -378,7 +388,7 @@ export function Sidebar() {
 		if (isMobile) return;
 		const runShortcut = (event: KeyboardEvent) => {
 			if (event.repeat || !(event.metaKey || event.ctrlKey)) return;
-			if (event.key === "k") {
+			if (event.key === "k" && !inSettings) {
 				event.preventDefault();
 				setSearchOpen((open) => !open);
 			}
@@ -390,7 +400,7 @@ export function Sidebar() {
 
 		window.addEventListener("keydown", runShortcut);
 		return () => window.removeEventListener("keydown", runShortcut);
-	}, [isMobile, isTablet, collapsed]);
+	}, [isMobile, isTablet, collapsed, inSettings]);
 
 	useEffect(() => {
 		document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "expanded";
@@ -462,249 +472,175 @@ export function Sidebar() {
 
 				<div {...stylex.props(styles.section, collapsed && styles.sectionCollapsed)}>
 					<div {...stylex.props(styles.primarySection)}>
-						<Tooltip disabled={!collapsed}>
-							<SearchPopover
-								open={searchOpen}
-								onOpenChange={setSearchOpen}
-								trigger={
-									<TooltipTrigger
-										render={
-											<Button
-												variant="ghost"
-												size="sm"
-												sx={styles.search}
-												data-sidebar-search
-												type="button"
-												aria-label="Search"
-												render={
-													<motion.button layoutId="search-surface" style={{ borderRadius: 16 }} />
-												}
-											>
-												<motion.span
-													{...stylex.props(styles.icon)}
-													data-sidebar-icon
-													layoutId="search-icon"
-													layout="position"
-												>
-													<Search size={16} />
-												</motion.span>
-												<motion.span
-													{...stylex.props(styles.searchLabel)}
-													layoutId="search-label"
-													layout="position"
-												>
-													Search....
-												</motion.span>
-												<motion.span
-													initial={false}
-													animate={
-														searchOpen
-															? { opacity: 0, filter: "blur(4px)" }
-															: { opacity: 1, filter: "blur(0px)" }
-													}
-													layout="position"
-												>
-													<kbd {...stylex.props(styles.kbd)} aria-hidden="true">
-														{isMacOS ? (
-															<>
-																<Command size={12} />K
-															</>
-														) : (
-															"Ctrl+K"
-														)}
-													</kbd>
-												</motion.span>
-											</Button>
-										}
-									/>
-								}
-							/>
-							<TooltipContent side="right" sideOffset={12}>
-								Search
-							</TooltipContent>
-						</Tooltip>
-
-						<nav {...stylex.props(styles.nav)} aria-label="Primary navigation">
+						{inSettings ? (
+							<SettingsSearch collapsed={collapsed} onExpand={toggleSidebar} />
+						) : (
 							<Tooltip disabled={!collapsed}>
-								<TooltipTrigger
-									render={
-										<Link
-											data-sidebar-item
-											activeProps={stylex.props(styles.item, styles.itemActive)}
-											{...stylex.props(styles.item)}
-											aria-label={`Inbox, ${unreadCount} unread`}
-											to="/inbox"
-										>
-											<span {...stylex.props(styles.icon, styles.iconWithDot)} data-sidebar-icon>
-												<Bell size={16} />
-												<span {...stylex.props(styles.unreadDot)} data-sidebar-unread-dot />
-											</span>
-											<span data-sidebar-content>Inbox</span>
-											<span {...stylex.props(styles.count)} data-sidebar-content>
-												{unreadCount}
-											</span>
-										</Link>
-									}
-								/>
-								<TooltipContent side="right" sideOffset={12}>
-									Inbox
-								</TooltipContent>
-							</Tooltip>
-							<Tooltip disabled={!collapsed}>
-								<TooltipTrigger
-									render={
-										<Link
-											data-sidebar-item
-											activeProps={stylex.props(styles.item, styles.itemActive)}
-											{...stylex.props(styles.item)}
-											aria-label="Overview"
-											to="/dashboard"
-										>
-											<span {...stylex.props(styles.icon)} data-sidebar-icon>
-												<LayoutGrid size={16} />
-											</span>
-											<span data-sidebar-content>Overview</span>
-										</Link>
-									}
-								/>
-								<TooltipContent side="right" sideOffset={12}>
-									Overview
-								</TooltipContent>
-							</Tooltip>
-							<Tooltip disabled={!collapsed}>
-								<TooltipTrigger
-									render={
-										<Link
-											data-sidebar-item
-											activeProps={stylex.props(styles.item, styles.itemActive)}
-											{...stylex.props(styles.item)}
-											aria-label="Expenses"
-											search={{ page: 1 }}
-											to="/expenses"
-										>
-											<span {...stylex.props(styles.icon)} data-sidebar-icon>
-												<Receipt size={16} />
-											</span>
-											<span data-sidebar-content>Expenses</span>
-										</Link>
-									}
-								/>
-								<TooltipContent side="right" sideOffset={12}>
-									Expenses
-								</TooltipContent>
-							</Tooltip>
-							<Tooltip disabled={!collapsed}>
-								<TooltipTrigger
-									render={
-										<Link
-											data-sidebar-item
-											activeProps={stylex.props(styles.item, styles.itemActive)}
-											{...stylex.props(styles.item)}
-											aria-label="Recurring"
-											to="/recurring"
-										>
-											<span {...stylex.props(styles.icon)} data-sidebar-icon>
-												<Repeat size={16} />
-											</span>
-											<span data-sidebar-content>Recurring</span>
-										</Link>
-									}
-								/>
-								<TooltipContent side="right" sideOffset={12}>
-									Recurring
-								</TooltipContent>
-							</Tooltip>
-							<Tooltip disabled={!collapsed}>
-								<TooltipTrigger
-									render={
-										<Link
-											data-sidebar-item
-											activeProps={stylex.props(styles.item, styles.itemActive)}
-											{...stylex.props(styles.item)}
-											aria-label="Reports"
-											to="/reports"
-										>
-											<span {...stylex.props(styles.icon)} data-sidebar-icon>
-												<ChartNoAxesColumnIncreasing size={16} />
-											</span>
-											<span data-sidebar-content>Reports</span>
-										</Link>
-									}
-								/>
-								<TooltipContent side="right" sideOffset={12}>
-									Reports
-								</TooltipContent>
-							</Tooltip>
-							<Tooltip disabled={!collapsed}>
-								<TooltipTrigger
-									render={
-										<Link
-											data-sidebar-item
-											activeProps={stylex.props(styles.item, styles.itemActive)}
-											{...stylex.props(styles.item)}
-											aria-label="Budgets"
-											to="/budgets"
-										>
-											<span {...stylex.props(styles.icon)} data-sidebar-icon>
-												<Gauge size={16} />
-											</span>
-											<span data-sidebar-content>Budgets</span>
-										</Link>
-									}
-								/>
-								<TooltipContent side="right" sideOffset={12}>
-									Budgets
-								</TooltipContent>
-							</Tooltip>
-						</nav>
-					</div>
-
-					<div {...stylex.props(styles.categorySection)} data-sidebar-category-section>
-						<div {...stylex.props(styles.navLabel)} data-sidebar-category-label>
-							<span data-sidebar-content>Categories</span>
-							<Tooltip disabled={!collapsed}>
-								<NewCategoryPopover
-									open={newCategoryOpen}
-									onOpenChange={setNewCategoryOpen}
+								<SearchPopover
+									open={searchOpen}
+									onOpenChange={setSearchOpen}
 									trigger={
 										<TooltipTrigger
 											render={
-												<button
-													{...stylex.props(styles.navLabelAdd)}
+												<Button
+													variant="ghost"
+													size="sm"
+													sx={styles.search}
+													data-sidebar-search
 													type="button"
-													aria-label="New category"
+													aria-label="Search"
+													render={
+														<motion.button layoutId="search-surface" style={{ borderRadius: 16 }} />
+													}
 												>
-													<Plus size={16} />
-												</button>
+													<motion.span
+														{...stylex.props(styles.icon)}
+														data-sidebar-icon
+														layoutId="search-icon"
+														layout="position"
+													>
+														<Search size={16} />
+													</motion.span>
+													<motion.span
+														{...stylex.props(styles.searchLabel)}
+														layoutId="search-label"
+														layout="position"
+													>
+														Search....
+													</motion.span>
+													<motion.span
+														initial={false}
+														animate={
+															searchOpen
+																? { opacity: 0, filter: "blur(4px)" }
+																: { opacity: 1, filter: "blur(0px)" }
+														}
+														layout="position"
+													>
+														<kbd {...stylex.props(styles.kbd)} aria-hidden="true">
+															{isMacOS ? (
+																<>
+																	<Command size={12} />K
+																</>
+															) : (
+																"Ctrl+K"
+															)}
+														</kbd>
+													</motion.span>
+												</Button>
 											}
 										/>
 									}
 								/>
-								<TooltipContent side="right" sideOffset={16}>
-									New category
+								<TooltipContent side="right" sideOffset={12}>
+									Search
 								</TooltipContent>
 							</Tooltip>
-						</div>
-						<div {...stylex.props(styles.categories)}>
-							{categories.map((category) => (
-								<Tooltip key={category.label} disabled={!collapsed}>
+						)}
+
+						<nav {...stylex.props(styles.nav)} aria-label={inSettings ? "Settings navigation" : "Primary navigation"}>
+							{!inSettings && (
+								<Tooltip disabled={!collapsed}>
 									<TooltipTrigger
 										render={
-											<span {...stylex.props(styles.item)} data-sidebar-item>
-												<span {...stylex.props(styles.dot)}>
-													<span {...stylex.props(styles.dotMarker, category.dot)} />
+											<Link
+												data-sidebar-item
+												activeProps={stylex.props(styles.item, styles.itemActive)}
+												{...stylex.props(styles.item)}
+												aria-label={`Inbox, ${unreadCount} unread`}
+												to="/inbox"
+											>
+												<span {...stylex.props(styles.icon, styles.iconWithDot)} data-sidebar-icon>
+													<Bell size={16} />
+													<span {...stylex.props(styles.unreadDot)} data-sidebar-unread-dot />
 												</span>
-												<span data-sidebar-content>{category.label}</span>
-											</span>
+												<span data-sidebar-content>Inbox</span>
+												<span {...stylex.props(styles.count)} data-sidebar-content>
+													{unreadCount}
+												</span>
+											</Link>
 										}
 									/>
 									<TooltipContent side="right" sideOffset={12}>
-										{category.label}
+										Inbox
+									</TooltipContent>
+								</Tooltip>
+							)}
+							{links.map((item) => (
+								<Tooltip disabled={!collapsed} key={item.label}>
+									<TooltipTrigger
+										render={
+											<Link
+												{...item.link}
+												data-sidebar-item
+												activeOptions={{ exact: item.link.to === "/settings" }}
+												activeProps={stylex.props(styles.item, styles.itemActive)}
+												{...stylex.props(styles.item)}
+												aria-label={item.label}
+											>
+												<span {...stylex.props(styles.icon)} data-sidebar-icon>
+													<item.icon size={16} />
+												</span>
+												<span data-sidebar-content>{item.label}</span>
+											</Link>
+										}
+									/>
+									<TooltipContent side="right" sideOffset={12}>
+										{item.label}
 									</TooltipContent>
 								</Tooltip>
 							))}
-						</div>
+						</nav>
 					</div>
+
+					{!inSettings && (
+						<div {...stylex.props(styles.categorySection)} data-sidebar-category-section>
+							<div {...stylex.props(styles.navLabel)} data-sidebar-category-label>
+								<span data-sidebar-content>Categories</span>
+								<Tooltip disabled={!collapsed}>
+									<NewCategoryPopover
+										open={newCategoryOpen}
+										onOpenChange={setNewCategoryOpen}
+										trigger={
+											<TooltipTrigger
+												render={
+													<button
+														{...stylex.props(styles.navLabelAdd)}
+														type="button"
+														aria-label="New category"
+													>
+														<Plus size={16} />
+													</button>
+												}
+											/>
+										}
+									/>
+									<TooltipContent side="right" sideOffset={16}>
+										New category
+									</TooltipContent>
+								</Tooltip>
+							</div>
+							<div {...stylex.props(styles.categories)}>
+								{categories.map((category) => (
+									<Tooltip key={category.label} disabled={!collapsed}>
+										<TooltipTrigger
+											render={
+												<span {...stylex.props(styles.item)} data-sidebar-item>
+													<span {...stylex.props(styles.dot)}>
+														<span {...stylex.props(styles.dotMarker, category.dot)} />
+													</span>
+													<span data-sidebar-content>{category.label}</span>
+												</span>
+											}
+										/>
+										<TooltipContent side="right" sideOffset={12}>
+											{category.label}
+										</TooltipContent>
+									</Tooltip>
+								))}
+							</div>
+						</div>
+					)}
 				</div>
 			</TooltipProvider>
 

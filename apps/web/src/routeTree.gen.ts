@@ -25,6 +25,11 @@ import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox/index'
 import { Route as AppExpensesIndexRouteImport } from './routes/_app/expenses/index'
 import { Route as AppDashboardIndexRouteImport } from './routes/_app/dashboard/index'
 import { Route as AppBudgetsIndexRouteImport } from './routes/_app/budgets/index'
+import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings/security'
+import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
+import { Route as AppSettingsKeyboardRouteImport } from './routes/_app/settings/keyboard'
+import { Route as AppSettingsGeneralRouteImport } from './routes/_app/settings/general'
+import { Route as AppSettingsDataRouteImport } from './routes/_app/settings/data'
 import { Route as AppExpensesExpenseIdRouteImport } from './routes/_app/expenses/$expenseId'
 
 const AppRouteRoute = AppRouteRouteImport.update({
@@ -106,6 +111,32 @@ const AppBudgetsIndexRoute = AppBudgetsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppBudgetsRouteRoute,
 } as any)
+const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AppSettingsRouteRoute,
+} as any)
+const AppSettingsNotificationsRoute =
+  AppSettingsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AppSettingsRouteRoute,
+  } as any)
+const AppSettingsKeyboardRoute = AppSettingsKeyboardRouteImport.update({
+  id: '/keyboard',
+  path: '/keyboard',
+  getParentRoute: () => AppSettingsRouteRoute,
+} as any)
+const AppSettingsGeneralRoute = AppSettingsGeneralRouteImport.update({
+  id: '/general',
+  path: '/general',
+  getParentRoute: () => AppSettingsRouteRoute,
+} as any)
+const AppSettingsDataRoute = AppSettingsDataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => AppSettingsRouteRoute,
+} as any)
 const AppExpensesExpenseIdRoute = AppExpensesExpenseIdRouteImport.update({
   id: '/$expenseId',
   path: '/$expenseId',
@@ -122,6 +153,11 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRouteRouteWithChildren
   '/settings': typeof AppSettingsRouteRouteWithChildren
   '/expenses/$expenseId': typeof AppExpensesExpenseIdRoute
+  '/settings/data': typeof AppSettingsDataRoute
+  '/settings/general': typeof AppSettingsGeneralRoute
+  '/settings/keyboard': typeof AppSettingsKeyboardRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/security': typeof AppSettingsSecurityRoute
   '/budgets/': typeof AppBudgetsIndexRoute
   '/dashboard/': typeof AppDashboardIndexRoute
   '/expenses/': typeof AppExpensesIndexRoute
@@ -133,6 +169,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/expenses/$expenseId': typeof AppExpensesExpenseIdRoute
+  '/settings/data': typeof AppSettingsDataRoute
+  '/settings/general': typeof AppSettingsGeneralRoute
+  '/settings/keyboard': typeof AppSettingsKeyboardRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/security': typeof AppSettingsSecurityRoute
   '/budgets': typeof AppBudgetsIndexRoute
   '/dashboard': typeof AppDashboardIndexRoute
   '/expenses': typeof AppExpensesIndexRoute
@@ -153,6 +194,11 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRouteRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_app/expenses/$expenseId': typeof AppExpensesExpenseIdRoute
+  '/_app/settings/data': typeof AppSettingsDataRoute
+  '/_app/settings/general': typeof AppSettingsGeneralRoute
+  '/_app/settings/keyboard': typeof AppSettingsKeyboardRoute
+  '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/_app/settings/security': typeof AppSettingsSecurityRoute
   '/_app/budgets/': typeof AppBudgetsIndexRoute
   '/_app/dashboard/': typeof AppDashboardIndexRoute
   '/_app/expenses/': typeof AppExpensesIndexRoute
@@ -173,6 +219,11 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/expenses/$expenseId'
+    | '/settings/data'
+    | '/settings/general'
+    | '/settings/keyboard'
+    | '/settings/notifications'
+    | '/settings/security'
     | '/budgets/'
     | '/dashboard/'
     | '/expenses/'
@@ -184,6 +235,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/expenses/$expenseId'
+    | '/settings/data'
+    | '/settings/general'
+    | '/settings/keyboard'
+    | '/settings/notifications'
+    | '/settings/security'
     | '/budgets'
     | '/dashboard'
     | '/expenses'
@@ -203,6 +259,11 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/'
     | '/_app/expenses/$expenseId'
+    | '/_app/settings/data'
+    | '/_app/settings/general'
+    | '/_app/settings/keyboard'
+    | '/_app/settings/notifications'
+    | '/_app/settings/security'
     | '/_app/budgets/'
     | '/_app/dashboard/'
     | '/_app/expenses/'
@@ -330,6 +391,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBudgetsIndexRouteImport
       parentRoute: typeof AppBudgetsRouteRoute
     }
+    '/_app/settings/security': {
+      id: '/_app/settings/security'
+      path: '/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof AppSettingsSecurityRouteImport
+      parentRoute: typeof AppSettingsRouteRoute
+    }
+    '/_app/settings/notifications': {
+      id: '/_app/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AppSettingsNotificationsRouteImport
+      parentRoute: typeof AppSettingsRouteRoute
+    }
+    '/_app/settings/keyboard': {
+      id: '/_app/settings/keyboard'
+      path: '/keyboard'
+      fullPath: '/settings/keyboard'
+      preLoaderRoute: typeof AppSettingsKeyboardRouteImport
+      parentRoute: typeof AppSettingsRouteRoute
+    }
+    '/_app/settings/general': {
+      id: '/_app/settings/general'
+      path: '/general'
+      fullPath: '/settings/general'
+      preLoaderRoute: typeof AppSettingsGeneralRouteImport
+      parentRoute: typeof AppSettingsRouteRoute
+    }
+    '/_app/settings/data': {
+      id: '/_app/settings/data'
+      path: '/data'
+      fullPath: '/settings/data'
+      preLoaderRoute: typeof AppSettingsDataRouteImport
+      parentRoute: typeof AppSettingsRouteRoute
+    }
     '/_app/expenses/$expenseId': {
       id: '/_app/expenses/$expenseId'
       path: '/$expenseId'
@@ -412,10 +508,20 @@ const AppReportsRouteRouteWithChildren = AppReportsRouteRoute._addFileChildren(
 )
 
 interface AppSettingsRouteRouteChildren {
+  AppSettingsDataRoute: typeof AppSettingsDataRoute
+  AppSettingsGeneralRoute: typeof AppSettingsGeneralRoute
+  AppSettingsKeyboardRoute: typeof AppSettingsKeyboardRoute
+  AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
+  AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
 const AppSettingsRouteRouteChildren: AppSettingsRouteRouteChildren = {
+  AppSettingsDataRoute: AppSettingsDataRoute,
+  AppSettingsGeneralRoute: AppSettingsGeneralRoute,
+  AppSettingsKeyboardRoute: AppSettingsKeyboardRoute,
+  AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
+  AppSettingsSecurityRoute: AppSettingsSecurityRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 

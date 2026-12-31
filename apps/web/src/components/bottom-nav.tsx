@@ -1,7 +1,7 @@
-import { Link, linkOptions } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { ChartNoAxesColumnIncreasing, Gauge, LayoutGrid, Receipt, Repeat } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
+import { mainPages } from "../main-pages";
 import {
 	color,
 	font,
@@ -13,15 +13,7 @@ import {
 	space,
 } from "../tokens.stylex";
 
-const items = [
-	{ label: "Overview", icon: LayoutGrid, link: linkOptions({ to: "/dashboard" }) },
-	{ label: "Expenses", icon: Receipt, link: linkOptions({ to: "/expenses", search: { page: 1 } }) },
-	{ label: "Recurring", icon: Repeat, link: linkOptions({ to: "/recurring" }) },
-	{ label: "Reports", icon: ChartNoAxesColumnIncreasing, link: linkOptions({ to: "/reports" }) },
-	{ label: "Budgets", icon: Gauge, link: linkOptions({ to: "/budgets" }) },
-];
-
-export const bottomNavPaths: string[] = items.map((item) => item.link.to);
+export const bottomNavPaths: string[] = mainPages.map((item) => item.link.to);
 
 const styles = stylex.create({
 	nav: {
@@ -101,7 +93,7 @@ export function BottomNav() {
 	return (
 		<MotionConfig transition={transition} reducedMotion="user">
 			<nav {...stylex.props(styles.nav)} aria-label="Primary">
-				{items.map(({ label, icon: Icon, link }) => (
+				{mainPages.map(({ label, icon: Icon, link }) => (
 					<Link
 						key={label}
 						{...link}
