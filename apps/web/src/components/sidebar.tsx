@@ -500,8 +500,10 @@ export function Sidebar() {
 													<span {...stylex.props(styles.icon)} data-sidebar-icon>
 														<Search size={16} />
 													</span>
-													<span {...stylex.props(styles.searchLabel)}>Search....</span>
-													<kbd {...stylex.props(styles.kbd)} aria-hidden="true">
+													<span {...stylex.props(styles.searchLabel)} data-sidebar-content>
+														Search....
+													</span>
+													<kbd {...stylex.props(styles.kbd)} aria-hidden="true" data-sidebar-content>
 														{isMacOS ? (
 															<>
 																<Command size={12} />K

@@ -119,10 +119,6 @@
 		padding-inline: 8px;
 	}
 
-	html[data-sidebar="collapsed"] [data-sidebar-search] > :not(:first-child) {
-		display: none;
-	}
-
 	html[data-sidebar="collapsed"] [data-sidebar-item] {
 		padding-inline: 8px;
 	}
