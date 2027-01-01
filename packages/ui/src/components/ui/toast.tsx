@@ -58,17 +58,18 @@ const styles = stylex.create({
 		color: color.onAccent,
 		display: "inline-flex",
 		flexShrink: 0,
-		height: 18,
+		height: 14,
 		justifyContent: "center",
-		width: 18,
+		marginTop: 3,
+		width: 14,
 	},
 	iconError: { backgroundColor: color.negativeFill },
 	text: { display: "flex", flexDirection: "column", minWidth: 0 },
 	title: {
 		color: color.ink,
-		fontSize: font.sizeSm,
+		fontSize: font.sizeBase,
 		fontWeight: font.weightMedium,
-		lineHeight: font.lineMd,
+		lineHeight: font.lineLg,
 		margin: 0,
 	},
 	description: {
@@ -118,7 +119,7 @@ function ToastList() {
 			}
 		>
 			<span {...stylex.props(styles.icon, toast.type === "error" && styles.iconError)}>
-				{toast.type === "error" ? <X size={11} strokeWidth={3} /> : <Check size={11} strokeWidth={3} />}
+				{toast.type === "error" ? <X size={9} strokeWidth={3} /> : <Check size={9} strokeWidth={3} />}
 			</span>
 			<div {...stylex.props(styles.text)}>
 				<Toast.Title {...stylex.props(styles.title)} />
