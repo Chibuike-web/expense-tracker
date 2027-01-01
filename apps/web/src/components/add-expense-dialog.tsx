@@ -19,13 +19,16 @@ import {
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
 import { Calendar, ListFilter, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { type RefObject, type SubmitEvent, useRef, useState } from "react";
 import { categories } from "../categories";
 import { useMediaQuery } from "../hooks/use-media-query";
+import { useRequest } from "../hooks/use-request";
 import { color, font, size, space } from "../tokens.stylex";
 import { sheet } from "../ui-styles";
 import { AmountField } from "./amount-field";
 import { CategoryDrawer } from "./category-drawer";
+import { FormFields } from "./form-fields";
+import { StatusButton } from "./status-button";
 
 const styles = stylex.create({
 	content: { width: size.expenseDialogWidth },
@@ -76,12 +79,14 @@ const styles = stylex.create({
 		paddingInlineEnd: space.sm,
 		paddingInlineStart: space.xs,
 	},
-	screenBody: { flex: 1, overflowY: "auto", padding: space.md },
+	fields: { gap: 0 },
+	screenBody: { flex: 1, gap: 0, overflowY: "auto", padding: space.md },
 	screenPills: {
 		borderTopColor: color.line,
 		borderTopStyle: "solid",
 		borderTopWidth: 1,
 		display: "flex",
+		flexDirection: "row",
 		flexShrink: 0,
 		gap: space.xs,
 		paddingBlockEnd: `max(${space.xs}, env(safe-area-inset-bottom))`,
@@ -111,6 +116,41 @@ type AddExpenseDialogProps = {
 export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) {
 	const amountRef = useRef<HTMLInputElement>(null);
 	const isMobile = useMediaQuery("(max-width: 720px)");
+	const form = <AddExpenseForm amountRef={amountRef} isMobile={isMobile} onClose={() => onOpenChange(false)} />;
+
+	if (isMobile) {
+		return (
+			<Drawer open={open} onOpenChange={onOpenChange}>
+				<DrawerPopup fullScreen initialFocus={amountRef}>
+					{form}
+				</DrawerPopup>
+			</Drawer>
+		);
+	}
+
+	return (
+		<Dialog open={open} onOpenChange={onOpenChange}>
+			<DialogContent initialFocus={amountRef} sx={styles.content}>
+				{form}
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+type AddExpenseFormProps = {
+	amountRef: RefObject<HTMLInputElement | null>;
+	isMobile: boolean;
+	onClose: () => void;
+};
+
+function AddExpenseForm({ amountRef, isMobile, onClose }: AddExpenseFormProps) {
+	const { status, send } = useRequest({ onDone: onClose });
+
+	const submit = (event: SubmitEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (amountRef.current?.value) send();
+		else amountRef.current?.focus();
+	};
 
 	const fields = (
 		<>
@@ -123,7 +163,7 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 		</>
 	);
 
-	const dateButton = (
+	const datePill = (
 		<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
 			<Calendar size={16} />
 			Add date
@@ -132,82 +172,71 @@ export function AddExpenseDialog({ open, onOpenChange }: AddExpenseDialogProps) 
 
 	if (isMobile) {
 		return (
-			<Drawer open={open} onOpenChange={onOpenChange}>
-				<DrawerPopup fullScreen initialFocus={amountRef}>
-					<form {...stylex.props(styles.form)} onSubmit={(event) => event.preventDefault()}>
-						<div {...stylex.props(styles.screenHeader, sheet.headerDivider)}>
-							<DrawerClose
-								render={<Button variant="ghost" size="icon" type="button" />}
-								aria-label="Close"
-							>
-								<X size={16} />
-							</DrawerClose>
-							<DrawerTitle sx={sheet.title}>Add an expense</DrawerTitle>
-							<Button size="sm" type="submit" sx={styles.create}>
-								Create
-							</Button>
-						</div>
-						<div {...stylex.props(styles.screenBody)}>{fields}</div>
-						<div {...stylex.props(styles.screenPills)}>
-							<CategoryPill />
-							{dateButton}
-						</div>
-					</form>
-				</DrawerPopup>
-			</Drawer>
+			<form {...stylex.props(styles.form)} onSubmit={submit}>
+				<div {...stylex.props(styles.screenHeader, sheet.headerDivider)}>
+					<DrawerClose render={<Button variant="ghost" size="icon" type="button" />} aria-label="Close">
+						<X size={16} />
+					</DrawerClose>
+					<DrawerTitle sx={sheet.title}>Add an expense</DrawerTitle>
+					<StatusButton done="Created" status={status} sx={styles.create} type="submit" working="Creating…">
+						Create
+					</StatusButton>
+				</div>
+				<FormFields disabled={status === "working"} sx={styles.screenBody}>
+					{fields}
+				</FormFields>
+				<FormFields disabled={status === "working"} sx={styles.screenPills}>
+					<CategoryPill />
+					{datePill}
+				</FormFields>
+			</form>
 		);
 	}
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent initialFocus={amountRef} sx={styles.content}>
-				<form {...stylex.props(styles.form)} onSubmit={(event) => event.preventDefault()}>
-					<DialogHeader>
-						<DialogTitle>Add an expense</DialogTitle>
-						<DialogClose
-							render={<Button variant="ghost" size="iconSm" aria-label="Close" sx={styles.chip} />}
-						>
-							<X size={14} />
-						</DialogClose>
-					</DialogHeader>
+		<form {...stylex.props(styles.form)} onSubmit={submit}>
+			<DialogHeader>
+				<DialogTitle>Add an expense</DialogTitle>
+				<DialogClose render={<Button variant="ghost" size="iconSm" aria-label="Close" sx={styles.chip} />}>
+					<X size={14} />
+				</DialogClose>
+			</DialogHeader>
 
-					<DialogBody sx={styles.body}>
-						{fields}
-						<div {...stylex.props(styles.pills)}>
-							<Select>
-								<SelectTrigger
-									icon={<ListFilter size={16} />}
-									chevron={false}
-									aria-label="Category"
-									sx={[styles.chip, styles.pill]}
-								>
-									<SelectValue placeholder="Add category" sx={styles.pillValue} />
-								</SelectTrigger>
-								<SelectContent sx={styles.categoryMenu}>
-									{categories.map((option) => (
-										<SelectItem key={option.label} value={option.label}>
-											{option.label}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-							{dateButton}
-						</div>
-					</DialogBody>
+			<DialogBody sx={styles.body}>
+				<FormFields disabled={status === "working"} sx={styles.fields}>
+					{fields}
+					<div {...stylex.props(styles.pills)}>
+						<Select>
+							<SelectTrigger
+								icon={<ListFilter size={16} />}
+								chevron={false}
+								aria-label="Category"
+								sx={[styles.chip, styles.pill]}
+							>
+								<SelectValue placeholder="Add category" sx={styles.pillValue} />
+							</SelectTrigger>
+							<SelectContent sx={styles.categoryMenu}>
+								{categories.map((option) => (
+									<SelectItem key={option.label} value={option.label}>
+										{option.label}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+						{datePill}
+					</div>
+				</FormFields>
+			</DialogBody>
 
-					<DialogFooter sx={styles.footer}>
-						<DialogClose
-							render={<Button variant="secondary" size="sm" type="button" />}
-						>
-							Cancel
-						</DialogClose>
-						<Button size="sm" type="submit">
-							Create expense
-						</Button>
-					</DialogFooter>
-				</form>
-			</DialogContent>
-		</Dialog>
+			<DialogFooter sx={styles.footer}>
+				<DialogClose disabled={status !== "idle"} render={<Button variant="secondary" size="sm" type="button" />}>
+					Cancel
+				</DialogClose>
+				<StatusButton done="Expense created" status={status} type="submit" working="Creating…">
+					Create expense
+				</StatusButton>
+			</DialogFooter>
+		</form>
 	);
 }
 

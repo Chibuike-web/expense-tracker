@@ -360,7 +360,7 @@ function MenuView({
 			return (
 				<NewCategoryForm
 					nameRef={nameRef}
-					onCancel={() => {
+					onClose={() => {
 						setDirection(-1);
 						goTo("categories", addCategoryRef);
 					}}

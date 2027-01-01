@@ -1,8 +1,11 @@
-import { Button, Drawer, DrawerClose, DrawerPopup, DrawerTitle, useToast } from "@expensetracker/ui";
+import { Button, Drawer, DrawerClose, DrawerPopup, DrawerTitle } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
 import { X } from "lucide-react";
+import { useRequest } from "../hooks/use-request";
 import { color, font, radius, shadow, space } from "../tokens.stylex";
 import { sheet } from "../ui-styles";
+import { FormFields } from "./form-fields";
+import { StatusButton } from "./status-button";
 
 const styles = stylex.create({
 	popup: { maxWidth: 560 },
@@ -41,8 +44,6 @@ type DescriptionDrawerProps = {
 };
 
 export function DescriptionDrawer({ open, onOpenChange, value, onSave }: DescriptionDrawerProps) {
-	const toast = useToast();
-
 	return (
 		<Drawer open={open} onOpenChange={onOpenChange}>
 			<DrawerPopup sx={styles.popup}>
@@ -55,29 +56,43 @@ export function DescriptionDrawer({ open, onOpenChange, value, onSave }: Descrip
 						<X size={14} />
 					</DrawerClose>
 				</div>
-				<form
-					{...stylex.props(styles.form)}
-					onSubmit={(event) => {
-						event.preventDefault();
-						const description = new FormData(event.currentTarget).get("description");
-						onSave(String(description).trim());
-						onOpenChange(false);
-						toast.add({ title: "Description saved" });
-					}}
-				>
-					<textarea
-						{...stylex.props(styles.input)}
-						aria-label="Description"
-						defaultValue={value}
-						name="description"
-						placeholder="Add description..."
-						rows={1}
-					/>
-					<Button size="sm" type="submit">
-						Save
-					</Button>
-				</form>
+				<DescriptionForm value={value} onSave={onSave} onClose={() => onOpenChange(false)} />
 			</DrawerPopup>
 		</Drawer>
+	);
+}
+
+type DescriptionFormProps = {
+	value: string;
+	onSave: (value: string) => void;
+	onClose: () => void;
+};
+
+function DescriptionForm({ value, onSave, onClose }: DescriptionFormProps) {
+	const { status, send } = useRequest({ onDone: onClose });
+
+	return (
+		<form
+			{...stylex.props(styles.form)}
+			onSubmit={(event) => {
+				event.preventDefault();
+				const description = new FormData(event.currentTarget).get("description");
+				send(() => onSave(String(description).trim()));
+			}}
+		>
+			<FormFields disabled={status === "working"}>
+				<textarea
+					{...stylex.props(styles.input)}
+					aria-label="Description"
+					defaultValue={value}
+					name="description"
+					placeholder="Add description..."
+					rows={1}
+				/>
+			</FormFields>
+			<StatusButton done="Saved" status={status} type="submit" working="Saving…">
+				Save
+			</StatusButton>
+		</form>
 	);
 }

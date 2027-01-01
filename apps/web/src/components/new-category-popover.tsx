@@ -39,7 +39,7 @@ export function NewCategoryPopover({ trigger, open, onOpenChange }: NewCategoryP
 						<X size={14} />
 					</PopoverClose>
 				</div>
-				<NewCategoryForm nameRef={nameRef} onCancel={() => onOpenChange(false)} />
+				<NewCategoryForm nameRef={nameRef} onClose={() => onOpenChange(false)} />
 			</PopoverContent>
 		</Popover>
 	);
