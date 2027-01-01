@@ -586,12 +586,61 @@
 					grid-template-columns: 1fr;
 				}
 			}
+			.boot-auth {
+				align-items: center;
+				background: light-dark(#fff, #0b3591);
+				height: auto;
+				justify-content: center;
+				min-height: 100dvh;
+				padding: 16px;
+			}
+			.boot-auth > :not(.boot-content) {
+				display: none;
+			}
+			.boot-auth .boot-content {
+				background: light-dark(oklch(98.2% 0.002 248), oklch(23% 0 0));
+				border: 1px solid var(--line);
+				border-radius: 20px;
+				flex: 0 1 408px;
+			}
+			.boot-auth .boot-topbar {
+				display: none;
+			}
+			.boot-auth-card {
+				align-items: center;
+				background: var(--surface);
+				border-radius: 20px;
+				box-shadow: 0 1px 0 var(--line);
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				padding: 32px 32px 28px;
+			}
+			.boot .boot-auth-card > .boot-mark {
+				border-radius: 12px;
+				height: 44px;
+				width: 44px;
+			}
+			.boot-auth-card > div {
+				width: 100%;
+			}
+			.boot-auth-foot {
+				display: flex;
+				justify-content: center;
+				padding: 16px;
+			}
 			@media (max-width: 720px) {
 				.boot {
 					display: block;
 					height: auto;
 					min-height: 100vh;
 					overflow: visible;
+				}
+				.boot-auth {
+					display: flex;
+				}
+				.boot-auth-card {
+					padding: 28px 20px 24px;
 				}
 				.boot-content {
 					overflow-y: visible;
@@ -794,7 +843,8 @@
 				const bootName = bootPath[0] ?? "dashboard";
 				let bootMarkup;
 
-				const isDetails = bootPath.length > 1 && bootName !== "settings";
+				const isAuth = ["sign-in", "create-account", "reset-password"].includes(bootName);
+				const isDetails = bootPath.length > 1 && bootName !== "settings" && !isAuth;
 				const bootLink = bootName === "settings" ? (bootPath[1] ?? "profile") : bootName;
 
 				switch (isDetails ? "details" : bootName) {
@@ -949,6 +999,27 @@
 							</div>`;
 						break;
 					}
+					case "sign-in":
+					case "create-account":
+					case "reset-password": {
+						const google = `<i class="boot-button boot-outline"></i>`;
+						const bootForms = {
+							"sign-in": `${google}<i class="boot-text" style="--w: 14px"></i>${bootField(36)}${bootField(64)}`,
+							"create-account": `${google}${bootField(40)}${bootField(36)}${bootField(64)}<div><i class="boot-text" style="--w: 130px"></i></div>`,
+							"reset-password": bootField(36),
+						};
+						document.querySelector(".boot").classList.add("boot-auth");
+						bootMarkup = `
+							<div class="boot-auth-card">
+								<i class="boot-mark"></i>
+								<i class="boot-title" style="--w: 176px"></i>
+								<i class="boot-text" style="--w: 220px; margin: -12px 0 8px"></i>
+								${bootForms[bootName]}
+								<i class="boot-button"></i>
+							</div>
+							<div class="boot-auth-foot"><i class="boot-text" style="--w: 190px"></i></div>`;
+						break;
+					}
 					default: {
 						const row = `<span><i class="boot-circle"></i><div><i style="--w: 124px"></i><i class="boot-meta" style="--w: 110px"></i></div><i class="boot-wide" style="--w: 120px"></i><i class="boot-wide" style="--w: 58px"></i><i class="boot-wide" style="--w: 44px"></i><i class="boot-end" style="--w: 58px"></i></span>`;
 						const bars = [53, 12, 67, 17, 46, 58, 39, 18, 20, 35, 32, 100, 21, 55, 89];
@@ -979,7 +1050,7 @@
 				for (const link of document.querySelectorAll(`[data-page="${bootLink}"]`)) {
 					link.classList.add("boot-active");
 				}
-				if (bootPath.length > 1 || bootName === "inbox" || bootName === "settings") {
+				if (bootPath.length > 1 || isAuth || bootName === "inbox" || bootName === "settings") {
 					document.querySelector(".boot-bottomnav").remove();
 				}
 			</script>
