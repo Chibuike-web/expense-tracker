@@ -9,7 +9,8 @@ A Bun and Turborepo monorepo containing a Vite React frontend, a Bun API, and a 
 - TanStack Query for server state
 - StyleX for styling
 - Base UI for unstyled, accessible primitives
-- Bun API server
+- Native Bun API server
+- Vercel AI SDK (server) and AI SDK UI for React (web)
 
 ## Development
 
@@ -22,40 +23,34 @@ bun dev
 
 The web app runs at `http://localhost:3000` and proxies `/api` requests to the Bun API at `http://localhost:7000`.
 
-### Compare plain Bun routing with Hono
+### API server
 
-The API exists as two separate apps that share one database package:
+The web app uses native Bun routing on port 7000.
 
 ```text
-apps/hono/              -> Hono routes and middleware, port 7000 (used by the web app)
-  src/index.ts          -> Bun.serve({ fetch: app.fetch })
-  src/app.ts            -> Hono routes and middleware
-
-apps/bun/               -> plain Bun routing, port 7001
-  src/index.ts          -> Bun.serve({ routes, fetch })
-
-packages/db/            -> SQLite client, raw .sql queries, Zod schemas
+apps/bun/               -> Bun.serve routes and HTTP server
+  src/index.ts          -> server entry point
+  src/app.ts            -> API routes
+packages/db/            -> SQLite client, raw SQL queries, Zod schemas
 ```
 
-`bun dev` starts everything. To run one server on its own:
+Run just the API:
 
 ```bash
-bun run --cwd apps/hono dev
 bun run --cwd apps/bun dev
 ```
 
-They use different ports, so you can also run both at once. Both read and write the same SQLite file in `packages/db/data/`, so the comparison stays focused on HTTP routing and middleware.
+Health endpoint: http://localhost:7000/api/health
 
-Compare the same endpoint on each server:
+## AI SDK
 
-```text
-Hono:      http://localhost:7000/api/health
-Plain Bun: http://localhost:7001/api/health
-```
+The API depends on `ai`; the web app depends on `ai` and `@ai-sdk/react` for AI SDK UI hooks. No model route, provider credentials, or UI changes are included yet. Components can be styled with the existing StyleX design system.
 
 ## Verification
 
 ```bash
+bun run --cwd apps/bun test
+bun run --cwd packages/db test
 bun run lint
 bun run build
 ```

@@ -5,10 +5,12 @@
 	"scripts": {
 		"dev": "bun --watch src/index.ts",
 		"build": "bun build ./src/index.ts --target bun --outdir ./dist",
-		"lint": "tsc --noEmit"
+		"lint": "tsc --noEmit",
+		"test": "bun test"
 	},
 	"dependencies": {
 		"@expensetracker/db": "*",
+		"ai": "^7.1.23",
 		"zod": "^4.4.3"
 	},
 	"devDependencies": {
