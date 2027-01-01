@@ -18,6 +18,7 @@ import {
 	SelectValue,
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
+import { format } from "date-fns";
 import { Calendar, ListFilter, X } from "lucide-react";
 import { type RefObject, type SubmitEvent, useRef, useState } from "react";
 import { categories } from "../categories";
@@ -27,6 +28,7 @@ import { color, font, size, space } from "../tokens.stylex";
 import { sheet } from "../ui-styles";
 import { AmountField } from "./amount-field";
 import { CategoryDrawer } from "./category-drawer";
+import { DatePicker } from "./date-picker";
 import { FormFields } from "./form-fields";
 import { StatusButton } from "./status-button";
 
@@ -144,6 +146,7 @@ type AddExpenseFormProps = {
 };
 
 function AddExpenseForm({ amountRef, isMobile, onClose }: AddExpenseFormProps) {
+	const [date, setDate] = useState<Date | null>(null);
 	const { status, send } = useRequest({ onDone: onClose });
 
 	const submit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -164,10 +167,16 @@ function AddExpenseForm({ amountRef, isMobile, onClose }: AddExpenseFormProps) {
 	);
 
 	const datePill = (
-		<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
-			<Calendar size={16} />
-			Add date
-		</Button>
+		<DatePicker
+			trigger={
+				<Button variant="ghost" size="sm" sx={[styles.chip, styles.pill]} type="button">
+					<Calendar size={16} />
+					{date ? format(date, "MMM d") : "Add date"}
+				</Button>
+			}
+			value={date}
+			onChange={setDate}
+		/>
 	);
 
 	if (isMobile) {
