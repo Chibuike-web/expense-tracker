@@ -1,10 +1,11 @@
-import { Button } from "@expensetracker/ui";
 import { useLocation } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { RotateCw } from "lucide-react";
+import { useState } from "react";
 import { color, font, size, space } from "../tokens.stylex";
 import { page } from "../ui-styles";
 import { EmptyState } from "./empty-state";
+import { StatusButton } from "./status-button";
 
 const styles = stylex.create({
 	header: {
@@ -38,6 +39,7 @@ const pages = [
 
 export function PageError() {
 	const pathname = useLocation({ select: (location) => location.pathname });
+	const [isReloading, setIsReloading] = useState(false);
 	const currentPage = pages.find(({ path }) => path === pathname);
 
 	return (
@@ -54,9 +56,19 @@ export function PageError() {
 					copy="Check your connection and try again."
 					action={
 						// The router never retries page code that failed to download, so a full reload is needed.
-						<Button variant="tertiary" size="sm" type="button" onClick={() => window.location.reload()}>
+						<StatusButton
+							done="Loaded"
+							status={isReloading ? "working" : "idle"}
+							type="button"
+							variant="tertiary"
+							working="Trying again…"
+							onClick={() => {
+								setIsReloading(true);
+								window.location.reload();
+							}}
+						>
 							<RotateCw size={16} /> Try again
-						</Button>
+						</StatusButton>
 					}
 				/>
 			</div>

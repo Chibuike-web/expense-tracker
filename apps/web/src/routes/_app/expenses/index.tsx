@@ -7,7 +7,6 @@ import {
 	ChevronDown,
 	ChevronsUpDown,
 	ChevronUp,
-	Download,
 	Pencil,
 	Plus,
 	Trash2,
@@ -25,6 +24,7 @@ import { EditableDescription } from "../../../components/editable-description";
 import { EditableText } from "../../../components/editable-text";
 import { EmptyState } from "../../../components/empty-state";
 import { ExpandingSearch } from "../../../components/expanding-search";
+import { ExportButton } from "../../../components/export-button";
 import { OptionFilter } from "../../../components/option-filter";
 import type { RowAction } from "../../../components/row-actions";
 import { TableFooter, rowLimits } from "../../../components/table-footer";
@@ -307,9 +307,7 @@ function Expenses() {
 				<h1 {...stylex.props(styles.title)}>Expenses</h1>
 				{rows.length > 0 && (
 					<div {...stylex.props(styles.actions)}>
-						<Button variant="tertiary" size="sm" type="button">
-							<Download size={16} /> Export
-						</Button>
+						<ExportButton label="Export" />
 						<Button size="sm" type="button" onClick={() => setExpenseDialogOpen(true)}>
 							<Plus size={16} /> Add expense
 						</Button>
@@ -499,10 +497,7 @@ function Expenses() {
 						expenses={deleting}
 						open={deleteDialogOpen}
 						onOpenChange={setDeleteDialogOpen}
-						onDelete={() => {
-							setRows((previous) => previous.filter((row) => !deleting.includes(row)));
-							setDeleteDialogOpen(false);
-						}}
+						onDelete={() => setRows((previous) => previous.filter((row) => !deleting.includes(row)))}
 						finalFocus={() => (rows.includes(deleting[0]) ? true : ledgerRef.current)}
 					/>
 				)}

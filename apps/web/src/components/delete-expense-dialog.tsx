@@ -1,16 +1,14 @@
 import {
 	AlertDialog,
-	Button,
 	DialogBody,
-	DialogClose,
 	DialogContent,
 	DialogDescription,
-	DialogFooter,
 	DialogTitle,
 } from "@expensetracker/ui";
 import * as stylex from "@stylexjs/stylex";
 import { format } from "date-fns";
 import { color, font, space } from "../tokens.stylex";
+import { ConfirmFooter } from "./confirm-footer";
 
 const styles = stylex.create({
 	content: { width: 420 },
@@ -51,12 +49,14 @@ export function DeleteExpenseDialog({ expenses, open, onOpenChange, onDelete, fi
 						{summary}, will be removed from your expenses, and this can't be undone.
 					</DialogDescription>
 				</DialogBody>
-				<DialogFooter>
-					<DialogClose render={<Button variant="secondary" size="sm" type="button" />}>Cancel</DialogClose>
-					<Button variant="danger" size="sm" type="button" onClick={onDelete}>
-						Delete
-					</Button>
-				</DialogFooter>
+				<ConfirmFooter
+					done="Deleted"
+					label="Delete"
+					variant="danger"
+					working="Deleting…"
+					onConfirm={onDelete}
+					onClose={() => onOpenChange(false)}
+				/>
 			</DialogContent>
 		</AlertDialog>
 	);

@@ -3,10 +3,8 @@ import {
 	Button,
 	Checkbox,
 	DialogBody,
-	DialogClose,
 	DialogContent,
 	DialogDescription,
-	DialogFooter,
 	DialogTitle,
 	Tab,
 	Tabs,
@@ -27,6 +25,7 @@ import { AddExpenseDialog } from "../../../components/add-expense-dialog";
 import { BulkBar } from "../../../components/bulk-bar";
 import { CategoryFilter } from "../../../components/category-filter";
 import { CategoryTile } from "../../../components/category-tile";
+import { ConfirmFooter } from "../../../components/confirm-footer";
 import { DescriptionDrawer } from "../../../components/description-drawer";
 import { EditableCategory } from "../../../components/editable-category";
 import { EditableDate } from "../../../components/editable-date";
@@ -267,7 +266,6 @@ function RecurringPage() {
 			setItems((previous) => previous.filter((item) => !confirm.items.includes(item)));
 		}
 		clear();
-		setConfirmOpen(false);
 	}
 
 	return (
@@ -424,17 +422,24 @@ function RecurringPage() {
 									: pauseText}
 							</DialogDescription>
 						</DialogBody>
-						<DialogFooter>
-							<DialogClose render={<Button variant="secondary" size="sm" type="button" />}>Cancel</DialogClose>
-							<Button
-								size="sm"
-								type="button"
-								variant={confirm?.kind === "stop" ? "danger" : "primary"}
-								onClick={applyConfirm}
-							>
-								{confirm?.kind === "stop" ? "Stop" : "Pause"}
-							</Button>
-						</DialogFooter>
+						{confirm?.kind === "stop" ? (
+							<ConfirmFooter
+								done="Stopped"
+								label="Stop"
+								variant="danger"
+								working="Stopping…"
+								onConfirm={applyConfirm}
+								onClose={() => setConfirmOpen(false)}
+							/>
+						) : (
+							<ConfirmFooter
+								done="Paused"
+								label="Pause"
+								working="Pausing…"
+								onConfirm={applyConfirm}
+								onClose={() => setConfirmOpen(false)}
+							/>
+						)}
 					</DialogContent>
 				</AlertDialog>
 			</div>

@@ -1,9 +1,9 @@
-import { Button, Tab, Tabs, Tooltip, TooltipProvider, TooltipTrigger } from "@expensetracker/ui";
+import { Tab, Tabs, Tooltip, TooltipProvider, TooltipTrigger } from "@expensetracker/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { Download } from "lucide-react";
 import { useState, useTransition } from "react";
 import { EmptyState } from "../../../components/empty-state";
+import { ExportButton } from "../../../components/export-button";
 import { MonthHoverCard, type MonthReason } from "../../../components/month-hover-card";
 import { PeriodPicker } from "../../../components/period-picker";
 import { ProgressBar } from "../../../components/progress-bar";
@@ -272,9 +272,7 @@ function ReportsPage() {
 						onPeriodChange={(period) => startView(() => setSelection({ period, range: periodRange(period) }))}
 						onRangeApply={(range) => startView(() => setSelection({ period: "custom", range }))}
 					/>
-					<Button variant="tertiary" size="sm" type="button">
-						<Download size={16} /> Export
-					</Button>
+					<ExportButton label="Export" />
 				</div>
 			</header>
 			<div {...stylex.props(page.root)}>
