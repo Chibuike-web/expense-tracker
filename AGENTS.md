@@ -7,9 +7,8 @@ This repository is a learning-focused full-stack expense tracker. Changes should
 ## Current structure
 
 - `apps/web`: React, Vite, TanStack Router, TanStack Query, and StyleX.
-- `apps/hono`: Hono API server (port 7000), the one the web app uses.
-- `apps/bun`: plain `Bun.serve` API server (port 7001), kept for comparison.
-- `packages/db`: SQLite client, raw SQL queries, and Zod request schemas shared by both servers.
+- `apps/bun`: native `Bun.serve` API server (port 7000), used by the web app.
+- `packages/db`: SQLite client, raw SQL queries, and Zod request schemas used by the API.
 - `packages/ui`: shared UI components.
 - `LEARNING_PLAN.md`: staged learning roadmap and feature sequence.
 

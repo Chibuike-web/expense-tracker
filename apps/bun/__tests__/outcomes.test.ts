@@ -1,10 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
-import { createHonoApp } from "../src/app";
+import { startApi } from "../src/app";
 import schema from "@expensetracker/db/schema.sql" with { type: "text" };
 
 let db: Database;
-let app: ReturnType<typeof createHonoApp>;
+let server: ReturnType<typeof startApi>;
+
+function request(path: string, options?: RequestInit) {
+	return fetch(new URL(path, server.url), options);
+}
 
 beforeEach(() => {
 	db = new Database(":memory:");
@@ -13,10 +17,13 @@ beforeEach(() => {
 	db.run("INSERT INTO categories (id, name) VALUES (11, 'Food'), (42, 'Transport')");
 	db.run(`INSERT INTO expenses (id, amount, description, spent_at, category_id)
 		VALUES (90, 200, 'Existing expense', '2026-09-01', 42)`);
-	app = createHonoApp(db);
+	server = startApi(db, 0);
 });
 
-afterEach(() => db.close());
+afterEach(() => {
+	server.stop(true);
+	db.close();
+});
 
 const validExpense = {
 	amount: 38500,
@@ -31,7 +38,7 @@ function expenses() {
 }
 
 function post(body: unknown) {
-	return app.request("/api/expenses", {
+	return request("/api/expenses", {
 		method: "POST",
 		headers: { "content-type": "application/json; charset=utf-8" },
 		body: JSON.stringify(body),
@@ -94,12 +101,12 @@ describe("expense creation outcomes", () => {
 	test("accepts exactly 16 KiB and rejects one byte more without inserting another row", async () => {
 		const json = JSON.stringify(validExpense);
 		const exact = json + " ".repeat(16384 - new TextEncoder().encode(json).length);
-		const request = (body: string) => app.request("/api/expenses", {
+		const requestBody = (body: string) => request("/api/expenses", {
 			method: "POST", headers: { "content-type": "application/json" }, body,
 		});
-		expect((await request(exact)).status).toBe(201);
+		expect((await requestBody(exact)).status).toBe(201);
 		const before = expenses();
-		expect((await request(exact + " ")).status).toBe(413);
+		expect((await requestBody(exact + " ")).status).toBe(413);
 		expect(expenses()).toEqual(before);
 	});
 
@@ -108,7 +115,7 @@ describe("expense creation outcomes", () => {
 		expect(body.length).toBeLessThan(16384);
 		expect(new TextEncoder().encode(body).length).toBeGreaterThan(16384);
 		const before = expenses();
-		const response = await app.request("/api/expenses", {
+		const response = await request("/api/expenses", {
 			method: "POST", headers: { "content-type": "application/json" }, body,
 		});
 		expect(response.status).toBe(413);
@@ -126,7 +133,7 @@ test("filtered pages contain every matching expense once and exclude other categ
 	const before = expenses();
 	const pages: number[][] = [];
 	for (const page of [1, 2, 3]) {
-		const response = await app.request(`/api/expenses?category=Food&page=${page}&limit=2`);
+		const response = await request(`/api/expenses?category=Food&page=${page}&limit=2`);
 		expect(response.status).toBe(200);
 		const body = await response.json();
 		expect(body.page).toBe(page);
@@ -140,7 +147,7 @@ test("filtered pages contain every matching expense once and exclude other categ
 test("duplicate category creation preserves the original category and its expenses", async () => {
 	const before = expenses();
 	const categories = db.query("SELECT * FROM categories ORDER BY id").all();
-	const response = await app.request("/api/categories", {
+	const response = await request("/api/categories", {
 		method: "POST", headers: { "content-type": "application/json" },
 		body: JSON.stringify({ name: " Food " }),
 	});
