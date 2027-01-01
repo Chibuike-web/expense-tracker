@@ -1,10 +1,11 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
+import { account } from "../../account";
 
 const initialProfile = {
 	photo: "",
-	firstName: "Ada",
-	lastName: "Okafor",
-	email: "ada.okafor@example.com",
+	firstName: account.firstName,
+	lastName: account.lastName,
+	email: account.email,
 };
 
 const initialPreferences = {
@@ -16,7 +17,7 @@ const initialPreferences = {
 	upcomingBills: true,
 	weeklySummary: false,
 	largeExpenses: false,
-	twoStep: false,
+	twoStep: account.twoStep,
 };
 
 export type Profile = typeof initialProfile;
