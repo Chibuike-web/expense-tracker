@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppSettingsRouteRouteImport } from './routes/_app/settings/route'
@@ -18,6 +19,9 @@ import { Route as AppInboxRouteRouteImport } from './routes/_app/inbox/route'
 import { Route as AppExpensesRouteRouteImport } from './routes/_app/expenses/route'
 import { Route as AppDashboardRouteRouteImport } from './routes/_app/dashboard/route'
 import { Route as AppBudgetsRouteRouteImport } from './routes/_app/budgets/route'
+import { Route as AuthSignInIndexRouteImport } from './routes/_auth/sign-in/index'
+import { Route as AuthResetPasswordIndexRouteImport } from './routes/_auth/reset-password/index'
+import { Route as AuthCreateAccountIndexRouteImport } from './routes/_auth/create-account/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppReportsIndexRouteImport } from './routes/_app/reports/index'
 import { Route as AppRecurringIndexRouteImport } from './routes/_app/recurring/index'
@@ -25,6 +29,7 @@ import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox/index'
 import { Route as AppExpensesIndexRouteImport } from './routes/_app/expenses/index'
 import { Route as AppDashboardIndexRouteImport } from './routes/_app/dashboard/index'
 import { Route as AppBudgetsIndexRouteImport } from './routes/_app/budgets/index'
+import { Route as AuthResetPasswordTokenRouteImport } from './routes/_auth/reset-password/$token'
 import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings/security'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsKeyboardRouteImport } from './routes/_app/settings/keyboard'
@@ -32,6 +37,10 @@ import { Route as AppSettingsGeneralRouteImport } from './routes/_app/settings/g
 import { Route as AppSettingsDataRouteImport } from './routes/_app/settings/data'
 import { Route as AppExpensesExpenseIdRouteImport } from './routes/_app/expenses/$expenseId'
 
+const AuthRouteRoute = AuthRouteRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -76,6 +85,21 @@ const AppBudgetsRouteRoute = AppBudgetsRouteRouteImport.update({
   path: '/budgets',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AuthSignInIndexRoute = AuthSignInIndexRouteImport.update({
+  id: '/sign-in/',
+  path: '/sign-in/',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthResetPasswordIndexRoute = AuthResetPasswordIndexRouteImport.update({
+  id: '/reset-password/',
+  path: '/reset-password/',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthCreateAccountIndexRoute = AuthCreateAccountIndexRouteImport.update({
+  id: '/create-account/',
+  path: '/create-account/',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -110,6 +134,11 @@ const AppBudgetsIndexRoute = AppBudgetsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppBudgetsRouteRoute,
+} as any)
+const AuthResetPasswordTokenRoute = AuthResetPasswordTokenRouteImport.update({
+  id: '/reset-password/$token',
+  path: '/reset-password/$token',
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
   id: '/security',
@@ -158,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/settings/keyboard': typeof AppSettingsKeyboardRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/security': typeof AppSettingsSecurityRoute
+  '/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/budgets/': typeof AppBudgetsIndexRoute
   '/dashboard/': typeof AppDashboardIndexRoute
   '/expenses/': typeof AppExpensesIndexRoute
@@ -165,6 +195,9 @@ export interface FileRoutesByFullPath {
   '/recurring/': typeof AppRecurringIndexRoute
   '/reports/': typeof AppReportsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/create-account/': typeof AuthCreateAccountIndexRoute
+  '/reset-password/': typeof AuthResetPasswordIndexRoute
+  '/sign-in/': typeof AuthSignInIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -174,6 +207,7 @@ export interface FileRoutesByTo {
   '/settings/keyboard': typeof AppSettingsKeyboardRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/security': typeof AppSettingsSecurityRoute
+  '/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/budgets': typeof AppBudgetsIndexRoute
   '/dashboard': typeof AppDashboardIndexRoute
   '/expenses': typeof AppExpensesIndexRoute
@@ -181,10 +215,14 @@ export interface FileRoutesByTo {
   '/recurring': typeof AppRecurringIndexRoute
   '/reports': typeof AppReportsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/create-account': typeof AuthCreateAccountIndexRoute
+  '/reset-password': typeof AuthResetPasswordIndexRoute
+  '/sign-in': typeof AuthSignInIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteRouteWithChildren
+  '/_auth': typeof AuthRouteRouteWithChildren
   '/_app/budgets': typeof AppBudgetsRouteRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRouteRouteWithChildren
   '/_app/expenses': typeof AppExpensesRouteRouteWithChildren
@@ -199,6 +237,7 @@ export interface FileRoutesById {
   '/_app/settings/keyboard': typeof AppSettingsKeyboardRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/security': typeof AppSettingsSecurityRoute
+  '/_auth/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/_app/budgets/': typeof AppBudgetsIndexRoute
   '/_app/dashboard/': typeof AppDashboardIndexRoute
   '/_app/expenses/': typeof AppExpensesIndexRoute
@@ -206,6 +245,9 @@ export interface FileRoutesById {
   '/_app/recurring/': typeof AppRecurringIndexRoute
   '/_app/reports/': typeof AppReportsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_auth/create-account/': typeof AuthCreateAccountIndexRoute
+  '/_auth/reset-password/': typeof AuthResetPasswordIndexRoute
+  '/_auth/sign-in/': typeof AuthSignInIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -224,6 +266,7 @@ export interface FileRouteTypes {
     | '/settings/keyboard'
     | '/settings/notifications'
     | '/settings/security'
+    | '/reset-password/$token'
     | '/budgets/'
     | '/dashboard/'
     | '/expenses/'
@@ -231,6 +274,9 @@ export interface FileRouteTypes {
     | '/recurring/'
     | '/reports/'
     | '/settings/'
+    | '/create-account/'
+    | '/reset-password/'
+    | '/sign-in/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -240,6 +286,7 @@ export interface FileRouteTypes {
     | '/settings/keyboard'
     | '/settings/notifications'
     | '/settings/security'
+    | '/reset-password/$token'
     | '/budgets'
     | '/dashboard'
     | '/expenses'
@@ -247,9 +294,13 @@ export interface FileRouteTypes {
     | '/recurring'
     | '/reports'
     | '/settings'
+    | '/create-account'
+    | '/reset-password'
+    | '/sign-in'
   id:
     | '__root__'
     | '/_app'
+    | '/_auth'
     | '/_app/budgets'
     | '/_app/dashboard'
     | '/_app/expenses'
@@ -264,6 +315,7 @@ export interface FileRouteTypes {
     | '/_app/settings/keyboard'
     | '/_app/settings/notifications'
     | '/_app/settings/security'
+    | '/_auth/reset-password/$token'
     | '/_app/budgets/'
     | '/_app/dashboard/'
     | '/_app/expenses/'
@@ -271,14 +323,25 @@ export interface FileRouteTypes {
     | '/_app/recurring/'
     | '/_app/reports/'
     | '/_app/settings/'
+    | '/_auth/create-account/'
+    | '/_auth/reset-password/'
+    | '/_auth/sign-in/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  AuthRouteRoute: typeof AuthRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -342,6 +405,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBudgetsRouteRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_auth/sign-in/': {
+      id: '/_auth/sign-in/'
+      path: '/sign-in'
+      fullPath: '/sign-in/'
+      preLoaderRoute: typeof AuthSignInIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/reset-password/': {
+      id: '/_auth/reset-password/'
+      path: '/reset-password'
+      fullPath: '/reset-password/'
+      preLoaderRoute: typeof AuthResetPasswordIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/create-account/': {
+      id: '/_auth/create-account/'
+      path: '/create-account'
+      fullPath: '/create-account/'
+      preLoaderRoute: typeof AuthCreateAccountIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     '/_app/settings/': {
       id: '/_app/settings/'
       path: '/'
@@ -390,6 +474,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/budgets/'
       preLoaderRoute: typeof AppBudgetsIndexRouteImport
       parentRoute: typeof AppBudgetsRouteRoute
+    }
+    '/_auth/reset-password/$token': {
+      id: '/_auth/reset-password/$token'
+      path: '/reset-password/$token'
+      fullPath: '/reset-password/$token'
+      preLoaderRoute: typeof AuthResetPasswordTokenRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
     '/_app/settings/security': {
       id: '/_app/settings/security'
@@ -554,8 +645,27 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
   AppRouteRouteChildren,
 )
 
+interface AuthRouteRouteChildren {
+  AuthResetPasswordTokenRoute: typeof AuthResetPasswordTokenRoute
+  AuthCreateAccountIndexRoute: typeof AuthCreateAccountIndexRoute
+  AuthResetPasswordIndexRoute: typeof AuthResetPasswordIndexRoute
+  AuthSignInIndexRoute: typeof AuthSignInIndexRoute
+}
+
+const AuthRouteRouteChildren: AuthRouteRouteChildren = {
+  AuthResetPasswordTokenRoute: AuthResetPasswordTokenRoute,
+  AuthCreateAccountIndexRoute: AuthCreateAccountIndexRoute,
+  AuthResetPasswordIndexRoute: AuthResetPasswordIndexRoute,
+  AuthSignInIndexRoute: AuthSignInIndexRoute,
+}
+
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
+  AuthRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRouteRoute: AppRouteRouteWithChildren,
+  AuthRouteRoute: AuthRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
