@@ -18,7 +18,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { type DateRange, dateInputFormat, parseDateInput } from "../utils/date-ranges";
-import { calendarYear, firstMonth, lastMonth, RangeCalendar } from "./range-calendar";
+import { calendarYears, firstMonth, lastMonth, RangeCalendar } from "./range-calendar";
 import { color, font, radius, size, space } from "../tokens.stylex";
 import { sheet } from "../ui-styles";
 
@@ -132,7 +132,7 @@ function DateRangeForm({
 
 	function showMonthOf(text: string) {
 		const date = parseDateInput(text);
-		if (date && date.getFullYear() === calendarYear) setMonth(startOfMonth(date));
+		if (date && calendarYears.includes(date.getFullYear())) setMonth(startOfMonth(date));
 	}
 
 	function selectRange(start: Date, end: Date | null) {

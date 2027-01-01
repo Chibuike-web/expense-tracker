@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, ChevronsUpDown } from "lucide-react";
 import * as stylex from "@stylexjs/stylex";
 import {
 	addMonths,
+	clamp,
 	eachDayOfInterval,
 	endOfMonth,
 	endOfWeek,
@@ -99,9 +100,11 @@ const months = [
 	"December",
 ];
 
-export const calendarYear = 2026;
-export const firstMonth = new Date(calendarYear, 0, 1);
-export const lastMonth = new Date(calendarYear, 11, 1);
+const firstYear = 2026;
+const currentYear = new Date().getFullYear();
+export const calendarYears = Array.from({ length: currentYear - firstYear + 1 }, (_, index) => firstYear + index);
+export const firstMonth = new Date(firstYear, 0, 1);
+export const lastMonth = new Date(currentYear, 11, 1);
 
 type RangeCalendarProps = {
 	month: Date;
@@ -135,6 +138,10 @@ export function RangeCalendar({
 	const end = to ?? hovered;
 	const bandStart = from && end ? min([from, end]) : null;
 	const bandEnd = from && end ? max([from, end]) : null;
+
+	function changeYear(year: number) {
+		onMonthChange(clamp(new Date(year, month.getMonth(), 1), { start: minMonth, end: maxMonth }));
+	}
 
 	function selectDay(day: Date) {
 		if (!from || to) {
@@ -177,7 +184,7 @@ export function RangeCalendar({
 							}
 						>
 							{months.map((name, index) => {
-								const option = new Date(calendarYear, index, 1);
+								const option = new Date(month.getFullYear(), index, 1);
 								return (
 									<MenuDrawerItem
 										key={name}
@@ -199,12 +206,15 @@ export function RangeCalendar({
 								</Button>
 							}
 						>
-							<MenuDrawerItem
-								selected
-								onClick={() => onMonthChange(new Date(calendarYear, month.getMonth(), 1))}
-							>
-								{calendarYear}
-							</MenuDrawerItem>
+							{calendarYears.map((year) => (
+								<MenuDrawerItem
+									key={year}
+									selected={month.getFullYear() === year}
+									onClick={() => changeYear(year)}
+								>
+									{year}
+								</MenuDrawerItem>
+							))}
 						</MenuDrawer>
 					</div>
 				) : (
@@ -225,7 +235,7 @@ export function RangeCalendar({
 							</SelectTrigger>
 							<SelectContent sx={styles.monthMenu}>
 								{months.map((name, index) => {
-									const option = new Date(calendarYear, index, 1);
+									const option = new Date(month.getFullYear(), index, 1);
 									return (
 										<SelectItem
 											key={name}
@@ -241,7 +251,7 @@ export function RangeCalendar({
 						<Select
 							value={month.getFullYear()}
 							onValueChange={(value) => {
-								if (value !== null) onMonthChange(new Date(value, month.getMonth(), 1));
+								if (value !== null) changeYear(value);
 							}}
 						>
 							<SelectTrigger chevron={false} aria-label="Year" sx={styles.picker}>
@@ -249,7 +259,11 @@ export function RangeCalendar({
 								<ChevronsUpDown size={16} />
 							</SelectTrigger>
 							<SelectContent sx={styles.yearMenu}>
-								<SelectItem value={calendarYear}>{calendarYear}</SelectItem>
+								{calendarYears.map((year) => (
+									<SelectItem key={year} value={year}>
+										{year}
+									</SelectItem>
+								))}
 							</SelectContent>
 						</Select>
 					</div>
