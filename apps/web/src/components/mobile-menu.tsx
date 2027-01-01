@@ -307,7 +307,13 @@ function MenuView({
 						</span>
 						Help
 					</Button>
-					<Button variant="ghost" size="sm" sx={[styles.row, styles.rowDanger]}>
+					<Button
+						variant="ghost"
+						size="sm"
+						sx={[styles.row, styles.rowDanger]}
+						nativeButton={false}
+						render={<Link to="/sign-in" />}
+					>
 						<span {...stylex.props(styles.icon)}>
 							<LogOut size={16} />
 						</span>

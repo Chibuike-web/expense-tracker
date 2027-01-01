@@ -671,7 +671,7 @@ export function Sidebar() {
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
-							<DropdownMenuItem variant="destructive">
+							<DropdownMenuItem variant="destructive" render={<Link to="/sign-in" />}>
 								<span {...stylex.props(styles.icon)}>
 									<LogOut size={16} />
 								</span>
