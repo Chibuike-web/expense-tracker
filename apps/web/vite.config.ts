@@ -1,7 +1,6 @@
 import stylex from "@stylexjs/unplugin";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import path from "node:path";
 import { defineConfig } from "vite";
 
 function stylexDevStylesheet() {
@@ -24,12 +23,5 @@ export default defineConfig({
 		stylexDevStylesheet(),
 		react({ babel: { plugins: ["babel-plugin-react-compiler"] } }),
 	],
-	server: {
-		proxy: {
-			"/api": {
-				target: "http://localhost:7000",
-				changeOrigin: true,
-			},
-		},
-	},
+	server: { port: 3000, strictPort: true },
 });
