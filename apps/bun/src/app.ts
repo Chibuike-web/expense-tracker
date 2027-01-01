@@ -78,14 +78,39 @@ async function readJsonBody(request: Request): Promise<JsonBodyResult> {
 	}
 }
 
-export function startApi(db: Database, port = 7000) {
+export function startApi(db: Database, port = 7000, webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000") {
+	type Handler = (request: Request) => Response | Promise<Response>;
+
+	function withCors(handler: Handler): Handler {
+		return async (request) => {
+			const origin = request.headers.get("origin");
+			if (origin !== null && origin !== webOrigin) {
+				return json({ error: "origin not allowed" }, 403);
+			}
+
+			const response = await handler(request);
+			response.headers.append("Vary", "Origin");
+			if (origin === webOrigin) {
+				response.headers.set("Access-Control-Allow-Origin", origin);
+			}
+			return response;
+		};
+	}
+
+	const preflight = withCors(() => new Response(null, {
+		status: 204,
+		headers: {
+			"Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+			"Access-Control-Allow-Headers": "Content-Type",
+		},
+	}));
 	return Bun.serve({
 		port,
 		routes: {
-			"/api/health": () => json({ status: "healthy" }),
+			"/api/health": { GET: withCors(() => json({ status: "healthy" })), OPTIONS: preflight },
 
 			"/api/expenses": {
-				GET: (request) => {
+				GET: withCors((request) => {
 					const url = new URL(request.url);
 					const parsed = listExpensesQuerySchema.safeParse({
 						category: url.searchParams.get("category") ?? undefined,
@@ -105,9 +130,9 @@ export function startApi(db: Database, port = 7000) {
 					});
 
 					return json({ data: expenses, page, limit });
-				},
+				}),
 
-				POST: async (request) => {
+				POST: withCors(async (request) => {
 					const result = await readJsonBody(request);
 
 					if (!result.ok) {
@@ -131,13 +156,14 @@ export function startApi(db: Database, port = 7000) {
 						console.error(error);
 						return json({ error: "could not create expense" }, 500);
 					}
-				},
+				}),
+				OPTIONS: preflight,
 			},
 
 			"/api/categories": {
-				GET: () => json({ data: listCategories(db) }),
+				GET: withCors(() => json({ data: listCategories(db) })),
 
-				POST: async (request) => {
+				POST: withCors(async (request) => {
 					const result = await readJsonBody(request);
 
 					if (!result.ok) {
@@ -160,16 +186,15 @@ export function startApi(db: Database, port = 7000) {
 						console.error(error);
 						return json({ error: "could not create category" }, 500);
 					}
-				},
+				}),
+				OPTIONS: preflight,
 			},
 
-			"/api/expenses/:id": () =>
-				json({ error: "expense detail routes are not implemented yet" }, 501),
+			"/api/expenses/:id": withCors(() =>
+				json({ error: "expense detail routes are not implemented yet" }, 501)),
 		},
 
-		fetch() {
-			return json({ error: "not found" }, 404);
-		},
+		fetch: withCors(() => json({ error: "not found" }, 404)),
 		error(error) {
 			console.error(error);
 			return json({ error: "internal server error" }, 500);

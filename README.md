@@ -18,10 +18,19 @@ Install dependencies and start all apps:
 
 ```bash
 bun install
+cp apps/web/.env.example apps/web/.env
+cp apps/bun/.env.example apps/bun/.env
 bun dev
 ```
 
-The web app runs at `http://localhost:3000` and proxies `/api` requests to the Bun API at `http://localhost:7000`.
+The web app runs at `http://localhost:3000` and calls the Bun API directly at `http://localhost:7000`. The Vite proxy is not used.
+
+- `apps/web/.env`: `VITE_API_URL=http://localhost:7000` (API origin, no `/api` suffix).
+- `apps/bun/.env`: `WEB_ORIGIN=http://localhost:3000` (allowed browser origin).
+
+Use `apiUrl("/api/expenses")` from `src/utils/api.ts` to construct request URLs. The existing UI still uses local fixtures; API-backed features can use this helper.
+
+For production, set `VITE_API_URL` to the deployed API's HTTPS origin **before building** the frontend, and set `WEB_ORIGIN` on the API server to the deployed frontend's exact origin. Do not use localhost for production. The variables contain public origins, not secrets. CORS is not authentication; keep the API private until authentication is implemented.
 
 ### API server
 
