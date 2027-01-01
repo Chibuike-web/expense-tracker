@@ -18,6 +18,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { type DateRange, dateInputFormat, parseDateInput } from "../utils/date-ranges";
+import { Collapse } from "./collapse";
 import { calendarYears, firstMonth, lastMonth, RangeCalendar } from "./range-calendar";
 import { color, font, radius, size, space } from "../tokens.stylex";
 import { sheet } from "../ui-styles";
@@ -40,13 +41,14 @@ const styles = stylex.create({
 		justifyItems: { default: "center", "@media (max-width: 720px)": "stretch" },
 		paddingInline: space.md,
 	},
-	group: { display: "flex", flexDirection: "column", gap: space.xs },
+	group: { display: "flex", flexDirection: "column" },
+	label: { marginBlockEnd: space.xs },
 	input: {
 		borderRadius: radius.full,
 		minHeight: size.controlLg,
 		paddingInline: space.md,
 	},
-	error: { color: color.negative, fontSize: font.sizeSm, margin: 0 },
+	error: { color: color.negative, fontSize: font.sizeSm, paddingBlockStart: space.xs },
 	close: {
 		backgroundColor: { default: color.iconChip, ":hover": color.iconChipHover },
 		borderRadius: radius.full,
@@ -249,7 +251,9 @@ type DateFieldProps = {
 function DateField({ id, label, value, onChange, error }: DateFieldProps) {
 	return (
 		<div {...stylex.props(styles.group)}>
-			<Label htmlFor={id}>{label}</Label>
+			<Label htmlFor={id} sx={styles.label}>
+				{label}
+			</Label>
 			<Input
 				sx={styles.input}
 				id={id}
@@ -260,11 +264,13 @@ function DateField({ id, label, value, onChange, error }: DateFieldProps) {
 				aria-invalid={error !== null}
 				aria-describedby={error ? `${id}-error` : undefined}
 			/>
-			{error ? (
-				<p {...stylex.props(styles.error)} id={`${id}-error`}>
-					{error}
-				</p>
-			) : null}
+			<Collapse>
+				{error && (
+					<p {...stylex.props(styles.error)} id={`${id}-error`}>
+						{error}
+					</p>
+				)}
+			</Collapse>
 		</div>
 	);
 }

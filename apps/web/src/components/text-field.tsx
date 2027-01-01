@@ -1,10 +1,11 @@
 import * as stylex from "@stylexjs/stylex";
 import { useId } from "react";
 import { color, font, radius, shadow, size, space } from "../tokens.stylex";
+import { Collapse } from "./collapse";
 
 const styles = stylex.create({
-	field: { display: "flex", flexDirection: "column", gap: space.xs, minWidth: 0 },
-	label: { color: color.inkSoft, fontSize: font.sizeBase },
+	field: { display: "flex", flexDirection: "column", minWidth: 0 },
+	label: { color: color.inkSoft, fontSize: font.sizeBase, marginBlockEnd: space.xs },
 	input: {
 		backgroundColor: "transparent",
 		borderColor: { default: color.line, ":focus": color.accentBorder },
@@ -21,8 +22,8 @@ const styles = stylex.create({
 		width: "100%",
 	},
 	invalid: { borderColor: color.negative },
-	hint: { color: color.inkFaint, fontSize: font.sizeSm },
-	error: { color: color.negative, fontSize: font.sizeSm },
+	note: { color: color.inkFaint, fontSize: font.sizeSm, paddingBlockStart: space.xs },
+	error: { color: color.negative },
 });
 
 type TextFieldProps = {
@@ -55,11 +56,13 @@ export function TextField({ label, value, onChange, type = "text", hint, error, 
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
 			/>
-			{(error || hint) && (
-				<span {...stylex.props(error ? styles.error : styles.hint)} id={`${id}-note`}>
-					{error ?? hint}
-				</span>
-			)}
+			<Collapse>
+				{(error || hint) && (
+					<p {...stylex.props(styles.note, Boolean(error) && styles.error)} id={`${id}-note`}>
+						{error ?? hint}
+					</p>
+				)}
+			</Collapse>
 		</div>
 	);
 }
